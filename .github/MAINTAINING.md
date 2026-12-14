@@ -53,6 +53,28 @@ Required env vars — **stored in 1Password**, populated into the root
 | `VERCEL_TEAM_ID`                  | `rando deploy` (optional)                                                                                                                                                         |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | `integration-tests.yml` — bypass Deployment Protection on preview URLs (staging env only). See `docs/wiki/specifications/ci-vercel-protection-bypass.spec.md` for one-time setup. |
 
+### 1Password Environments (Holocron's names)
+
+Holocron finds a layer's Environment by name, `<org>/<repo> - <layer>`, and reads it with the `1password` provider
+(`credentials` and `vault` in `holocron.config.ts`). A machine reads `rando-id/rando.id - local` first and then
+`- dev`; CI reads `- ci`; a deployed app reads `- prod`; `- preview` holds what `holocron sync secrets` writes to
+Vercel's Preview scope. Rando's own CLI finds its Environments by the IDs in `rando.config.json`
+(`secrets.environments`), which stay until `rando secrets` is removed (#476):
+
+| Layer     | Environment                   | `rando.config.json` | What it holds                                                                          | Seen by `holocron doctor secrets` (2026-12-14) |
+| --------- | ----------------------------- | ------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `local`   | `rando-id/rando.id - local`   | `local`             | A developer machine: the tokens above and each app's `.env.example` keys for local use | exists, 24 names                               |
+| `dev`     | `rando-id/rando.id - dev`     | (none)              | Only a fallback after `local`; not needed                                              | does not exist                                 |
+| `preview` | `rando-id/rando.id - preview` | `staging`           | The `staging` branch's values, as Vercel's Preview scope                               | not checked                                    |
+| `prod`    | `rando-id/rando.id - prod`    | `prod`              | Production values for each app, as Vercel's Production scope                           | not checked                                    |
+| `ci`      | `rando-id/rando.id - ci`      | (none)              | What `holocron sync secrets --env ci` writes to GitHub Actions secrets                 | not checked                                    |
+
+The doctor only reads a layer's names when the config declares something to compare with, so `preview`, `prod` and
+`ci` are not confirmed either way. Making or renaming an Environment (Rando's `staging` becomes `preview`; `ci` is
+new) is a maintainer's step in 1Password: nothing in this repository creates or changes one. The doctor reports what
+is missing once they exist. `OP_SERVICE_ACCOUNT_TOKEN`, the one GitHub secret the workflows read today, is set by hand
+and is listed under `doctor.manualSecrets` so the doctor does not call it extra.
+
 Manual step → `rando` equivalent:
 
 | Manual step                                     | `rando` command                                                   |
