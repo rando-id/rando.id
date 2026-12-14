@@ -20,9 +20,7 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": [
-                "cloudflare"
-              ],
+              "enum": ["cloudflare"],
               "default": "cloudflare"
             },
             "name": {
@@ -49,9 +47,7 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": [
-                "cloudflare"
-              ],
+              "enum": ["cloudflare"],
               "default": "cloudflare"
             }
           },
@@ -65,9 +61,7 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": [
-                "vercel"
-              ],
+              "enum": ["vercel"],
               "default": "vercel"
             }
           },
@@ -81,9 +75,7 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": [
-                "github"
-              ],
+              "enum": ["github"],
               "default": "github"
             }
           },
@@ -104,10 +96,7 @@
               "minLength": 1
             }
           },
-          "required": [
-            "nonProd",
-            "production"
-          ],
+          "required": ["nonProd", "production"],
           "additionalProperties": false
         },
         "apps": {
@@ -132,11 +121,7 @@
                 "default": false
               }
             },
-            "required": [
-              "name",
-              "rootDirectory",
-              "port"
-            ],
+            "required": ["name", "rootDirectory", "port"],
             "additionalProperties": false
           },
           "minItems": 1
@@ -146,10 +131,7 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": [
-                "github",
-                "jira"
-              ],
+              "enum": ["github"],
               "default": "github"
             },
             "protectedBranches": {
@@ -158,10 +140,7 @@
                 "type": "string",
                 "minLength": 1
               },
-              "default": [
-                "main",
-                "master"
-              ]
+              "default": ["main", "master"]
             },
             "github": {
               "type": "object",
@@ -194,38 +173,6 @@
                   "inReview": "status:in-review"
                 }
               }
-            },
-            "jira": {
-              "type": "object",
-              "properties": {
-                "projectKey": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "transitions": {
-                  "type": "object",
-                  "properties": {
-                    "inProgress": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "inReview": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "done": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "additionalProperties": false,
-                  "default": {}
-                }
-              },
-              "required": [
-                "projectKey"
-              ],
-              "additionalProperties": false
             }
           },
           "additionalProperties": false
@@ -235,17 +182,12 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": [
-                "neon"
-              ],
+              "enum": ["neon"],
               "default": "neon"
             },
             "managedBy": {
               "type": "string",
-              "enum": [
-                "standalone",
-                "vercel"
-              ],
+              "enum": ["standalone", "vercel"],
               "default": "standalone"
             },
             "plan": {
@@ -264,9 +206,7 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "postman"
-                  ],
+                  "enum": ["postman"],
                   "default": "postman"
                 },
                 "workspaceId": {
@@ -288,9 +228,7 @@
           "properties": {
             "kind": {
               "type": "string",
-              "enum": [
-                "1password"
-              ],
+              "enum": ["1password"],
               "default": "1password"
             },
             "account": {
@@ -318,24 +256,15 @@
                   "minLength": 1
                 }
               },
-              "required": [
-                "local"
-              ],
+              "required": ["local"],
               "additionalProperties": false
             }
           },
-          "required": [
-            "environments"
-          ],
+          "required": ["environments"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "project",
-        "repo",
-        "domains",
-        "apps"
-      ],
+      "required": ["project", "repo", "domains", "apps"],
       "additionalProperties": false
     }
   },

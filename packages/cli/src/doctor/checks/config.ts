@@ -36,7 +36,7 @@ export function configChecks(configPath = 'rando.config.json'): Check[] {
             return {
               status: 'warn',
               subject: 'no tracker block',
-              hint: 'set tracker.kind = "github" | "jira" to enable issue integration',
+              hint: 'set tracker.kind = "github" to enable issue integration',
               fix: 'config:tracker',
             }
           }

@@ -61,14 +61,6 @@
   },
   "tracker": {
     "kind": "github",
-    "protectedBranches": ["main", "master"],
-    "jira": {
-      "projectKey": "RANDO",
-      "transitions": {
-        "inProgress": "In Progress",
-        "inReview": "In Review",
-        "done": "Done"
-      }
-    }
+    "protectedBranches": ["main", "master"]
   }
 }

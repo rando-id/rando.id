@@ -70,27 +70,6 @@ export const TOKENS: EnvTokenSpec[] = [
     },
   },
   {
-    name: 'JIRA_BASE_URL',
-    label: 'JIRA_BASE_URL (issues, when tracker.kind=jira)',
-    probe: async () => {
-      // Validity probe lives under tracker — only relevant when
-      // tracker.kind === 'jira'. Skip here, report as ok-if-present.
-    },
-    optional: true,
-  },
-  {
-    name: 'JIRA_EMAIL',
-    label: 'JIRA_EMAIL (issues, when tracker.kind=jira)',
-    probe: async () => {},
-    optional: true,
-  },
-  {
-    name: 'JIRA_API_TOKEN',
-    label: 'JIRA_API_TOKEN (issues, when tracker.kind=jira)',
-    probe: async () => {},
-    optional: true,
-  },
-  {
     name: 'POSTMAN_API_KEY',
     label: 'POSTMAN_API_KEY (rando api postman sync)',
     probe: async (a) => {
@@ -106,7 +85,8 @@ export const TOKENS: EnvTokenSpec[] = [
      * config switches kind to something else (Bruno, Insomnia) this
      * row would just be noise.
      */
-    appliesWhen: (env) => (readApiTestingKind() ?? 'postman') === 'postman' || hasAny(env, ['POSTMAN_API_KEY']),
+    appliesWhen: (env) =>
+      (readApiTestingKind() ?? 'postman') === 'postman' || hasAny(env, ['POSTMAN_API_KEY']),
   },
 ]
 

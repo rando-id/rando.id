@@ -1,8 +1,7 @@
-# HAND-MAINTAINED: Moves an issue through In Progress and Done from pull request events (GitHub Issues or Jira, by `tracker.kind`). Holocron does this through the project board rules and Sentinel, which Rando has not installed; reviewed in a follow-up.
+# HAND-MAINTAINED: Moves an issue through In Progress and Done from pull request events (GitHub Issues). Holocron does this through the project board rules and Sentinel, which Rando has not installed; reviewed in a follow-up.
 name: Issues
 
-# Transitions GitHub Issues (or Jira tickets when tracker.kind="jira"
-# in rando.config.json) through their lifecycle based on PR events.
+# Transitions GitHub Issues through their lifecycle based on PR events.
 # Tickets are discovered by scanning the PR's commit range for
 # `Refs: <KEY>` footers (added automatically by the prepare-commit-msg
 # hook — see packages/cli/README.md → "issues").
@@ -14,9 +13,7 @@ name: Issues
 # The branch-deploy → In Review + URL-comment step lives in deploy-preview.yml,
 # right next to the deploy itself.
 #
-# Auth: GITHUB_TOKEN is auto-provided by Actions. For tracker.kind="jira",
-# Jira credentials are pulled from 1Password (see deploy-preview.yml header).
-# Only OP_SERVICE_ACCOUNT_TOKEN needs to be a GitHub repo secret.
+# Auth: GITHUB_TOKEN is auto-provided by Actions; no other secret is read.
 
 on:
   pull_request:
@@ -45,15 +42,6 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           install-cli: 'true'
-
-      # Only stream the staging 1Password Environment when the tracker
-      # config actually needs it. For GitHub Issues (the default) the
-      # auto-provided GITHUB_TOKEN is enough — we don't burn a service
-      # account read per PR for nothing.
-      - if: vars.TRACKER_KIND == 'jira'
-        uses: ./.github/actions/op-env
-        with:
-          service-account-token: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
       - id: refs
         uses: ./.github/actions/issue-refs

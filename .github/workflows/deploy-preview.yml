@@ -19,7 +19,6 @@ name: Deploy preview
 #   - VERCEL_TOKEN
 #   - CLOUDFLARE_API_TOKEN
 #   - CLOUDFLARE_ACCOUNT_ID
-#   - JIRA_BASE_URL / JIRA_EMAIL / JIRA_API_TOKEN  (only when tracker.kind=jira)
 #
 # Optional repo variables (Settings → Secrets and variables → Actions → Variables):
 #   RANDO_NEON_PROJECT_ID         — needed only by the optional per-PR Neon branch steps
