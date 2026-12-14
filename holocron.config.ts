@@ -24,6 +24,10 @@ export default defineConfig({
   // The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
   // secrets, which Rando has none of; it is not generated.
   notifications: { workflow: false },
+  // Step 4 (#474): the layers are `local`, `preview`, `prod` and `ci`, each the 1Password Environment
+  // `rando-id/rando.id - <layer>` (`.github/MAINTAINING.md`, "1Password Environments"). `OP_SERVICE_ACCOUNT_TOKEN` is
+  // the one GitHub secret the workflows read, set by hand: it is how they reach 1Password, so no sync can write it.
+  doctor: { manualSecrets: ['OP_SERVICE_ACCOUNT_TOKEN'] },
   description: 'Rando.id — location-based contacts app',
   homepage: 'https://rando.id',
   repo: {
