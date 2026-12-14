@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: Moves an issue through In Progress and Done from pull request events (GitHub Issues or Jira, by `tracker.kind`). Holocron does this through the project board rules and Sentinel, which Rando has not installed; reviewed in a follow-up.
 name: Issues
 
 # Transitions GitHub Issues (or Jira tickets when tracker.kind="jira"

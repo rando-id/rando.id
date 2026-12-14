@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: Vercel staging deploy. Moves to `holocron deploy <app> --env` in step 5 (#475).
 name: Deploy staging
 
 # Deploys each configured app to the staging Vercel environment on every

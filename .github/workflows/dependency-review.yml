@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: GitHub's dependency review on pull requests. No Holocron task runs it.
 name: Dependency Review
 
 # Gate PRs that introduce vulnerable or incompatibly-licensed deps.

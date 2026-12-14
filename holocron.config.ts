@@ -15,6 +15,15 @@ const preset = compose(withNode(), withTypecheck(), withMonorepo())
 
 export default defineConfig({
   ...preset,
+  // Step 3 (#473): the tasks Holocron generates a workflow for. The preset's standard set is not taken whole: it
+  // brings a dozen checks (the lint leaves, secret scan, CodeQL, the stale and label bots, the notifications) that
+  // Rando either already has in its own workflows or has no Sentinel App or organization secrets for. A task is added
+  // here when its workflow is replaced, one at a time; every other workflow is `# HAND-MAINTAINED` until then.
+  //   - `typecheck`: replaces `typecheck.yml` (every workspace's `tsc --noEmit`, only when code changed: `affected`).
+  tasks: [{ name: 'typecheck', required: true, with: { affected: true } }],
+  // The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
+  // secrets, which Rando has none of; it is not generated.
+  notifications: { workflow: false },
   description: 'Rando.id — location-based contacts app',
   homepage: 'https://rando.id',
   repo: {

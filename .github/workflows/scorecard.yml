@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: OpenSSF Scorecard. No Holocron task runs it.
 name: OpenSSF Scorecard
 
 # Supply-chain hygiene scan. Surfaces gaps in branch protection,

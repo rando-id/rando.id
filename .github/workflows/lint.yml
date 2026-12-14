@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: Rando's own lint: ESLint + Prettier through turbo and the static OpenAPI (Spectral) lint, gated by the `changes` action. Replaced by `lint:code` once the package scripts are leaves (#473 follow-up).
 name: Lint
 
 on:

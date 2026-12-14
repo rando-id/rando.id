@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: Keeps the `staging` branch level with `main`. No Holocron task does this.
 name: Sync staging
 
 # Keeps `staging` branch fast-forwarded to `main` on every push to
