@@ -1,5 +1,5 @@
 ---
-status: draft # draft → proposed (issue filed) → approved (milestone attached)
+status: draft
 ---
 
 # Releases strategy — what ships when, recorded how

@@ -369,7 +369,7 @@ Once Docker is up, DB seeded, and Clerk keys in place:
 
 ## Conventions
 
-- **Commit messages:** `feat(scope):` / `fix(scope):` / `chore(scope):` with a one-line subject. Short body if it adds context. Include `Co-Authored-By:` for assisted work.
+- **Commit messages:** `feat(scope):` / `fix(scope):` / `chore(scope):` with a one-line subject. Short body if it adds context. Sign every commit off (`git commit -s`, the DCO) and add no `Co-Authored-By` trailer.
 - **Pre-commit hook:** husky + lint-staged run ESLint + Prettier against staged files before each commit. The same checks run in CI. Auto-installed by `pnpm install` via the root `prepare` script.
 - **Bypassing the hook:** `git commit --no-verify` skips it. Use only on intentionally-broken WIP branches — never on `main` or `staging`.
 - **Adapter pattern for any 3rd-party service.** New vendor integrations go in `packages/cli/src/domain/X.ts` (interface) + `packages/cli/src/adapters/X.ts` (impl). See [CLAUDE.md](../CLAUDE.md) for the full conventions.
@@ -413,7 +413,7 @@ or close the PR.
 - CI / workflow tweaks (no app code touched).
 - CLI-only changes (`packages/cli`) — there's no app to preview.
 
-Strategy spec: [`.notes/archive/process-deploy-strategy.spec.md`](../.notes/archive/process-deploy-strategy.spec.md) (D3).
+Strategy spec: [`docs/wiki/specifications/process-deploy-strategy.spec.md`](../docs/wiki/specifications/process-deploy-strategy.spec.md) (D3).
 
 ## Code of Conduct
 
