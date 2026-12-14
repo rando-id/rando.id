@@ -1,0 +1,44 @@
+import { defineConfig } from '@theholocron/cli'
+import { compose, withCapabilities } from '@theholocron/cli/presets'
+
+const { withMonorepo, withNode, withTypecheck } = withCapabilities
+
+// Rando on Holocron, step 1 (epic #470, step #471): this file says what `rando.config.json` says, in Holocron's terms,
+// and changes nothing that runs. `pnpm rando ...`, the workflows and the deploys are untouched; each later step
+// replaces one of them and this file grows with it (#472 conventions, #473 CI, #474 secrets, #475 deploy, #476 the
+// deletions). `rando.config.json` stays until step 6.
+//
+// The preset gives the GitHub source, CI and issues providers (Rando's `status:in-progress` and `status:in-review`
+// labels are the ones it already names), strict protection on `main`, and the standard task set. The tasks are left
+// as the preset has them until step 3 decides which workflow each one replaces.
+const preset = compose(withNode(), withTypecheck(), withMonorepo())
+
+export default defineConfig({
+  ...preset,
+  description: 'Rando.id — location-based contacts app',
+  homepage: 'https://rando.id',
+  repo: {
+    ...preset.repo,
+    name: 'rando-id/rando.id',
+    defaultBranch: 'main',
+    topics: ['nextjs', 'expo', 'react-native', 'turborepo', 'typescript'],
+  },
+  providers: {
+    ...preset.providers,
+    // Tokens come from the 1Password Environment `rando-id/rando.id - <layer>`, derived from the git remote and the
+    // layer (step 4 makes the Environments), ahead of the keyring. `ci` is the layer `sync secrets` reads for the
+    // Actions secrets.
+    credentials: ['1password'],
+    vault: ['1password', { layer: 'ci' }],
+    secrets: 'github',
+    // `rando.config.json`: `dns.kind` and `tunnel.kind` are `cloudflare`, the tunnel is named `rando-dev`.
+    dns: 'cloudflare',
+    tunnels: 'cloudflare',
+    // The app signs in with Clerk. `db` is Neon, managed through Vercel, but the Neon plugin needs the project's
+    // `projectId`, which `rando.config.json` does not hold, so `storage` is added in step 5 with it.
+    auth: 'clerk',
+    // `testing.api` is Postman, in the same workspace `rando api postman sync` writes to.
+    tooling: ['postman', { workspaceId: '92182519-b2a9-4ca4-8997-2b250fd1cd47' }],
+  },
+  agent: 'claude',
+})
