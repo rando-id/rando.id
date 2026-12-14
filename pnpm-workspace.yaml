@@ -80,3 +80,16 @@ catalogs:
   # devtools, etc.
   react-query:
     '@tanstack/react-query': ^5.101.0
+
+  # Holocron — the CLI and the plugins `holocron.config.ts` names. They publish
+  # in lockstep, so bump them together. The 1Password plugin is one patch behind
+  # the rest on npm; the caret range takes either.
+  holocron:
+    '@theholocron/cli': ^6.4.1
+    '@theholocron/holocron-plugin-1password': ^6.4.0
+    '@theholocron/holocron-plugin-clerk': ^6.4.1
+    '@theholocron/holocron-plugin-cloudflare': ^6.4.1
+    '@theholocron/holocron-plugin-github': ^6.4.1
+    '@theholocron/holocron-plugin-neon': ^6.4.1
+    '@theholocron/holocron-plugin-postman': ^6.4.1
+    '@theholocron/holocron-plugin-vercel': ^6.4.1
