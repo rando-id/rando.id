@@ -4,7 +4,7 @@
 //
 // The tracker() adapter is special — it reads rando.config.json to
 // decide which implementation to instantiate, then validates only that
-// one's env vars. This is the seam between Jira and GitHub Issues.
+// one's env vars. GitHub Issues is the only tracker.
 
 import { resolve } from 'node:path'
 import { z } from 'zod'
@@ -26,7 +26,6 @@ import { CloudflareDnsProvider } from './adapters/cloudflare-dns'
 import { GhCliProvider } from './adapters/gh-cli'
 import { GhRestProvider } from './adapters/gh-rest'
 import { GitHubIssuesProvider } from './adapters/github-issues'
-import { JiraCloudProvider } from './adapters/jira-cloud'
 import { OpCliProvider } from './adapters/op-cli'
 import { PostmanRestProvider } from './adapters/postman'
 import { VercelCliAdapter } from './adapters/vercel-cli'
@@ -47,12 +46,6 @@ const VercelEnv = z.object({
   VERCEL_TEAM_ID: z.string().optional(),
 })
 
-const JiraEnv = z.object({
-  JIRA_BASE_URL: z.string().url(),
-  JIRA_EMAIL: z.string().email(),
-  JIRA_API_TOKEN: z.string().min(1),
-})
-
 const GitHubEnv = z.object({
   GITHUB_TOKEN: z.string().min(1),
 })
@@ -67,8 +60,7 @@ export interface Adapters {
   dns(): DnsProvider
   deploy(): DeployProvider
   /**
-   * Issue tracker — Jira or GitHub Issues depending on
-   * `tracker.kind` in rando.config.json.
+   * Issue tracker — GitHub Issues (`tracker.kind` in rando.config.json).
    */
   tracker(opts?: { configPath?: string }): IssueTrackerProvider
   /**
@@ -150,23 +142,6 @@ export function createAdapters(env: NodeJS.ProcessEnv = process.env): Adapters {
       const tracker = cfg.tracker
       if (!tracker) {
         throw new MissingConfigError('tracker', 'issue-tracker')
-      }
-      if (tracker.kind === 'jira') {
-        const jira = tracker.jira
-        if (!jira) {
-          throw new Error(
-            'tracker.kind="jira" requires a tracker.jira block in rando.config.json (projectKey + transitions).',
-          )
-        }
-        const parsed = JiraEnv.safeParse(env)
-        if (!parsed.success) throw missingVar(parsed.error, 'jira')
-        return new JiraCloudProvider({
-          baseUrl: parsed.data.JIRA_BASE_URL,
-          email: parsed.data.JIRA_EMAIL,
-          apiToken: parsed.data.JIRA_API_TOKEN,
-          projectKey: jira.projectKey,
-          transitions: jira.transitions,
-        })
       }
       if (tracker.kind === 'github') {
         const parsed = GitHubEnv.safeParse(env)

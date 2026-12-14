@@ -122,9 +122,6 @@ Env vars (set in your shell or in repo-root `.env`):
 | `VERCEL_TOKEN`             | `deploy`                                             |
 | `VERCEL_TEAM_ID`           | `deploy` (optional)                                  |
 | `GITHUB_TOKEN`             | `issues` (when tracker.kind="github")                |
-| `JIRA_BASE_URL`            | `issues` (when tracker.kind="jira")                  |
-| `JIRA_EMAIL`               | `issues` (when tracker.kind="jira")                  |
-| `JIRA_API_TOKEN`           | `issues` (when tracker.kind="jira")                  |
 | `POSTMAN_API_KEY`          | `api postman sync` (optional)                        |
 | `OP_SERVICE_ACCOUNT_TOKEN` | CI only — `1password/load-secrets-action` (optional) |
 
@@ -223,38 +220,6 @@ Verify with:
 ```bash
 pnpm rando issues doctor
 ```
-
-#### `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` (when tracker.kind="jira")
-
-Only needed when `tracker.kind` in `rando.config.json` is `"jira"`. Your
-Jira Cloud workspace URL, the email on your Atlassian account, and a
-personal API token (NOT your password).
-
-1. **`JIRA_BASE_URL`**: open <https://admin.atlassian.com>, pick your
-   workspace; the URL bar shows `https://<workspace>.atlassian.net` —
-   that's the value. No trailing slash.
-2. **`JIRA_EMAIL`**: the email you sign in to Atlassian with.
-3. **`JIRA_API_TOKEN`**: at
-   <https://id.atlassian.com/manage-profile/security/api-tokens>:
-   - **Create API token**.
-   - Label it `rando-cli`. Atlassian no longer offers an expiration field
-     for personal tokens — rotate manually if you need to.
-   - **Copy** the token immediately; Atlassian only shows it once.
-
-Tokens are per-user, not per-project. They authenticate as you, so they
-inherit your project permissions.
-
-Verify by running:
-
-```bash
-pnpm rando issues doctor
-```
-
-Doctor prints your authenticated identity, the configured project /
-repo, the statuses the adapter exposes, and the lifecycle map from
-`rando.config.json` with any unmapped slots called out.
-
-Reference: <https://developer.atlassian.com/cloud/jira/platform/basic-auth-for-rest-apis/>
 
 #### `POSTMAN_API_KEY` (optional — only needed for `api postman sync`)
 
@@ -667,7 +632,7 @@ rando dns record remove <zone> <recordId>                        [-y/--yes]
 `<type>` is one of `A`, `AAAA`, `CNAME`, `TXT`, `MX` (case-insensitive).
 TTL `1` = "auto".
 
-### `issues` — issue-tracker integration (GitHub Issues / Jira)
+### `issues` — issue-tracker integration (GitHub Issues)
 
 ```
 rando issues list [--mine] [--all] [--limit <n>]
@@ -681,11 +646,9 @@ rando issues backfill [--since <sha>] [--apply] [--label <l>] [--limit <n>]
 rando issues doctor
 ```
 
-The active adapter is picked by `tracker.kind` in `rando.config.json` —
-either `"github"` (default) or `"jira"`. Both implement the same nine
-commands; only the project/repo + auth differ. Issue keys are
-`"#42"`-style for GitHub or `"RANDO-42"`-style for Jira; the CLI doesn't
-care which.
+The tracker is GitHub Issues (`tracker.kind` in `rando.config.json` is
+`"github"`, the default). Issue keys are `"#42"`-style. Jira support was
+removed with the move onto Holocron (#470).
 
 **`list`** defaults to open issues in the configured repo/project.
 `--mine` filters to issues assigned to you. `--all` includes closed.
@@ -696,7 +659,7 @@ URL).
 **`create [summary]`** opens a new issue. `-d "..."` for body, `--label`
 (repeatable) for vendor labels, `-m "<id-or-title>"` to attach a
 milestone (GitHub only — accepts the numeric id `2` or the exact title
-`"v0.1 — Feature parity"`; Jira raises a clear error).
+`"v0.1 — Feature parity"`).
 
 **`comment [KEY] [body...]`** appends a comment. Body args are joined
 with spaces:
@@ -724,8 +687,6 @@ to:
 - **GitHub**: `in-progress` / `in-review` → `state=open` + the
   configured `status:*` label (others stripped). `done` → `state=closed`
   with `state_reason=completed`.
-- **Jira**: looks up the configured transition name/id in
-  `tracker.jira.transitions` and fires it.
 
 Idempotent — when the issue is already in the target state, the
 command no-ops and `-m "..."` (if passed) still posts a comment so the
@@ -789,8 +750,7 @@ Two workflows handle the lifecycle on PR events:
 "<deploy urls>"` for each referenced issue.
 
 **Auth**: GitHub Issues uses `${{ secrets.GITHUB_TOKEN }}` (auto-
-provided by Actions, no setup). Jira needs `JIRA_BASE_URL`,
-`JIRA_EMAIL`, `JIRA_API_TOKEN` as repo secrets.
+provided by Actions, no setup).
 
 **Disable**: set repo variable `TRACKER_ENABLED=false` to disable
 both workflows without removing them.
@@ -800,14 +760,6 @@ Both are tolerant: each `lifecycle` call falls back to `echo
 whole job, and `lifecycle`'s built-in idempotency means PR
 synchronize re-fires don't error on issues already past the target
 state.
-
-#### Switching trackers
-
-Flip `tracker.kind` in `rando.config.json` between `"github"` and
-`"jira"`, fill in the matching env vars, and you're done. Both
-adapters live in the codebase side-by-side; cached `branch.<name>.
-jira-key` values from the previous tracker stay put (just legacy text
-in git config) and are overwritten by the next picker pick.
 
 ### `secrets` — 1Password ↔ `.env` bridge
 
@@ -1003,18 +955,10 @@ shared metadata, not per-contributor. Schema (zod-validated):
     { "name": "web", "rootDirectory": "apps/web", "port": 3000, "prodApex": true },
     { "name": "admin", "rootDirectory": "apps/admin", "port": 3100 },
   ],
-  // Optional — issue-tracker integration. `kind: "jira"` or `kind: "github"`.
-  // The matching sub-block (`jira` or `github`) carries adapter-specific config.
+  // Optional — issue-tracker integration (GitHub Issues). The `github`
+  // sub-block names the lifecycle labels.
   "tracker": {
-    "kind": "jira",
-    "jira": {
-      "projectKey": "RANDO",
-      "transitions": {
-        "inProgress": "Start progress",
-        "inReview": "Deploy to staging",
-        "done": "Done",
-      },
-    },
+    "kind": "github",
   },
 }
 ```

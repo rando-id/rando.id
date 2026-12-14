@@ -124,9 +124,6 @@ const TOKEN_HELP: Record<string, string> = {
   CLOUDFLARE_ACCOUNT_ID: 'Account ID from the Cloudflare dashboard right-hand sidebar',
   VERCEL_TOKEN: 'Vercel → Account Settings → Tokens (https://vercel.com/account/tokens)',
   VERCEL_TEAM_ID: 'Team ID — only if your Vercel projects live in a team',
-  JIRA_BASE_URL: 'https://<workspace>.atlassian.net (no trailing slash)',
-  JIRA_EMAIL: 'Your Atlassian account email',
-  JIRA_API_TOKEN: 'Jira API token from https://id.atlassian.com/manage-profile/security/api-tokens',
   POSTMAN_API_KEY:
     'Postman API key from https://web.postman.co/settings/me/api-keys (used by `rando api postman sync`)',
 }

@@ -1,7 +1,7 @@
 // Schema + type for `rando.config.json`. The single source of truth for what
 // vendors back each adapter slot in the Rando CLI:
 //
-//   tracker.kind  →  github | jira
+//   tracker.kind  →  github
 //   db.kind       →  neon
 //   deploy.kind   →  vercel
 //   dns.kind      →  cloudflare
@@ -121,7 +121,7 @@ export const SetupConfigSchema = z.object({
    */
   tracker: z
     .object({
-      kind: z.enum(['github', 'jira']).default('github'),
+      kind: z.enum(['github']).default('github'),
       /**
        * Branches where the picker always prompts, ignoring any cached
        * key. Feature-branch caching makes sense (one ticket per
@@ -155,24 +155,6 @@ export const SetupConfigSchema = z.object({
             inReview: 'status:in-review',
           },
         }),
-      /** Required when kind is "jira". */
-      jira: z
-        .object({
-          projectKey: z.string().min(1),
-          /**
-           * Map from semantic lifecycle state → Jira transition name OR
-           * id. Either works; the doctor command shows both.
-           */
-          transitions: z
-            .object({
-              inProgress: z.string().min(1).optional(),
-              inReview: z.string().min(1).optional(),
-              done: z.string().min(1).optional(),
-            })
-            .partial()
-            .default({}),
-        })
-        .optional(),
     })
     .optional(),
 
