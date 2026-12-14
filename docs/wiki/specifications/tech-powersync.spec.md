@@ -1,5 +1,5 @@
 ---
-status: approved # draft → proposed (issue filed) → approved (milestone attached)
+status: accepted
 issue: 27
 ---
 

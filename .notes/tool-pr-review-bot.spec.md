@@ -1,5 +1,5 @@
 ---
-status: draft # draft → proposed (issue filed) → approved (milestone attached)
+status: draft
 ---
 
 # AI PR review bot
