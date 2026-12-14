@@ -1,0 +1,33 @@
+import { defineConfig } from '@theholocron/cli'
+
+// The API's own Holocron config (epic #470, step #475), the arrangement Sentinel and Comlink have in the Holocron
+// repository: it says where this app deploys and which of its values `holocron sync secrets` may send there, and
+// leaves the repository-wide settings to the root `holocron.config.ts`.
+//
+// `deploy` is an allow-list of names, never values: what the Environment `rando-id/rando.id - <layer>` holds beyond
+// these stays in 1Password. They are this app's `.env.example` keys, the contract `rando secrets sync` reads too.
+// `prod` is Vercel's Production scope and `preview` its Preview scope.
+const keys = [
+  'DATABASE_URL',
+  'CLERK_SECRET_KEY',
+  'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
+  'CLERK_WEBHOOK_SECRET',
+  'SENTRY_DSN',
+]
+
+export default defineConfig({
+  repo: {
+    secrets: {
+      deploy: [
+        { layer: 'prod', keys },
+        { layer: 'preview', keys },
+      ],
+    },
+  },
+  providers: {
+    // The Vercel project is `rando-api` (`<project>-<app>` in `rando.config.json`) and its production host is
+    // `api.rando.id`. Rando's `staging` host (`staging-api.rando-id.dev`, a branch domain on the same project) has no
+    // equivalent here yet and stays with `rando deploy`.
+    deployment: ['vercel', { domain: 'api.rando.id' }],
+  },
+})
