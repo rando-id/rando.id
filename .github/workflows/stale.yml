@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: Closes stale issues and pull requests. Replaced by `mark-stale` in a follow-up.
 name: Stale automation
 
 # Mark inactive issues / PRs as `stale` after a quiet period, then close

@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: Rando's own unit tests: per-workspace coverage uploaded to GitHub Code Quality, gated by the `changes` action. Replaced by `test:unit` once the package scripts are leaves (#473 follow-up).
 name: Unit tests
 
 # Runs vitest across every workspace with --coverage. Each workspace

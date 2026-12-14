@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: Vercel preview deploys gated by the `deploy-preview` label and per-app affected checks. Replaced by `deploy-preview` in step 5 (#475).
 name: Deploy preview
 
 # Spins up a Vercel preview deploy for any PR that carries the

@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: Vercel production deploy. Moves to `holocron deploy <app> --env` in step 5 (#475).
 name: Deploy production
 
 # Production deploys are explicitly gated: this workflow has NO push

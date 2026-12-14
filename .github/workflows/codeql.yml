@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: CodeQL with Rando's own query config. Replaced by `scan:code` in a follow-up.
 name: CodeQL
 
 # GitHub's native static-analysis scan. Detects TS/JS-class

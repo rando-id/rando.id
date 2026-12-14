@@ -1,3 +1,4 @@
+# HAND-MAINTAINED: Postman collection and spec lint against a deployed preview or staging. No Holocron task runs these; it moves with the deploy step (#475).
 name: Integration tests
 
 # Runs the Postman collection (postman/rando-api.postman_collection.json)
