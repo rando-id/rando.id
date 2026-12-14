@@ -57,17 +57,25 @@ Required env vars — **stored in 1Password**, populated into the root
 
 Holocron finds a layer's Environment by name, `<org>/<repo> - <layer>`, and reads it with the `1password` provider
 (`credentials` and `vault` in `holocron.config.ts`). A machine reads `rando-id/rando.id - local` first and then
-`- dev`; CI reads `- ci`; a deployed app reads `- prod`; `- preview` holds what `holocron sync secrets` writes to
-Vercel's Preview scope. Rando's own CLI finds its Environments by the IDs in `rando.config.json`
+`- dev`: `local` is what one person overrides on their own machine (it may be empty, and a missing one is skipped),
+and `dev` is the standard development Environment, which must exist. `holocron dev` reads `- dev`; CI reads `- ci`;
+a deployed app reads `- prod`; `- preview` holds what `holocron sync secrets` writes to Vercel's Preview scope. A
+layer never reads another's. Rando's own CLI finds its Environments by the IDs in `rando.config.json`
 (`secrets.environments`), which stay until `rando secrets` is removed (#476):
 
-| Layer     | Environment                   | `rando.config.json` | What it holds                                                                          | Seen by `holocron doctor secrets` (2026-12-14) |
-| --------- | ----------------------------- | ------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `local`   | `rando-id/rando.id - local`   | `local`             | A developer machine: the tokens above and each app's `.env.example` keys for local use | exists, 24 names                               |
-| `dev`     | `rando-id/rando.id - dev`     | (none)              | Only a fallback after `local`; not needed                                              | does not exist                                 |
-| `preview` | `rando-id/rando.id - preview` | `staging`           | The `staging` branch's values, as Vercel's Preview scope                               | not checked                                    |
-| `prod`    | `rando-id/rando.id - prod`    | `prod`              | Production values for each app, as Vercel's Production scope                           | not checked                                    |
-| `ci`      | `rando-id/rando.id - ci`      | (none)              | What `holocron sync secrets --env ci` writes to GitHub Actions secrets                 | not checked                                    |
+| Layer     | Environment                   | `rando.config.json` | What it holds                                                          | Seen by `holocron doctor secrets` (2026-12-14) |
+| --------- | ----------------------------- | ------------------- | ---------------------------------------------------------------------- | ---------------------------------------------- |
+| `local`   | `rando-id/rando.id - local`   | `local`             | Only what one person overrides on their own machine                    | exists, 24 names (to move to `dev`)            |
+| `dev`     | `rando-id/rando.id - dev`     | (none)              | The standard development values and the tokens Holocron uses (below)   | does not exist                                 |
+| `preview` | `rando-id/rando.id - preview` | `staging`           | The `staging` branch's values, as Vercel's Preview scope               | not checked                                    |
+| `prod`    | `rando-id/rando.id - prod`    | `prod`              | Production values for each app, as Vercel's Production scope           | not checked                                    |
+| `ci`      | `rando-id/rando.id - ci`      | (none)              | What `holocron sync secrets --env ci` writes to GitHub Actions secrets | not checked                                    |
+
+What Holocron reads to manage Rando is named with Holocron's prefix and held in `dev` and `ci`:
+`HOLOCRON_CLOUDFLARE_TOKEN` and `HOLOCRON_CLOUDFLARE_ACCOUNT_ID` (DNS and the `rando-dev` tunnel), and
+`HOLOCRON_ADMIN_TOKEN` (a fine-grained token for `rando-id/rando.id` with Secrets, Environments, Administration and
+Metadata read; `holocron probe github token --token-name HOLOCRON_ADMIN_TOKEN` shows what it reaches). Rando's own
+values keep their own names, and a name a third-party tool reads itself stays bare.
 
 The doctor only reads a layer's names when the config declares something to compare with, so `preview`, `prod` and
 `ci` are not confirmed either way. Making or renaming an Environment (Rando's `staging` becomes `preview`; `ci` is
