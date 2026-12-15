@@ -84,8 +84,20 @@ export default defineConfig({
 		// The app signs in with Clerk. `db` is Neon, managed through Vercel, but the Neon plugin needs the project's
 		// `projectId`, which `rando.config.json` does not hold, so `storage` is added in step 5 with it.
 		auth: 'clerk',
-		// `testing.api` is Postman, in the same workspace `rando api postman sync` writes to.
-		tooling: ['postman', { workspaceId: '92182519-b2a9-4ca4-8997-2b250fd1cd47' }],
+		// `testing.api` is still Postman until step 6 (#470), but Holocron's `tooling` is Bruno: files only, no token, no
+		// network. `holocron export requests` converts the committed Postman v2.1 collection and environments, which
+		// `api:test` (newman) and `rando api postman sync` keep using.
+		tooling: [
+			'bruno',
+			{
+				collectionFiles: ['postman/rando-api.postman_collection.json'],
+				envFiles: [
+					'postman/environments/local.postman_environment.json',
+					'postman/environments/staging.postman_environment.json',
+					'postman/environments/prod.postman_environment.json',
+				],
+			},
+		],
 	},
 	agent: 'claude',
 })
