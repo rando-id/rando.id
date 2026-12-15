@@ -20,7 +20,7 @@ Closes #
 <!-- How you verified this. Be concrete — commands, scenarios, expected outputs. -->
 
 - [ ] `pnpm typecheck`
-- [ ] `pnpm test`
+- [ ] `pnpm test:unit`
 - [ ] If a Vercel preview is needed to validate this change, I've added the **`deploy-preview`** label (previews are opt-in for all authors; see CONTRIBUTING.md → "Preview deploys are opt-in")
 - [ ]
 

@@ -7,8 +7,8 @@
     "dev": "next dev --port 3100",
     "build": "next build",
     "start": "next start --port 3100",
-    "lint": "eslint .",
-    "test": "echo \"no tests yet — add a vitest.config.ts and src/__tests__/ to enable\"",
+    "lint:code": "eslint .",
+    "test:unit": "echo \"no tests yet — add a vitest.config.ts and src/__tests__/ to enable\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -28,7 +28,9 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
+    "@vitest/coverage-v8": "catalog:vitest",
     "eslint": "catalog:eslint",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:vitest"
   }
 }

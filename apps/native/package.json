@@ -9,8 +9,8 @@
     "ios": "expo run:ios",
     "android": "expo run:android",
     "build": "echo 'native build via EAS — eas build --profile preview'",
-    "lint": "eslint .",
-    "test": "echo \"no tests yet — add a vitest.config.ts and src/__tests__/ to enable\"",
+    "lint:code": "eslint .",
+    "test:unit": "echo \"no tests yet — add a vitest.config.ts and src/__tests__/ to enable\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

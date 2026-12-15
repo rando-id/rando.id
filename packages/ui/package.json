@@ -10,7 +10,7 @@
     "./tamagui.config": "./src/tamagui.config.ts"
   },
   "scripts": {
-    "test": "echo \"no tests yet — add a vitest.config.ts and src/__tests__/ to enable\"",
+    "test:unit": "echo \"no tests yet — add a vitest.config.ts and src/__tests__/ to enable\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -21,8 +21,10 @@
   "devDependencies": {
     "@rando/tsconfig": "workspace:*",
     "@types/react": "catalog:react",
+    "@vitest/coverage-v8": "catalog:vitest",
     "react": "^19.2.7",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:vitest"
   },
   "peerDependencies": {
     "react": "^19.2.7"

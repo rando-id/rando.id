@@ -41,7 +41,7 @@ convert ts-rest's `{ status, body }` response into either the body
 3. Add a wrapper in `contacts.ts` / `lists.ts` (or a new file) that
    calls `client.tsRest.<routeName>` and `unwrap`s the result.
 4. Re-export from `index.ts`.
-5. Run `pnpm --filter @rando/api test app/v1/openapi.json -u` to
+5. Run `pnpm --filter @rando/api test:unit app/v1/openapi.json -u` to
    refresh the OpenAPI snapshot. Reviewers see the spec diff in the
    PR.
 

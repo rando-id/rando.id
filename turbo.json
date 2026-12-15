@@ -27,17 +27,13 @@
       "cache": false,
       "persistent": true
     },
-    "lint": {
-      "dependsOn": ["^lint"]
+    "lint:code": {
+      "dependsOn": ["^lint:code"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
-    "test": {
-      "dependsOn": ["^build"],
-      "outputs": ["coverage/**"]
-    },
-    "test:coverage": {
+    "test:unit": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
     },

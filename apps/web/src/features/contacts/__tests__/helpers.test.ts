@@ -119,4 +119,13 @@ describe('buildContactPatch', () => {
       ),
     ).toEqual({})
   })
+
+  it('treats missing notes on the current contact as null', () => {
+    expect(
+      buildContactPatch(
+        { firstName: 'Jane', lastName: 'Smith' },
+        { firstName: 'Jane', lastName: 'Smith', notes: '' },
+      ),
+    ).toEqual({})
+  })
 })

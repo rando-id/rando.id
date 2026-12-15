@@ -28,7 +28,7 @@ jobs:
 
       - name: Run lint
         if: steps.changes.outputs.code == 'true'
-        run: pnpm lint
+        run: pnpm lint:code
 
       # Static OpenAPI spec lint via Spectral — runs offline against a
       # freshly-rendered spec dump (no preview deploy needed). The

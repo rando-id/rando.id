@@ -23,7 +23,7 @@ assets/
    rebranding; same-version variants go alongside existing files.
 2. Add a typed entry to `src/assets.ts` under the matching path.
 3. Update `src/__tests__/assets.test.ts` to cover it.
-4. Run `pnpm typecheck && pnpm test:coverage` from the repo root.
+4. Run `pnpm typecheck && pnpm test:unit` from the repo root.
 
 ## Consuming in apps
 
