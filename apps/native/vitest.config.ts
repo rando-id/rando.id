@@ -6,17 +6,17 @@ import { defineConfig } from 'vitest/config'
 // components, which need react-native-web or jest-expo to mount; that is a
 // separate toolchain (see the coverage exclusions below).
 export default defineConfig({
-  test: {
-    environment: 'jsdom',
-    globals: false,
-    include: ['src/**/*.test.{ts,tsx}'],
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'lcov', 'cobertura', 'json-summary'],
-      reportsDirectory: 'coverage',
-      include: ['src/lib/**/*.ts'],
-      exclude: ['src/**/__tests__/**', 'src/**/*.test.{ts,tsx}', 'src/**/*.d.ts'],
-      thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
-    },
-  },
+	test: {
+		environment: 'jsdom',
+		globals: false,
+		include: ['src/**/*.test.{ts,tsx}'],
+		coverage: {
+			provider: 'v8',
+			reporter: ['text', 'lcov', 'cobertura', 'json-summary'],
+			reportsDirectory: 'coverage',
+			include: ['src/lib/**/*.ts'],
+			exclude: ['src/**/__tests__/**', 'src/**/*.test.{ts,tsx}', 'src/**/*.d.ts'],
+			thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
+		},
+	},
 })

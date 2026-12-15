@@ -13,32 +13,32 @@ import { describe, expect, it } from 'vitest'
 import { GET } from '../route'
 
 describe('GET /v1/openapi.json', () => {
-  it('returns a 3.x OpenAPI doc with every contract endpoint', async () => {
-    const res = GET()
-    expect(res.status).toBe(200)
-    const body = (await res.json()) as {
-      openapi: string
-      info: { title: string }
-      paths: Record<string, unknown>
-    }
-    expect(body.openapi).toMatch(/^3\./)
-    expect(body.info.title).toBe('Rando API')
-    expect(Object.keys(body.paths)).toEqual(
-      expect.arrayContaining([
-        '/v1/health',
-        '/v1/contacts',
-        '/v1/contacts/{id}',
-        '/v1/lists',
-        '/v1/lists/{id}',
-        '/v1/lists/{id}/members',
-        '/v1/lists/{id}/members/{contactId}',
-      ]),
-    )
-  })
+	it('returns a 3.x OpenAPI doc with every contract endpoint', async () => {
+		const res = GET()
+		expect(res.status).toBe(200)
+		const body = (await res.json()) as {
+			openapi: string
+			info: { title: string }
+			paths: Record<string, unknown>
+		}
+		expect(body.openapi).toMatch(/^3\./)
+		expect(body.info.title).toBe('Rando API')
+		expect(Object.keys(body.paths)).toEqual(
+			expect.arrayContaining([
+				'/v1/health',
+				'/v1/contacts',
+				'/v1/contacts/{id}',
+				'/v1/lists',
+				'/v1/lists/{id}',
+				'/v1/lists/{id}/members',
+				'/v1/lists/{id}/members/{contactId}',
+			]),
+		)
+	})
 
-  it('matches the committed snapshot (drift gate)', async () => {
-    const res = GET()
-    const body = await res.json()
-    expect(body).toMatchSnapshot()
-  })
+	it('matches the committed snapshot (drift gate)', async () => {
+		const res = GET()
+		const body = await res.json()
+		expect(body).toMatchSnapshot()
+	})
 })

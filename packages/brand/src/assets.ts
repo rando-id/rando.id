@@ -15,15 +15,15 @@
 //      // join with your own base URL / require / asset pipeline
 
 export const assets = {
-  v0: {
-    logo: {
-      svg: 'v0/logo/logo.svg',
-      png: 'v0/logo/logo.png',
-      pngTransparent: 'v0/logo/logo-transparent.png',
-    },
-    banner: {
-      light: 'v0/banner/banner-light.png',
-      dark: 'v0/banner/banner-dark.png',
-    },
-  },
+	v0: {
+		logo: {
+			svg: 'v0/logo/logo.svg',
+			png: 'v0/logo/logo.png',
+			pngTransparent: 'v0/logo/logo-transparent.png',
+		},
+		banner: {
+			light: 'v0/banner/banner-light.png',
+			dark: 'v0/banner/banner-dark.png',
+		},
+	},
 } as const

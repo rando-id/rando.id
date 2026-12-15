@@ -7,14 +7,14 @@ const packageRoot = resolve(here, '..')
 const workspaceRoot = resolve(packageRoot, '..', '..')
 
 const candidates = [
-  resolve(packageRoot, '.env'),
-  resolve(workspaceRoot, 'apps', 'api', '.env'),
-  resolve(workspaceRoot, '.env'),
+	resolve(packageRoot, '.env'),
+	resolve(workspaceRoot, 'apps', 'api', '.env'),
+	resolve(workspaceRoot, '.env'),
 ]
 
 for (const path of candidates) {
-  if (existsSync(path)) {
-    process.loadEnvFile(path)
-    console.log(`Loaded env from ${path}`)
-  }
+	if (existsSync(path)) {
+		process.loadEnvFile(path)
+		console.log(`Loaded env from ${path}`)
+	}
 }

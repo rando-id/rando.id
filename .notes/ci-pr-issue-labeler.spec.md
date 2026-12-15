@@ -29,39 +29,39 @@ Reads `.github/labeler.yml` for path → label mappings.
 ```yaml
 # .github/labeler.yml
 area:db:
-  - changed-files:
-      - any-glob-to-any-file: ['packages/db/**', 'apps/api/src/db/**']
+    - changed-files:
+          - any-glob-to-any-file: ['packages/db/**', 'apps/api/src/db/**']
 area:cli:
-  - changed-files:
-      - any-glob-to-any-file: 'packages/cli/**'
+    - changed-files:
+          - any-glob-to-any-file: 'packages/cli/**'
 area:ci:
-  - changed-files:
-      - any-glob-to-any-file: ['.github/workflows/**', '.github/actions/**']
+    - changed-files:
+          - any-glob-to-any-file: ['.github/workflows/**', '.github/actions/**']
 area:auth:
-  - changed-files:
-      - any-glob-to-any-file: ['packages/auth/**', '**/middleware.ts']
+    - changed-files:
+          - any-glob-to-any-file: ['packages/auth/**', '**/middleware.ts']
 area:ui:
-  - changed-files:
-      - any-glob-to-any-file: 'packages/ui/**'
+    - changed-files:
+          - any-glob-to-any-file: 'packages/ui/**'
 area:docs:
-  - changed-files:
-      - any-glob-to-any-file:
-          ['**/*.md', '.notes/**', '.github/CONTRIBUTING.md', '.github/MAINTAINING.md']
+    - changed-files:
+          - any-glob-to-any-file:
+                ['**/*.md', '.notes/**', '.github/CONTRIBUTING.md', '.github/MAINTAINING.md']
 app:api:
-  - changed-files:
-      - any-glob-to-any-file: 'apps/api/**'
+    - changed-files:
+          - any-glob-to-any-file: 'apps/api/**'
 app:web:
-  - changed-files:
-      - any-glob-to-any-file: 'apps/web/**'
+    - changed-files:
+          - any-glob-to-any-file: 'apps/web/**'
 app:admin:
-  - changed-files:
-      - any-glob-to-any-file: 'apps/admin/**'
+    - changed-files:
+          - any-glob-to-any-file: 'apps/admin/**'
 app:native:
-  - changed-files:
-      - any-glob-to-any-file: 'apps/native/**'
+    - changed-files:
+          - any-glob-to-any-file: 'apps/native/**'
 type:spec:
-  - changed-files:
-      - any-glob-to-any-file: '.notes/**/*.spec.md'
+    - changed-files:
+          - any-glob-to-any-file: '.notes/**/*.spec.md'
 ```
 
 A PR touching `packages/db/` + `apps/api/` gets `area:db`, `app:api`
@@ -77,13 +77,13 @@ replace this with content-based regex:
 ```yaml
 # .github/issue-labeler.yml
 area:db:
-  - '/packages\/db/i'
-  - '/database|postgres|drizzle/i'
+    - '/packages\/db/i'
+    - '/database|postgres|drizzle/i'
 area:auth:
-  - '/clerk|auth|sign[-]?in/i'
+    - '/clerk|auth|sign[-]?in/i'
 area:cli:
-  - '/`rando .*`/'
-  - '/packages\/cli/i'
+    - '/`rando .*`/'
+    - '/packages\/cli/i'
 ```
 
 ## Touch points

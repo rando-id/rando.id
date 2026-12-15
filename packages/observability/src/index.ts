@@ -3,17 +3,17 @@
 // shared log helpers so we don't have stringly-typed events scattered.
 
 export const ANALYTICS_EVENTS = [
-  'contact_created',
-  'contact_updated',
-  'contact_deleted',
-  'contact_favorited',
-  'contact_promoted',
-  'list_created',
-  'list_deleted',
-  'share_initiated',
-  'share_received',
-  'theme_changed',
-  'subscription_upgraded',
+	'contact_created',
+	'contact_updated',
+	'contact_deleted',
+	'contact_favorited',
+	'contact_promoted',
+	'list_created',
+	'list_deleted',
+	'share_initiated',
+	'share_received',
+	'theme_changed',
+	'subscription_upgraded',
 ] as const
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number]

@@ -21,64 +21,64 @@ const preset = compose(withNode(), withTypecheck(), withMonorepo())
 const uploads = codecovUploads(readWorkspacePackages(fileURLToPath(new URL('.', import.meta.url))))
 
 export default defineConfig({
-  ...preset,
-  // Step 3 (#473): the tasks Holocron generates a workflow for. The preset's standard set is not taken whole: it
-  // brings a dozen checks (the lint leaves, secret scan, CodeQL, the stale and label bots, the notifications) that
-  // Rando either already has in its own workflows or has no Sentinel App or organization secrets for. A task is added
-  // here when its workflow is replaced, one at a time; every other workflow is `# HAND-MAINTAINED` until then.
-  //   - `typecheck`: replaces `typecheck.yml` (every workspace's `tsc --noEmit`, only when code changed: `affected`).
-  //   - `lint:code`, `lint:data`, `scan:secrets`: replace `lint.yml`'s ESLint and Prettier half and add yamllint and
-  //     gitleaks (the OpenAPI Spectral half is the hand-maintained `spec-lint.yml`).
-  //   - `test:unit`: replaces `unit-tests.yml`; coverage goes to Codecov, one flag per workspace (`uploads`).
-  //   - `build`: listed with `ci: false` only so `turbo.json`, which Holocron generates from this list, keeps its entry.
-  //     No workflow, required check or script: the Next apps need Clerk's publishable key at build time (`@rando/admin`
-  //     fails "Missing publishableKey" without it) and a generated build workflow loads no 1Password Environment.
-  //   The apps' own `turbo.json` (`extends: ["//"]`) adds what the generated root cannot say: the build's env list,
-  //   `dev`, and a `test:unit` that does not wait for the app's own build.
-  //   Not listed: the tasks Sentinel posts (`lint:commits`, `lint:editorconfig`, `lint:markdown`, `format`, `validate:*`,
-  //   DCO) because Rando has no Sentinel App, and `lint:unused` (no knip config).
-  tasks: [
-    { name: 'typecheck', required: true, with: { affected: true } },
-    { name: 'build', ci: false },
-    { name: 'lint:code', required: true },
-    { name: 'lint:data', required: true },
-    { name: 'scan:secrets', required: true },
-    { name: 'test:unit', required: true, with: { affected: true, uploads } },
-  ],
-  // The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
-  // secrets, which Rando has none of; it is not generated.
-  notifications: { workflow: false },
-  // Step 4 (#474, corrected in #488): the layers are `dev` (the standard development values), `local` (one person's
-  // overrides, read first), `ci`, `preview` and `prod`, each the 1Password Environment
-  // `rando-id/rando.id - <layer>` (`.github/MAINTAINING.md`, "1Password Environments"). `OP_SERVICE_ACCOUNT_TOKEN` is
-  // the one GitHub secret the workflows read, set by hand: it is how they reach 1Password, so no sync can write it.
-  doctor: { manualSecrets: ['OP_SERVICE_ACCOUNT_TOKEN'] },
-  description: 'Rando.id — location-based contacts app',
-  homepage: 'https://rando.id',
-  repo: {
-    ...preset.repo,
-    name: 'rando-id/rando.id',
-    defaultBranch: 'main',
-    topics: ['nextjs', 'expo', 'react-native', 'turborepo', 'typescript'],
-  },
-  providers: {
-    ...preset.providers,
-    // Tokens come from the 1Password Environment `rando-id/rando.id - <layer>`, derived from the git remote and the
-    // layer (step 4 makes the Environments), ahead of the keyring. `ci` is the layer `sync secrets` reads for the
-    // Actions secrets.
-    credentials: ['1password'],
-    vault: ['1password', { layer: 'ci' }],
-    secrets: 'github',
-    // Coverage goes to Codecov (not GitHub Code Quality): `codecov.yml` and the `test:unit` upload read this.
-    coverage: 'codecov',
-    // `rando.config.json`: `dns.kind` and `tunnel.kind` are `cloudflare`, the tunnel is named `rando-dev`.
-    dns: 'cloudflare',
-    tunnels: 'cloudflare',
-    // The app signs in with Clerk. `db` is Neon, managed through Vercel, but the Neon plugin needs the project's
-    // `projectId`, which `rando.config.json` does not hold, so `storage` is added in step 5 with it.
-    auth: 'clerk',
-    // `testing.api` is Postman, in the same workspace `rando api postman sync` writes to.
-    tooling: ['postman', { workspaceId: '92182519-b2a9-4ca4-8997-2b250fd1cd47' }],
-  },
-  agent: 'claude',
+	...preset,
+	// Step 3 (#473): the tasks Holocron generates a workflow for. The preset's standard set is not taken whole: it
+	// brings a dozen checks (the lint leaves, secret scan, CodeQL, the stale and label bots, the notifications) that
+	// Rando either already has in its own workflows or has no Sentinel App or organization secrets for. A task is added
+	// here when its workflow is replaced, one at a time; every other workflow is `# HAND-MAINTAINED` until then.
+	//   - `typecheck`: replaces `typecheck.yml` (every workspace's `tsc --noEmit`, only when code changed: `affected`).
+	//   - `lint:code`, `lint:data`, `scan:secrets`: replace `lint.yml`'s ESLint and Prettier half and add yamllint and
+	//     gitleaks (the OpenAPI Spectral half is the hand-maintained `spec-lint.yml`).
+	//   - `test:unit`: replaces `unit-tests.yml`; coverage goes to Codecov, one flag per workspace (`uploads`).
+	//   - `build`: listed with `ci: false` only so `turbo.json`, which Holocron generates from this list, keeps its entry.
+	//     No workflow, required check or script: the Next apps need Clerk's publishable key at build time (`@rando/admin`
+	//     fails "Missing publishableKey" without it) and a generated build workflow loads no 1Password Environment.
+	//   The apps' own `turbo.json` (`extends: ["//"]`) adds what the generated root cannot say: the build's env list,
+	//   `dev`, and a `test:unit` that does not wait for the app's own build.
+	//   Not listed: the tasks Sentinel posts (`lint:commits`, `lint:editorconfig`, `lint:markdown`, `format`, `validate:*`,
+	//   DCO) because Rando has no Sentinel App, and `lint:unused` (no knip config).
+	tasks: [
+		{ name: 'typecheck', required: true, with: { affected: true } },
+		{ name: 'build', ci: false },
+		{ name: 'lint:code', required: true },
+		{ name: 'lint:data', required: true },
+		{ name: 'scan:secrets', required: true },
+		{ name: 'test:unit', required: true, with: { affected: true, uploads } },
+	],
+	// The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
+	// secrets, which Rando has none of; it is not generated.
+	notifications: { workflow: false },
+	// Step 4 (#474, corrected in #488): the layers are `dev` (the standard development values), `local` (one person's
+	// overrides, read first), `ci`, `preview` and `prod`, each the 1Password Environment
+	// `rando-id/rando.id - <layer>` (`.github/MAINTAINING.md`, "1Password Environments"). `OP_SERVICE_ACCOUNT_TOKEN` is
+	// the one GitHub secret the workflows read, set by hand: it is how they reach 1Password, so no sync can write it.
+	doctor: { manualSecrets: ['OP_SERVICE_ACCOUNT_TOKEN'] },
+	description: 'Rando.id — location-based contacts app',
+	homepage: 'https://rando.id',
+	repo: {
+		...preset.repo,
+		name: 'rando-id/rando.id',
+		defaultBranch: 'main',
+		topics: ['nextjs', 'expo', 'react-native', 'turborepo', 'typescript'],
+	},
+	providers: {
+		...preset.providers,
+		// Tokens come from the 1Password Environment `rando-id/rando.id - <layer>`, derived from the git remote and the
+		// layer (step 4 makes the Environments), ahead of the keyring. `ci` is the layer `sync secrets` reads for the
+		// Actions secrets.
+		credentials: ['1password'],
+		vault: ['1password', { layer: 'ci' }],
+		secrets: 'github',
+		// Coverage goes to Codecov (not GitHub Code Quality): `codecov.yml` and the `test:unit` upload read this.
+		coverage: 'codecov',
+		// `rando.config.json`: `dns.kind` and `tunnel.kind` are `cloudflare`, the tunnel is named `rando-dev`.
+		dns: 'cloudflare',
+		tunnels: 'cloudflare',
+		// The app signs in with Clerk. `db` is Neon, managed through Vercel, but the Neon plugin needs the project's
+		// `projectId`, which `rando.config.json` does not hold, so `storage` is added in step 5 with it.
+		auth: 'clerk',
+		// `testing.api` is Postman, in the same workspace `rando api postman sync` writes to.
+		tooling: ['postman', { workspaceId: '92182519-b2a9-4ca4-8997-2b250fd1cd47' }],
+	},
+	agent: 'claude',
 })

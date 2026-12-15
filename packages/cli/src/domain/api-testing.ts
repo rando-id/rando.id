@@ -15,46 +15,46 @@
 // config) without trying to interpret it.
 
 export interface ApiTestingIdentity {
-  /**
-   * Human-readable identifier — "@cnewton (Chris Newton)" for Postman,
-   * "local filesystem" for Bruno, etc. Doctor / spinner messages render
-   * this as-is.
-   */
-  display: string
+	/**
+	 * Human-readable identifier — "@cnewton (Chris Newton)" for Postman,
+	 * "local filesystem" for Bruno, etc. Doctor / spinner messages render
+	 * this as-is.
+	 */
+	display: string
 }
 
 export interface SyncCollectionInput {
-  /**
-   * Adapter-defined target. Postman: workspaceId. Bruno: directory.
-   * Insomnia: workspace-export path. Opaque to the caller.
-   */
-  target: string
-  /** Display name for the collection in the tool's UI. */
-  name: string
-  /**
-   * The parsed OpenAPI spec object. Adapters serialize when they need
-   * a string. Pass the parsed object so adapters can introspect (e.g.
-   * Postman reads info.title for fallback naming).
-   */
-  spec: unknown
+	/**
+	 * Adapter-defined target. Postman: workspaceId. Bruno: directory.
+	 * Insomnia: workspace-export path. Opaque to the caller.
+	 */
+	target: string
+	/** Display name for the collection in the tool's UI. */
+	name: string
+	/**
+	 * The parsed OpenAPI spec object. Adapters serialize when they need
+	 * a string. Pass the parsed object so adapters can introspect (e.g.
+	 * Postman reads info.title for fallback naming).
+	 */
+	spec: unknown
 }
 
 export interface SyncCollectionResult {
-  /** True when a previous collection of the same name was replaced. */
-  replaced: boolean
-  /**
-   * Display name the tool ended up assigning. May differ from the
-   * `name` in `SyncCollectionInput` — Postman, for instance, reads
-   * `info.title` from the OpenAPI spec and uses it verbatim if the
-   * caller didn't override. Surface this back so JSON consumers and
-   * human-readable output report what's actually live, not what was
-   * requested.
-   */
-  name: string
-  /** Direct URL into the vendor UI when available; undefined for offline tools. */
-  url?: string
-  /** Adapter-defined stable id (Postman uid, Bruno file path, etc.). */
-  ref: string
+	/** True when a previous collection of the same name was replaced. */
+	replaced: boolean
+	/**
+	 * Display name the tool ended up assigning. May differ from the
+	 * `name` in `SyncCollectionInput` — Postman, for instance, reads
+	 * `info.title` from the OpenAPI spec and uses it verbatim if the
+	 * caller didn't override. Surface this back so JSON consumers and
+	 * human-readable output report what's actually live, not what was
+	 * requested.
+	 */
+	name: string
+	/** Direct URL into the vendor UI when available; undefined for offline tools. */
+	url?: string
+	/** Adapter-defined stable id (Postman uid, Bruno file path, etc.). */
+	ref: string
 }
 
 /**
@@ -66,17 +66,17 @@ export interface SyncCollectionResult {
  * via its own factory (`Adapters.postman()`) instead.
  */
 export interface ApiCollectionProvider {
-  /**
-   * Verify the provider is reachable and configured. Throws on auth /
-   * connectivity failure with a message safe to surface to the user.
-   */
-  verifyAuth(): Promise<ApiTestingIdentity>
+	/**
+	 * Verify the provider is reachable and configured. Throws on auth /
+	 * connectivity failure with a message safe to surface to the user.
+	 */
+	verifyAuth(): Promise<ApiTestingIdentity>
 
-  /**
-   * Push the OpenAPI spec into the tool as a derived collection.
-   * Idempotent — a previous collection with the same name is replaced.
-   * The adapter owns the find/delete/import orchestration; callers
-   * just supply the spec.
-   */
-  syncCollectionFromSpec(input: SyncCollectionInput): Promise<SyncCollectionResult>
+	/**
+	 * Push the OpenAPI spec into the tool as a derived collection.
+	 * Idempotent — a previous collection with the same name is replaced.
+	 * The adapter owns the find/delete/import orchestration; callers
+	 * just supply the spec.
+	 */
+	syncCollectionFromSpec(input: SyncCollectionInput): Promise<SyncCollectionResult>
 }

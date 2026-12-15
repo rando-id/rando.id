@@ -11,8 +11,8 @@ import { zodToJsonSchema } from 'zod-to-json-schema'
 import { SetupConfigSchema } from '../src/rando-config'
 
 const schema = zodToJsonSchema(SetupConfigSchema, {
-  name: 'RandoConfig',
-  $refStrategy: 'root',
+	name: 'RandoConfig',
+	$refStrategy: 'root',
 })
 
 const outPath = resolve(import.meta.dirname, '../../../rando.config.schema.json')
