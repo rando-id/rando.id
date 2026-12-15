@@ -64,7 +64,7 @@
       "react-dom": "19.2.3",
       "react-native-reanimated": "~4.3.1",
       "react-native-worklets": "~0.8.3",
-      "tar@7.5.11": "7.5.22",
+      "tar@7.5.11": "7.5.16",
       "undici@5.29.0": "6.27.0"
     }
   }
