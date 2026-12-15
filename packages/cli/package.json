@@ -8,11 +8,10 @@
   },
   "scripts": {
     "rando": "./bin/rando.mjs",
-    "test": "vitest run",
+    "test:unit": "vitest run --coverage",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint:code": "eslint ."
   },
   "dependencies": {
     "@inquirer/prompts": "^8.5.2",

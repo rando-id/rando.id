@@ -336,7 +336,7 @@ export function apiCommand(adapters: Adapters, io: Io): Command {
           () =>
             `${colors.success('✓')} wrote collection ${colors.resource(collection.info?.name ?? '<unnamed>')}\n` +
             `  ${colors.hint('file:')} ${opts.out}\n` +
-            `  ${colors.hint('next:')} review the file, hand-author pm.test() assertions, then \`pnpm test:api\``,
+            `  ${colors.hint('next:')} review the file, hand-author pm.test() assertions, then \`pnpm api:test\``,
         )
       },
     )
