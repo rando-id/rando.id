@@ -159,12 +159,10 @@ describe('deploy app / env / domain', () => {
   })
 
   it('domain add / remove', async () => {
-    const addDomain = vi.fn(
-      async (): Promise<{ name: string; branch: string | null }> => ({
-        name: 'a.dev',
-        branch: 'staging',
-      }),
-    )
+    const addDomain = vi.fn(async (): Promise<{ name: string; branch: string | null }> => ({
+      name: 'a.dev',
+      branch: 'staging',
+    }))
     const removeDomain = vi.fn(async () => {})
     const getProjectByName = vi.fn(async ({ name }: { name: string }) =>
       name === 'x' ? proj('x') : null,

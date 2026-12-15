@@ -62,31 +62,29 @@ export function hooksChecks(repoRoot = process.cwd()): Check[] {
         }
       },
     },
-    ...REQUIRED_HOOKS.map(
-      (name): Check => ({
-        section: 'Hooks',
-        name: `.husky/${name}`,
-        async run(): Promise<CheckResult> {
-          const path = resolve(repoRoot, '.husky', name)
-          if (!existsSync(path)) {
-            return {
-              status: 'fail',
-              subject: 'missing',
-              hint: `expected at ${path}`,
-              fix: 'hooks:install',
-            }
+    ...REQUIRED_HOOKS.map((name): Check => ({
+      section: 'Hooks',
+      name: `.husky/${name}`,
+      async run(): Promise<CheckResult> {
+        const path = resolve(repoRoot, '.husky', name)
+        if (!existsSync(path)) {
+          return {
+            status: 'fail',
+            subject: 'missing',
+            hint: `expected at ${path}`,
+            fix: 'hooks:install',
           }
-          if (!isExecutable(path)) {
-            return {
-              status: 'warn',
-              subject: 'not executable',
-              hint: `chmod +x ${path}`,
-              fix: 'hooks:perms',
-            }
+        }
+        if (!isExecutable(path)) {
+          return {
+            status: 'warn',
+            subject: 'not executable',
+            hint: `chmod +x ${path}`,
+            fix: 'hooks:perms',
           }
-          return { status: 'ok', subject: 'present + executable' }
-        },
-      }),
-    ),
+        }
+        return { status: 'ok', subject: 'present + executable' }
+      },
+    })),
   ]
 }
