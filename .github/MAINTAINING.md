@@ -40,6 +40,8 @@ pnpm rando infrastructure setup --env staging   # tunnel + db branch + vercel pr
 pnpm rando infrastructure setup --env staging --apps api   # scope to a single app
 ```
 
+When `db.managedBy` is `vercel`, setup shells out to `vercel install neon`, so it needs a `vercel` CLI on PATH (`npm i -g vercel`, or `pnpm dlx vercel`). The CLI is not a workspace dependency: its exact-pinned `tar` and `undici` versions carry high advisories (#518).
+
 Required env vars — **stored in 1Password**, populated into the root
 `.env` by `rando secrets sync` (see
 [CONTRIBUTING.md → 1Password integration](./CONTRIBUTING.md#1password-integration-required-path)):
