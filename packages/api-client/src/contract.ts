@@ -42,6 +42,12 @@ export const ContactListItem = z.object({
 	location: ContactLocation.nullable(),
 })
 
+// One contact with its stored notes. Notes are only on the single-contact
+// endpoints: a list row stays small, and the detail page is the only reader.
+export const ContactDetail = ContactListItem.extend({
+	notes: z.string().nullable(),
+})
+
 export const CreateContactBody = z.object({
 	firstName: z.string().trim().min(1).max(120).nullish(),
 	lastName: z.string().trim().min(1).max(120).nullish(),
@@ -110,6 +116,7 @@ export const ErrorBody = z.object({
 // don't need touching.
 
 export type ContactListItem = z.infer<typeof ContactListItem>
+export type ContactDetail = z.infer<typeof ContactDetail>
 export type CreateContactInput = z.infer<typeof CreateContactBody>
 export type UpdateContactInput = z.infer<typeof PatchContactBody>
 export type CreateContactResult = {
@@ -184,7 +191,7 @@ export const contract = c.router({
 		pathParams: z.object({ id: z.string() }),
 		query: z.object({ near: z.string().optional() }),
 		responses: {
-			200: ContactListItem,
+			200: ContactDetail,
 			404: ErrorBody,
 		},
 	},
@@ -199,7 +206,7 @@ export const contract = c.router({
 		query: z.object({ near: z.string().optional() }),
 		body: PatchContactBody,
 		responses: {
-			200: ContactListItem,
+			200: ContactDetail,
 			400: ErrorBody,
 			404: ErrorBody,
 		},

@@ -18,6 +18,7 @@ import { contract } from '@rando/api-client'
 import {
 	AddMemberBody,
 	AvatarKind,
+	ContactDetail,
 	ContactListItem,
 	ContactLocation,
 	ContactSort,
@@ -55,6 +56,7 @@ const NAMED_ZOD_SCHEMAS = {
 	ContactLocation,
 	AvatarKind,
 	ContactListItem,
+	ContactDetail,
 	CreateContactBody,
 	PatchContactBody,
 	ContactSort,

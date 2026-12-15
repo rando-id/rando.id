@@ -96,18 +96,20 @@ export async function createContact(
 	return unwrap(res, '/v1/contacts') as CreateContactResult
 }
 
+export type ContactDetail = ContactListItem & { notes: string | null }
+
 export type GetContactQuery = { lat?: number; lng?: number }
 
 export async function getContact(
 	client: ApiClient,
 	id: string,
 	query: GetContactQuery = {},
-): Promise<ContactListItem> {
+): Promise<ContactDetail> {
 	const res = await client.tsRest.getContact({
 		params: { id },
 		query: { near: nearStr(query) },
 	})
-	return unwrap(res, `/v1/contacts/${id}`) as ContactListItem
+	return unwrap(res, `/v1/contacts/${id}`) as ContactDetail
 }
 
 export type UpdateContactInput = {
@@ -123,11 +125,11 @@ export async function updateContact(
 	id: string,
 	patch: UpdateContactInput,
 	query: GetContactQuery = {},
-): Promise<ContactListItem> {
+): Promise<ContactDetail> {
 	const res = await client.tsRest.updateContact({
 		params: { id },
 		query: { near: nearStr(query) },
 		body: patch,
 	})
-	return unwrap(res, `/v1/contacts/${id}`) as ContactListItem
+	return unwrap(res, `/v1/contacts/${id}`) as ContactDetail
 }

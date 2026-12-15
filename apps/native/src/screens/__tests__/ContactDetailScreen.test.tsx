@@ -7,6 +7,7 @@ interface TestContact {
 	firstName: string | null
 	lastName: string | null
 	favorite: boolean
+	notes?: string | null
 	location: { name: string } | null
 }
 
@@ -199,6 +200,17 @@ describe('ContactDetailScreen', () => {
 		fireEvent.click(screen.getByText('Save'))
 		await waitFor(() => expect(screen.getByText('Edit')).toBeTruthy())
 		expect(mutateAsync).toHaveBeenCalledTimes(1)
+	})
+
+	it('shows the stored notes and opens the form with them', async () => {
+		query = { data: { ...JANE, notes: 'baseball mom' }, isLoading: false, error: null }
+		renderScreen()
+		expect(screen.getByText('baseball mom')).toBeTruthy()
+		startEdit()
+		expect(field('notes').value).toBe('baseball mom')
+		fireEvent.click(screen.getByText('Save'))
+		await waitFor(() => expect(screen.getByText('Edit')).toBeTruthy())
+		expect(mutateAsync).not.toHaveBeenCalled()
 	})
 
 	it('treats a missing last name as unchanged when left blank', async () => {

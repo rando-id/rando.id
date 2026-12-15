@@ -13,6 +13,8 @@ export type ContactNearbyRow = {
 	avatar_value: string | null
 	favorite: boolean
 	promoted: boolean
+	/** Only the single-contact query selects it; the list queries leave it off. */
+	notes?: string | null
 	location_id: string | null
 	location_name: string | null
 	lat: number | null
@@ -131,7 +133,7 @@ export async function getContactById(
 		const rows = await db.execute<ContactNearbyRow>(sql`
 			SELECT
 				c.id, c.first_name, c.last_name,
-				c.avatar_kind, c.avatar_value, c.favorite, c.promoted,
+				c.avatar_kind, c.avatar_value, c.favorite, c.promoted, c.notes,
 				NULL::uuid AS location_id,
 				NULL::text AS location_name,
 				NULL::float8 AS lat,
@@ -147,7 +149,7 @@ export async function getContactById(
 	const rows = await db.execute<ContactNearbyRow>(sql`
 		SELECT
 			c.id, c.first_name, c.last_name,
-			c.avatar_kind, c.avatar_value, c.favorite, c.promoted,
+			c.avatar_kind, c.avatar_value, c.favorite, c.promoted, c.notes,
 			loc.id AS location_id,
 			COALESCE(la.nickname, loc.canonical_name) AS location_name,
 			ST_Y(loc.geo::geometry) AS lat,

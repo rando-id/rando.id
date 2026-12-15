@@ -28,6 +28,18 @@ const contact = (over: Record<string, unknown> = {}) => ({
 	...over,
 })
 
+// What the real hook does on success: the saved fields come back on the contact.
+function saveIntoContact() {
+	update.mockImplementation((patch: Record<string, unknown>) => {
+		contactQ = {
+			data: contact({ ...(contactQ.data as object), ...patch }),
+			isLoading: false,
+			error: null,
+		}
+		return Promise.resolve({})
+	})
+}
+
 beforeEach(() => {
 	update.mockReset()
 	addMember.mockReset()
@@ -84,7 +96,7 @@ describe('ContactDetailView', () => {
 
 	it('edits the name and saves only the changed fields', async () => {
 		const user = userEvent.setup()
-		update.mockResolvedValue({})
+		saveIntoContact()
 		renderWithTamagui(<ContactDetailView id="c1" />)
 		await user.click(screen.getByRole('button', { name: 'Edit' }))
 		const first = screen.getByLabelText('First name')
@@ -106,9 +118,24 @@ describe('ContactDetailView', () => {
 		expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
 	})
 
+	it('shows the stored notes, opens the form with them, and leaves them out of a name-only save', async () => {
+		const user = userEvent.setup()
+		contactQ = { data: contact({ notes: 'baseball mom' }), isLoading: false, error: null }
+		saveIntoContact()
+		renderWithTamagui(<ContactDetailView id="c1" />)
+		expect(screen.getByText('baseball mom')).toBeInTheDocument()
+		await user.click(screen.getByRole('button', { name: 'Edit' }))
+		expect(screen.getByLabelText('Notes')).toHaveValue('baseball mom')
+		const first = screen.getByLabelText('First name')
+		await user.clear(first)
+		await user.type(first, 'Janet')
+		await user.click(screen.getByRole('button', { name: 'Save' }))
+		expect(update).toHaveBeenCalledWith({ firstName: 'Janet' })
+	})
+
 	it('sends notes: null when a saved note is intentionally cleared', async () => {
 		const user = userEvent.setup()
-		update.mockResolvedValue({})
+		saveIntoContact()
 		renderWithTamagui(<ContactDetailView id="c1" />)
 		await user.click(screen.getByRole('button', { name: 'Edit' }))
 		await user.type(screen.getByLabelText('Notes'), 'hi')
