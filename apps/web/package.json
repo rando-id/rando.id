@@ -7,11 +7,10 @@
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start --port 3000",
-    "lint": "eslint .",
+    "lint:code": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:unit": "vitest run --coverage",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@clerk/nextjs": "catalog:clerk",

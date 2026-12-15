@@ -11,9 +11,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test:unit": "vitest run --coverage",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
     "generate": "echo 'TODO: openapi-typescript --input ../api/openapi.json --output src/generated.ts'"
   },
   "devDependencies": {
