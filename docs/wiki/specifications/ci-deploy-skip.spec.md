@@ -59,11 +59,11 @@ trigger:
 
 ```yaml
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, closed]
-    paths-ignore:
-      - '.notes/**'
-      - '**/*.md'
+    pull_request:
+        types: [opened, synchronize, reopened, closed]
+        paths-ignore:
+            - '.notes/**'
+            - '**/*.md'
 ```
 
 But `paths-ignore` applies to **every** `pull_request` event type,

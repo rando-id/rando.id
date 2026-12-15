@@ -8,29 +8,33 @@ import { defineConfig } from '@theholocron/cli'
 // these stays in 1Password. They are this app's `.env.example` keys, the contract `rando secrets sync` reads too.
 // `prod` is Vercel's Production scope and `preview` its Preview scope.
 const keys = [
-  'DATABASE_URL',
-  'CLERK_SECRET_KEY',
-  'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
-  'CLERK_WEBHOOK_SECRET',
-  'SENTRY_DSN',
+	'DATABASE_URL',
+	'CLERK_SECRET_KEY',
+	'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
+	'CLERK_WEBHOOK_SECRET',
+	'SENTRY_DSN',
 ]
 
 export default defineConfig({
-  repo: {
-    secrets: {
-      deploy: [
-        { layer: 'prod', keys },
-        { layer: 'preview', keys },
-      ],
-    },
-  },
-  providers: {
-    // The Vercel project is `rando-api` (`<project>-<app>` in `rando.config.json`), named by `project` because the app's
-    // folder is `api`, and its production host is `api.rando.id`. Rando's `staging` host (`staging-api.rando-id.dev`, a
-    // branch domain on the same project) has no equivalent here yet and stays with `rando deploy`.
-    deployment: [
-      'vercel',
-      { teamId: 'team_3Wcj4noSXN4b5ua9KleHrnV1', project: 'rando-api', domain: 'api.rando.id' },
-    ],
-  },
+	repo: {
+		secrets: {
+			deploy: [
+				{ layer: 'prod', keys },
+				{ layer: 'preview', keys },
+			],
+		},
+	},
+	providers: {
+		// The Vercel project is `rando-api` (`<project>-<app>` in `rando.config.json`), named by `project` because the app's
+		// folder is `api`, and its production host is `api.rando.id`. Rando's `staging` host (`staging-api.rando-id.dev`, a
+		// branch domain on the same project) has no equivalent here yet and stays with `rando deploy`.
+		deployment: [
+			'vercel',
+			{
+				teamId: 'team_3Wcj4noSXN4b5ua9KleHrnV1',
+				project: 'rando-api',
+				domain: 'api.rando.id',
+			},
+		],
+	},
 })

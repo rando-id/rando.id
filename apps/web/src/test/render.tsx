@@ -7,9 +7,9 @@ import { TamaguiProvider } from 'tamagui'
 import { tamaguiConfig } from '@rando/ui/tamagui.config'
 
 export function renderWithTamagui(ui: ReactElement): RenderResult {
-  return render(
-    <TamaguiProvider config={tamaguiConfig} defaultTheme="light">
-      {ui}
-    </TamaguiProvider>,
-  )
+	return render(
+		<TamaguiProvider config={tamaguiConfig} defaultTheme="light">
+			{ui}
+		</TamaguiProvider>,
+	)
 }

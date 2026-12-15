@@ -24,6 +24,7 @@
     "@vitest/coverage-v8": "catalog:vitest",
     "react": "^19.2.7",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:vitest"
   },
   "peerDependencies": {

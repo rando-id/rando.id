@@ -46,15 +46,15 @@ in `packages/api-client/src/contract.ts`.
 ## Implementation sketch
 
 1. **Domain** — add to `packages/cli/src/domain/postman.ts`:
-   ```ts
-   findApiByName(input: { workspaceId; name }): Promise<PostmanApi | null>
-   createApi(input: { workspaceId; name; summary? }): Promise<PostmanApi>
-   upsertApiSchema(input: { apiId; version; spec }): Promise<void>
-   ```
+    ```ts
+    findApiByName(input: { workspaceId; name }): Promise<PostmanApi | null>
+    createApi(input: { workspaceId; name; summary? }): Promise<PostmanApi>
+    upsertApiSchema(input: { apiId; version; spec }): Promise<void>
+    ```
 2. **Adapter** — `PostmanRestProvider` implements them against:
-   - `GET /apis?workspaceId=…`
-   - `POST /apis` / `PUT /apis/{id}`
-   - `POST /apis/{id}/versions/{version}/schemas` (multipart or JSON depending on content type)
+    - `GET /apis?workspaceId=…`
+    - `POST /apis` / `PUT /apis/{id}`
+    - `POST /apis/{id}/versions/{version}/schemas` (multipart or JSON depending on content type)
 3. **Command** — `rando api postman push-spec` reads `packages/api-client/src/openapi.json` (the generated artifact from [[tech-api-rest-openapi]]) and calls `upsertApiSchema`. Idempotent: create-API-if-missing, then upsert schema. Same shape as the orchestrator's other steps.
 4. **`rando api postman sync` calls both.** Push-spec → push-collection. Order matters only insofar as the collection can be linked to the API entity in Postman; if linking is hard, ship them as parallel pushes and link in the UI once.
 5. **CI** — `integration-tests.yml` (or a new `spec-sync.yml`) runs `rando api postman push-spec` on push to `main` when `packages/api-client/**` changes. Gate behind the `code` aggregate from the `changes` composite action.
@@ -63,9 +63,9 @@ in `packages/api-client/src/contract.ts`.
 ## Resolved questions
 
 - **Postman exposes TWO spec surfaces, not one. We use Spec Hub.** The first cut of this work targeted `POST /apis` (API Builder), but that hit `400 limitReachedError: "You can create up to 0 APIs on your current plan."` on the Free tier. A live probe of `POST /specs` (Spec Hub) on the same workspace succeeded — Spec Hub is the Free-tier-friendly surface, separate from API Builder.
-  - **Default `--target` is `spec`** (Spec Hub) — works on every plan.
-  - **`--target api`** still pushes to API Builder for users on a paid plan; on Free it surfaces a friendly "upgrade required" error via `PostmanPlanLimitError` rather than a raw 400 JSON dump.
-  - `sync` pushes the collection + Spec Hub spec. The API Builder push has been removed from sync because it's a no-op on Free and `push-spec --target api` is available for paid users.
+    - **Default `--target` is `spec`** (Spec Hub) — works on every plan.
+    - **`--target api`** still pushes to API Builder for users on a paid plan; on Free it surfaces a friendly "upgrade required" error via `PostmanPlanLimitError` rather than a raw 400 JSON dump.
+    - `sync` pushes the collection + Spec Hub spec. The API Builder push has been removed from sync because it's a no-op on Free and `push-spec --target api` is available for paid users.
 - **API entity name = `Rando API`** — matches the collection name (`DEFAULT_COLLECTION_NAME`), so the sidebar shows one logical "API" across both surfaces.
 - **Spec type = `OPENAPI:3.0`** — Postman's enum for the type field; overridable via `--spec-type` (e.g. `OPENAPI:3.1`).
 - **Versioning** (API Builder only) **= `v1` from day one** — cheap, future-proofs for `v2` later. Configurable via `--api-version`.

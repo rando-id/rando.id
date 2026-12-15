@@ -9,8 +9,8 @@ import type { IoColors } from '../output'
 export type ColorKey = 'success' | 'warn' | 'resource' | 'hint' | 'bold' | 'error'
 
 export interface LineSink {
-  /** A complete line of output from one child, with prefix + color already applied. */
-  (line: string): void
+	/** A complete line of output from one child, with prefix + color already applied. */
+	(line: string): void
 }
 
 /**
@@ -19,8 +19,8 @@ export interface LineSink {
  * Call `flush` when the child exits to emit any trailing partial line.
  */
 export interface LineBuffer {
-  write(chunk: string | Buffer): void
-  flush(): void
+	write(chunk: string | Buffer): void
+	flush(): void
 }
 
 /**
@@ -32,34 +32,34 @@ export interface LineBuffer {
  * apps so logs read like columns.
  */
 export function makeLineBuffer(
-  name: string,
-  colors: IoColors,
-  colorKey: ColorKey,
-  prefixWidth: number,
-  sink: LineSink,
+	name: string,
+	colors: IoColors,
+	colorKey: ColorKey,
+	prefixWidth: number,
+	sink: LineSink,
 ): LineBuffer {
-  let pending = ''
-  const colorize = colors[colorKey]
-  const prefix = colorize(`[${name.padEnd(prefixWidth)}]`)
+	let pending = ''
+	const colorize = colors[colorKey]
+	const prefix = colorize(`[${name.padEnd(prefixWidth)}]`)
 
-  return {
-    write(chunk) {
-      pending += typeof chunk === 'string' ? chunk : chunk.toString('utf8')
-      let nl = pending.indexOf('\n')
-      while (nl !== -1) {
-        const line = pending.slice(0, nl)
-        sink(`${prefix} ${line}`)
-        pending = pending.slice(nl + 1)
-        nl = pending.indexOf('\n')
-      }
-    },
-    flush() {
-      if (pending.length > 0) {
-        sink(`${prefix} ${pending}`)
-        pending = ''
-      }
-    },
-  }
+	return {
+		write(chunk) {
+			pending += typeof chunk === 'string' ? chunk : chunk.toString('utf8')
+			let nl = pending.indexOf('\n')
+			while (nl !== -1) {
+				const line = pending.slice(0, nl)
+				sink(`${prefix} ${line}`)
+				pending = pending.slice(nl + 1)
+				nl = pending.indexOf('\n')
+			}
+		},
+		flush() {
+			if (pending.length > 0) {
+				sink(`${prefix} ${pending}`)
+				pending = ''
+			}
+		},
+	}
 }
 
 /**
@@ -68,11 +68,11 @@ export function makeLineBuffer(
  * muscle memory when you stare at the logs all day.
  */
 export function assignColors(names: string[]): Map<string, ColorKey> {
-  const palette: ColorKey[] = ['success', 'resource', 'warn', 'error', 'bold', 'hint']
-  const map = new Map<string, ColorKey>()
-  names.forEach((n, i) => {
-    const color = palette[i % palette.length]
-    if (color) map.set(n, color)
-  })
-  return map
+	const palette: ColorKey[] = ['success', 'resource', 'warn', 'error', 'bold', 'hint']
+	const map = new Map<string, ColorKey>()
+	names.forEach((n, i) => {
+		const color = palette[i % palette.length]
+		if (color) map.set(n, color)
+	})
+	return map
 }

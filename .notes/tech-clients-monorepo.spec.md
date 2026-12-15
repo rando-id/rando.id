@@ -35,14 +35,14 @@ Phased migration:
 **Phase 1 — In-repo central package (`packages/clients`)**
 
 - Create `packages/clients` with subpath exports:
-  - `@rando/clients/vercel`
-  - `@rando/clients/neon`
-  - `@rando/clients/cloudflare/{tunnel,dns}`
-  - `@rando/clients/clerk`
-  - `@rando/clients/onepassword`
-  - `@rando/clients/github/{api,cli,issues}`
-  - `@rando/clients/jira`
-  - `@rando/clients/postman`
+    - `@rando/clients/vercel`
+    - `@rando/clients/neon`
+    - `@rando/clients/cloudflare/{tunnel,dns}`
+    - `@rando/clients/clerk`
+    - `@rando/clients/onepassword`
+    - `@rando/clients/github/{api,cli,issues}`
+    - `@rando/clients/jira`
+    - `@rando/clients/postman`
 - Move each adapter from `packages/cli/src/adapters/<vendor>.ts` →
   `packages/clients/src/<vendor>/` with the existing domain
   interface co-located.

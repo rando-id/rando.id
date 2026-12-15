@@ -13,16 +13,16 @@ import reactNative from './tooling/eslint-config/react-native.js'
 // ignore blocks (no rules/plugins/languageOptions/files) unscoped so they
 // still apply workspace-wide.
 const scope = (configs, files) =>
-  configs.map((c) => {
-    const isGlobalIgnore = c.ignores && !c.rules && !c.plugins && !c.languageOptions && !c.files
-    return isGlobalIgnore ? c : { ...c, files }
-  })
+	configs.map((c) => {
+		const isGlobalIgnore = c.ignores && !c.rules && !c.plugins && !c.languageOptions && !c.files
+		return isGlobalIgnore ? c : { ...c, files }
+	})
 
 export default [
-  ...scope(reactNative, ['apps/native/**/*.{ts,tsx,js,jsx,mjs,cjs}']),
-  ...scope(next, [
-    'apps/{api,web,admin}/**/*.{ts,tsx,js,jsx,mjs,cjs}',
-    'packages/**/*.{ts,tsx,js,jsx,mjs,cjs}',
-    'tooling/**/*.{ts,tsx,js,jsx,mjs,cjs}',
-  ]),
+	...scope(reactNative, ['apps/native/**/*.{ts,tsx,js,jsx,mjs,cjs}']),
+	...scope(next, [
+		'apps/{api,web,admin}/**/*.{ts,tsx,js,jsx,mjs,cjs}',
+		'packages/**/*.{ts,tsx,js,jsx,mjs,cjs}',
+		'tooling/**/*.{ts,tsx,js,jsx,mjs,cjs}',
+	]),
 ]

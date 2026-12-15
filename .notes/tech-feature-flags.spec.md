@@ -52,16 +52,16 @@ keeps the interface stable across adapter swaps:
 ```typescript
 // domain/feature-flags.ts
 export interface FeatureFlags {
-  list(): Promise<Flag[]>
-  get(name: string): Promise<Flag | null>
-  set(name: string, value: string): Promise<void>
-  unset(name: string): Promise<void>
+    list(): Promise<Flag[]>
+    get(name: string): Promise<Flag | null>
+    set(name: string, value: string): Promise<void>
+    unset(name: string): Promise<void>
 }
 
 export interface Flag {
-  name: string
-  value: string
-  description?: string
+    name: string
+    value: string
+    description?: string
 }
 ```
 
@@ -87,23 +87,23 @@ implementation):
 
 ```jsonc
 {
-  "featureFlags": {
-    "kind": "github-actions-variables",
-    "flags": {
-      "DEPLOY_PREVIEW_ENABLED": {
-        "value": "false",
-        "description": "Halt all preview deploys (quota saver / incident kill switch)",
-      },
-      "TRACKER_ENABLED": {
-        "value": "true",
-        "description": "Sync issue tracker on PR events",
-      },
-      "TRACKER_KIND": {
-        "value": "github",
-        "description": "Issue tracker backend (github | jira)",
-      },
+    "featureFlags": {
+        "kind": "github-actions-variables",
+        "flags": {
+            "DEPLOY_PREVIEW_ENABLED": {
+                "value": "false",
+                "description": "Halt all preview deploys (quota saver / incident kill switch)",
+            },
+            "TRACKER_ENABLED": {
+                "value": "true",
+                "description": "Sync issue tracker on PR events",
+            },
+            "TRACKER_KIND": {
+                "value": "github",
+                "description": "Issue tracker backend (github | jira)",
+            },
+        },
     },
-  },
 }
 ```
 

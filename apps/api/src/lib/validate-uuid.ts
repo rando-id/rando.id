@@ -6,5 +6,5 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * than letting Postgres cast errors leak the column type via a 500.
  */
 export function isUuid(value: string): boolean {
-  return UUID_RE.test(value)
+	return UUID_RE.test(value)
 }

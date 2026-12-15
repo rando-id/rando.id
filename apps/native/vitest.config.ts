@@ -1,22 +1,35 @@
 import { defineConfig } from 'vitest/config'
 
-// Only the non-visual layer (src/lib) runs under vitest: the token cache, the
-// API-client hook and the TanStack Query hooks. Expo and Clerk modules are
-// mocked in each test. The screens and App.tsx render Tamagui / React Native
-// components, which need react-native-web or jest-expo to mount; that is a
-// separate toolchain (see the coverage exclusions below).
+// src/lib (token cache, API-client hook, TanStack Query hooks) and src/screens
+// run under vitest + jsdom. The screens render with a DOM stand-in for the
+// `tamagui` primitives (src/test/tamagui-mock.tsx), because real Tamagui needs
+// react-native-web and its compiler config; the screens' logic does not depend
+// on styling. Expo, Clerk and the hooks layer are mocked in each test.
+// App.tsx (provider wiring and routing) is not covered yet.
 export default defineConfig({
-  test: {
-    environment: 'jsdom',
-    globals: false,
-    include: ['src/**/*.test.{ts,tsx}'],
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'lcov', 'cobertura', 'json-summary'],
-      reportsDirectory: 'coverage',
-      include: ['src/lib/**/*.ts'],
-      exclude: ['src/**/__tests__/**', 'src/**/*.test.{ts,tsx}', 'src/**/*.d.ts'],
-      thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
-    },
-  },
+	test: {
+		environment: 'jsdom',
+		globals: false,
+		include: ['src/**/*.test.{ts,tsx}'],
+		coverage: {
+			provider: 'v8',
+			reporter: ['text', 'lcov', 'cobertura', 'json-summary'],
+			reportsDirectory: 'coverage',
+			include: ['src/lib/**/*.ts', 'src/screens/**/*.tsx'],
+			exclude: ['src/**/__tests__/**', 'src/**/*.test.{ts,tsx}', 'src/**/*.d.ts'],
+			thresholds: {
+				'src/lib/**/*.ts': { lines: 100, functions: 100, branches: 100, statements: 100 },
+				// The screens keep a few defensive `if (!contact) return` guards
+				// and a `locationNameTouched` check that no user action can reach
+				// (the controls only render once the data exists), so statements
+				// and branches sit just under 100.
+				'src/screens/**/*.tsx': {
+					lines: 100,
+					functions: 100,
+					branches: 96,
+					statements: 98,
+				},
+			},
+		},
+	},
 })

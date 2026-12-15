@@ -10,5 +10,6 @@ export default tamaguiConfig
 export type AppTamaguiConfig = typeof tamaguiConfig
 
 declare module 'tamagui' {
-  interface TamaguiCustomConfig extends AppTamaguiConfig {}
+	// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- Tamagui's documented module augmentation
+	interface TamaguiCustomConfig extends AppTamaguiConfig {}
 }

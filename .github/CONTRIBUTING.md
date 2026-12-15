@@ -165,15 +165,15 @@ recreating the 1Password side from zero.**
 
 1. **Find your account UUID:**
 
-   ```bash
-   op signin
-   op account list --format=json | jq '.[] | {url, email, account_uuid}'
-   ```
+    ```bash
+    op signin
+    op account list --format=json | jq '.[] | {url, email, account_uuid}'
+    ```
 
-   Copy the **`account_uuid`** (NOT `user_uuid` — they look identical
-   in op's output but only `account_uuid` works as a `--account`
-   identifier). `rando doctor` validates the pinned value and will
-   tell you if you got it wrong.
+    Copy the **`account_uuid`** (NOT `user_uuid` — they look identical
+    in op's output but only `account_uuid` works as a `--account`
+    identifier). `rando doctor` validates the pinned value and will
+    tell you if you got it wrong.
 
 2. **Create three Environments** in the 1Password desktop app
    (Developer panel → Environments → New Environment). Suggested
@@ -181,9 +181,9 @@ recreating the 1Password side from zero.**
 
 3. **Get the Environment IDs:**
 
-   ```bash
-   op environment list --format=json | jq '.[] | {id, name}'
-   ```
+    ```bash
+    op environment list --format=json | jq '.[] | {id, name}'
+    ```
 
 4. **Update `rando.config.json` → `secrets`** with the account UUID
    and the three environment IDs.
@@ -194,10 +194,10 @@ recreating the 1Password side from zero.**
 
 6. **Verify:**
 
-   ```bash
-   rando secrets sync
-   rando doctor
-   ```
+    ```bash
+    rando secrets sync
+    rando doctor
+    ```
 
 ### Bootstrapping `OP_SERVICE_ACCOUNT_TOKEN` for CI
 
@@ -209,10 +209,10 @@ every workflow resolves the rest.
 2. Stash the token in 1Password (your Personal vault, since it's a CI bootstrap secret) as `OP_SERVICE_ACCOUNT_TOKEN` with field `credential`.
 3. Push it to GitHub via `rando secrets push`:
 
-   ```bash
-   rando secrets push OP_SERVICE_ACCOUNT_TOKEN \
-     --ref op://Personal/OP_SERVICE_ACCOUNT_TOKEN/credential
-   ```
+    ```bash
+    rando secrets push OP_SERVICE_ACCOUNT_TOKEN \
+      --ref op://Personal/OP_SERVICE_ACCOUNT_TOKEN/credential
+    ```
 
 4. **Rotating:** generate a new token, update the 1P item, re-run the
    same push.

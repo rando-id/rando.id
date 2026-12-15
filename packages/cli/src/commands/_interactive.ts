@@ -14,25 +14,25 @@ import type { Io, SelectChoice } from '../output'
  * the missing argument so scripted use stays explicit.
  */
 export async function pickOr<T>(
-  io: Io,
-  given: T | undefined,
-  loader: () => Promise<SelectChoice<T>[]>,
-  message: string,
-  argName: string,
+	io: Io,
+	given: T | undefined,
+	loader: () => Promise<SelectChoice<T>[]>,
+	message: string,
+	argName: string,
 ): Promise<T> {
-  if (given !== undefined && given !== '') return given
-  if (!process.stdout.isTTY) {
-    throw new Error(
-      `Missing required argument <${argName}>. Pass it on the command line, or run \`rando\` in an interactive terminal.`,
-    )
-  }
-  const choices = await loader()
-  if (choices.length === 0) {
-    throw new Error(
-      `${message} — nothing to pick from. Create one first or pass <${argName}> explicitly.`,
-    )
-  }
-  return io.select(message, choices)
+	if (given !== undefined && given !== '') return given
+	if (!process.stdout.isTTY) {
+		throw new Error(
+			`Missing required argument <${argName}>. Pass it on the command line, or run \`rando\` in an interactive terminal.`,
+		)
+	}
+	const choices = await loader()
+	if (choices.length === 0) {
+		throw new Error(
+			`${message} — nothing to pick from. Create one first or pass <${argName}> explicitly.`,
+		)
+	}
+	return io.select(message, choices)
 }
 
 /**
@@ -40,17 +40,17 @@ export async function pickOr<T>(
  * is shown as a placeholder. Non-TTY contexts throw a clear error.
  */
 export async function askOr(
-  io: Io,
-  given: string | undefined,
-  message: string,
-  argName: string,
-  defaultValue?: string,
+	io: Io,
+	given: string | undefined,
+	message: string,
+	argName: string,
+	defaultValue?: string,
 ): Promise<string> {
-  if (given !== undefined && given !== '') return given
-  if (!process.stdout.isTTY) {
-    throw new Error(
-      `Missing required argument <${argName}>. Pass it on the command line, or run \`rando\` in an interactive terminal.`,
-    )
-  }
-  return io.input(message, { default: defaultValue })
+	if (given !== undefined && given !== '') return given
+	if (!process.stdout.isTTY) {
+		throw new Error(
+			`Missing required argument <${argName}>. Pass it on the command line, or run \`rando\` in an interactive terminal.`,
+		)
+	}
+	return io.input(message, { default: defaultValue })
 }

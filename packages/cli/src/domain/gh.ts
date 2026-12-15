@@ -10,19 +10,19 @@
 // gain.
 
 export interface GhProvider {
-  /**
-   * Verify `gh` is installed and the user is authenticated against
-   * github.com. Throws on either failure so callers can surface a
-   * clear "run `gh auth login`" hint instead of a cryptic process-
-   * exit code.
-   */
-  whoami(): Promise<{ login: string }>
+	/**
+	 * Verify `gh` is installed and the user is authenticated against
+	 * github.com. Throws on either failure so callers can surface a
+	 * clear "run `gh auth login`" hint instead of a cryptic process-
+	 * exit code.
+	 */
+	whoami(): Promise<{ login: string }>
 
-  /**
-   * Set a GitHub Actions repo secret. Idempotent — `gh` creates the
-   * secret if absent, updates if present. `repo` is "owner/name".
-   * Returns the action taken so the CLI can print "created" vs
-   * "updated" — `gh` itself only prints "Set Actions secret X".
-   */
-  setRepoSecret(input: { repo: string; name: string; value: string }): Promise<void>
+	/**
+	 * Set a GitHub Actions repo secret. Idempotent — `gh` creates the
+	 * secret if absent, updates if present. `repo` is "owner/name".
+	 * Returns the action taken so the CLI can print "created" vs
+	 * "updated" — `gh` itself only prints "Set Actions secret X".
+	 */
+	setRepoSecret(input: { repo: string; name: string; value: string }): Promise<void>
 }

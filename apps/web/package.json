@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --port 3000",
-    "build": "next build",
-    "start": "next start --port 3000",
+    "build": "next build --webpack",
+    "dev": "next dev --webpack --port 3000",
     "lint:code": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "start": "next start --port 3000",
     "test:unit": "vitest run --coverage",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@clerk/nextjs": "catalog:clerk",
@@ -24,8 +24,8 @@
     "@tamagui/config": "catalog:tamagui",
     "@tamagui/next-theme": "catalog:tamagui",
     "@tanstack/react-query": "catalog:react-query",
-    "maplibre-gl": "^5.24.0",
-    "next": "^15.1.3",
+    "maplibre-gl": "^6.22.0",
+    "next": "^16.5.1",
     "react": "^19.0.0",
     "react-dom": "^19.2.7",
     "tamagui": "catalog:tamagui"
@@ -34,18 +34,19 @@
     "@rando/eslint-config": "workspace:*",
     "@rando/tsconfig": "workspace:*",
     "@tamagui/next-plugin": "catalog:tamagui",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.1",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "catalog:",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
-    "@vitejs/plugin-react": "^4.7.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "catalog:vitest",
     "@vitest/ui": "catalog:vitest",
     "eslint": "catalog:eslint",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.3.0",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:vitest"
   }
 }
