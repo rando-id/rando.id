@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --port 3100",
     "build": "next build",
-    "start": "next start --port 3100",
+    "dev": "next dev --port 3100",
     "lint:code": "eslint .",
-    "test:unit": "echo \"no tests yet — add a vitest.config.ts and src/__tests__/ to enable\"",
+    "start": "next start --port 3100",
+    "test:unit": "vitest run --coverage",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
