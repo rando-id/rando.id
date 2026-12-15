@@ -74,4 +74,36 @@ describe('reverseGeocode', () => {
     expect(calls[0]).toContain('format=json')
     expect(calls[0]).toContain('addressdetails=1')
   })
+  it('returns null when the body is JSON null or has nothing to name', async () => {
+    mockFetch(() => new Response('null', { status: 200 }))
+    expect(await reverseGeocode(1, 2)).toBeNull()
+    mockFetch(() => new Response('{}', { status: 200 }))
+    expect(await reverseGeocode(1, 2)).toBeNull()
+  })
+
+  it('prefers building, then road, then the first address segments', async () => {
+    const body = (b: object) => () => new Response(JSON.stringify(b), { status: 200 })
+    mockFetch(body({ display_name: 'A, B, C', address: { building: 'Tower', road: 'Main' } }))
+    expect((await reverseGeocode(1, 2))?.displayName).toBe('Tower')
+    mockFetch(body({ display_name: 'A, B, C', address: { road: 'Main' } }))
+    expect((await reverseGeocode(1, 2))?.displayName).toBe('Main')
+    mockFetch(body({ display_name: 'A, B, C' }))
+    expect((await reverseGeocode(1, 2))?.displayName).toBe('A, B')
+  })
+
+  it('stays quiet and returns null when the request is aborted', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mockFetch(() => {
+      throw new DOMException('aborted', 'AbortError')
+    })
+    expect(await reverseGeocode(1, 2)).toBeNull()
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('logs a non-Error rejection and returns null', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mockFetch(() => Promise.reject('plain'))
+    expect(await reverseGeocode(1, 2)).toBeNull()
+    expect(warn).toHaveBeenCalledWith('[geocode] reverse geocode failed:', 'plain')
+  })
 })
