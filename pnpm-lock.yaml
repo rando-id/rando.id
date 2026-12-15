@@ -107,6 +107,7 @@ overrides:
   react-native-reanimated: ~4.3.1
   react-native-worklets: ~0.8.3
   tar@7.5.11: 7.5.22
+  undici@5.29.0: 6.27.0
 
 importers:
 
@@ -10851,10 +10852,6 @@ packages:
     resolution: {integrity: sha512-72RFADWFqKmUb2hmmvNODKL3p9hcB6Gt2DOQMis1SEBaV6a4MH8soBvzg+95CYhCKPFedut2JY9bMfrDl9D23g==}
     engines: {node: '>=14.0'}
 
-  undici@5.29.0:
-    resolution: {integrity: sha512-raqeBD6NQK4SkWhQzeYKd1KmIG6dllBOTt55Rmkt4HtI9mwdWtJljnrXjAFUBLTSN67HWrOIZ3EPF4kjUw80Bg==}
-    engines: {node: '>=14.0'}
-
   undici@6.27.0:
     resolution: {integrity: sha512-YmfV3YnEDzXRC5lZ2jWtWWHKGUm1zIt8AhesR1tens+HTNv+YZlN/dp6G727LOvMJ8xjP9Be7Y2Sdr96LDm+pg==}
     engines: {node: '>=18.17'}
@@ -18119,7 +18116,7 @@ snapshots:
       jsonc-parser: 3.3.1
       luxon: 3.7.2
       smol-toml: 1.5.2
-      undici: 5.29.0
+      undici: 6.27.0
       uuid: 14.0.1
       zod: 4.6.7
     transitivePeerDependencies:
@@ -24577,11 +24574,6 @@ snapshots:
   undici-types@8.3.0: {}
 
   undici@5.28.4:
-    dependencies:
-      '@fastify/busboy': 2.1.1
-    optional: true
-
-  undici@5.29.0:
     dependencies:
       '@fastify/busboy': 2.1.1
     optional: true
