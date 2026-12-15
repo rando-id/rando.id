@@ -20,7 +20,17 @@ export default defineConfig({
   // Rando either already has in its own workflows or has no Sentinel App or organization secrets for. A task is added
   // here when its workflow is replaced, one at a time; every other workflow is `# HAND-MAINTAINED` until then.
   //   - `typecheck`: replaces `typecheck.yml` (every workspace's `tsc --noEmit`, only when code changed: `affected`).
-  tasks: [{ name: 'typecheck', required: true, with: { affected: true } }],
+  //   - `build`, `test:unit`, `lint:code`: listed with `ci: false` only so `turbo.json`, which Holocron generates from this
+  //     list, keeps their entries. No workflow, required check or `package.json` script is added for them: the existing
+  //     workflows and scripts stay as they are until their own steps. The apps' own `turbo.json` (`extends: ["//"]`)
+  //     adds what the generated root cannot say: the build's env list, `dev`, and a `test:unit` that does not wait
+  //     for the app's own build (Holocron's default does; the unit tests need no build and no Clerk keys).
+  tasks: [
+    { name: 'typecheck', required: true, with: { affected: true } },
+    { name: 'build', ci: false },
+    { name: 'test:unit', ci: false },
+    { name: 'lint:code', ci: false },
+  ],
   // The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
   // secrets, which Rando has none of; it is not generated.
   notifications: { workflow: false },

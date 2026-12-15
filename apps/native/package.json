@@ -5,12 +5,12 @@
   "type": "module",
   "main": "index.ts",
   "scripts": {
-    "dev": "expo start",
-    "ios": "expo run:ios",
     "android": "expo run:android",
     "build": "echo 'native build via EAS — eas build --profile preview'",
+    "dev": "expo start",
+    "ios": "expo run:ios",
     "lint:code": "eslint .",
-    "test:unit": "echo \"no tests yet — add a vitest.config.ts and src/__tests__/ to enable\"",
+    "test:unit": "vitest run --coverage",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

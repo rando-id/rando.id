@@ -1,44 +1,73 @@
 {
-  "$schema": "https://turbo.build/schema.json",
-  "ui": "tui",
-  "globalDependencies": [".env", ".env.*"],
-  "globalEnv": ["NODE_ENV", "VERCEL_ENV", "DATABASE_URL_TEST"],
+  "$schema": "https://turborepo.org/schema.json",
+  "globalDependencies": [
+    "pnpm-workspace.yaml",
+    "tsconfig.json",
+    "holocron.config.*",
+    "astromech.config.*",
+    ".holocron/**"
+  ],
   "tasks": {
-    "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**", "build/**"],
-      "env": [
-        "NEXT_PUBLIC_RANDO_API_URL",
-        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
-        "CLERK_SECRET_KEY",
-        "CLERK_WEBHOOK_SECRET",
-        "NEXT_PUBLIC_POSTHOG_KEY",
-        "NEXT_PUBLIC_SENTRY_DSN",
-        "SENTRY_DSN",
-        "ADMIN_ALLOWED_EMAILS",
-        "DATABASE_URL",
-        "EXPO_PUBLIC_RANDO_API_URL",
-        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY",
-        "EXPO_PUBLIC_POSTHOG_KEY",
-        "EXPO_PUBLIC_SENTRY_DSN"
-      ]
-    },
-    "dev": {
-      "cache": false,
-      "persistent": true
-    },
-    "lint:code": {
-      "dependsOn": ["^lint:code"]
-    },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "inputs": ["src/**", "test/**", "tsconfig.json"],
+      "outputs": [],
+      "dependsOn": ["^build"]
+    },
+    "build": {
+      "inputs": [
+        "src/**",
+        "package.json",
+        "tsdown.config.ts",
+        "$TURBO_ROOT$/tsdown.config.ts",
+        "vite.config.ts",
+        "rollup.config.ts",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "app/**",
+        "pages/**",
+        "public/**",
+        "next.config.*",
+        ".env",
+        ".env.production"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"],
+      "dependsOn": ["^build"]
     },
     "test:unit": {
-      "dependsOn": ["^build"],
-      "outputs": ["coverage/**"]
+      "inputs": [
+        "src/**",
+        "test/**",
+        "vitest.config.ts",
+        "vitest.config.js",
+        "vitest.config.mjs",
+        "$TURBO_ROOT$/vitest.config.ts",
+        "$TURBO_ROOT$/vitest.config.js",
+        "$TURBO_ROOT$/vitest.config.mjs",
+        "package.json"
+      ],
+      "outputs": ["test-report.junit.xml", "coverage/**"],
+      "dependsOn": ["build", "^build"]
     },
-    "clean": {
-      "cache": false
+    "lint:code": {
+      "inputs": [
+        "src/**",
+        "eslint.config.ts",
+        "eslint.config.js",
+        "eslint.config.mjs",
+        "eslint.config.cjs",
+        "$TURBO_ROOT$/eslint.config.ts",
+        "$TURBO_ROOT$/eslint.config.js",
+        "$TURBO_ROOT$/eslint.config.mjs",
+        "$TURBO_ROOT$/eslint.config.cjs"
+      ],
+      "outputs": [],
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["test:unit"]
+    },
+    "lint": {
+      "dependsOn": ["lint:code"]
     }
   }
 }
