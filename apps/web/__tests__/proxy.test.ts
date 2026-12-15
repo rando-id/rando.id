@@ -12,15 +12,15 @@ vi.mock('@clerk/nextjs/server', () => ({
 		patterns.some((p) => new RegExp(`^${p}$`).test(new URL(req.url).pathname)),
 }))
 
-import middleware, { config } from '../middleware'
+import proxy, { config } from '../proxy'
 
-const handler = middleware as unknown as Handler
+const handler = proxy as unknown as Handler
 const protect = vi.fn(async () => {})
 const run = (path: string) => handler({ protect }, { url: `https://rando.test${path}` })
 
 beforeEach(() => protect.mockClear())
 
-describe('web middleware', () => {
+describe('web proxy', () => {
 	it.each(['/', '/sign-in', '/sign-in/sso-callback', '/sign-up', '/sign-up/verify'])(
 		'leaves %s public',
 		async (path) => {

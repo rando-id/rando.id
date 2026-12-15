@@ -44,7 +44,7 @@ place it's surfaced:
 | GitHub Release       | `v2026.06.22`                                                              | `gh release create`                                                                                                                       |
 | Every `package.json` | `"version": "2026.06.22"` in `apps/*` + `packages/*` + root                | `scripts/bump-version.mjs` walks the pnpm workspace + writes                                                                              |
 | OpenAPI spec         | `info.version: "2026.06.22"`                                               | contract reads `packages/api-client/package.json` at build time (see [[tech-api-rest-openapi]])                                           |
-| API runtime          | `X-Rando-Version: 2026.06.22` response header                              | `apps/api` middleware reads its own `package.json` at boot                                                                                |
+| API runtime          | `X-Rando-Version: 2026.06.22` response header                              | `apps/api` proxy reads its own `package.json` at boot                                                                                     |
 | Expo native          | `app.json` `version` + monotonic `ios.buildNumber` / `android.versionCode` | `bump-version.mjs` updates `app.json`. `runtimeVersion` stays manually controlled — only bump on native code changes (see [[tech-expo]]). |
 
 Why locked-step:

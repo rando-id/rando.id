@@ -6,7 +6,7 @@ pieces by hand instead of rebasing the branch.
 
 ## What's being applied
 
-### CORS — middleware.ts
+### CORS — proxy.ts
 
 `corsHeadersFor()` currently falls back to `ALLOWED_ORIGINS[0]` for
 unrecognized origins, which means an attacker can hit any endpoint
