@@ -92,3 +92,4 @@ catalogs:
     '@theholocron/holocron-plugin-neon': ^6.5.0
     '@theholocron/holocron-plugin-postman': ^6.5.0
     '@theholocron/holocron-plugin-vercel': ^6.5.0
+    '@theholocron/lint-staged-config': ^9.1.3

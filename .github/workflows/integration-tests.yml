@@ -314,7 +314,7 @@ jobs:
         env:
           BASE_URL: ${{ steps.target.outputs.url }}
           FORCE_COLOR: '1'
-        run: pnpm test:api
+        run: pnpm api:test
 
       - name: Lint OpenAPI spec
         if: steps.gate.outputs.skip != 'true'

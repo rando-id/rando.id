@@ -51,6 +51,9 @@ catalogs:
     '@theholocron/holocron-plugin-vercel':
       specifier: ^6.5.0
       version: 6.5.0
+    '@theholocron/lint-staged-config':
+      specifier: ^9.1.3
+      version: 9.1.3
   react:
     '@types/react':
       specifier: ^19.0.2
@@ -126,6 +129,9 @@ importers:
       '@theholocron/holocron-plugin-vercel':
         specifier: catalog:holocron
         version: 6.5.0(@theholocron/cli@6.5.0(@opentelemetry/api@1.10.0)(@types/node@22.20.0)(rollup@2.80.0)(typescript@6.0.3)(webpack@5.107.2))(@theholocron/misc-utils@2.0.2)(@theholocron/vercel-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0)))(dotenv@18.0.10)
+      '@theholocron/lint-staged-config':
+        specifier: catalog:holocron
+        version: 9.1.3(husky@9.1.7)(lint-staged@17.0.7)(sort-package-json@4.1.0)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.0
@@ -141,6 +147,9 @@ importers:
       prettier:
         specifier: ^3.4.2
         version: 3.8.3
+      sort-package-json:
+        specifier: ^4.1.0
+        version: 4.1.0
       tsx:
         specifier: 'catalog:'
         version: 4.22.4
@@ -5519,6 +5528,17 @@ packages:
       yargs:
         optional: true
 
+  '@theholocron/lint-staged-config@9.1.3':
+    resolution: {integrity: sha512-g8fSWT403xLiRgcmS3s1OLVnMRfrM2DqvPzkiqki9IMa1XrKlCIdUiwZVdxBUeCwYR/3Lk+SCaGtNEU86QkoJA==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      husky: ^9
+      lint-staged: ^16
+      sort-package-json: ^4
+    peerDependenciesMeta:
+      sort-package-json:
+        optional: true
+
   '@theholocron/misc-utils@2.0.2':
     resolution: {integrity: sha512-4Uv/EldFhRUt87qoVFRnDCw13LI+I7n0TMoi5Dh+sLls/dotoO8TthcaqQhNLgi+LczlmLjp2Q9R5ES8amDhfA==}
     engines: {node: '>=22'}
@@ -7065,9 +7085,17 @@ packages:
     resolution: {integrity: sha512-2sJGJTaXIIaR1w4iJSNoN0hnMY7Gpc/n8D4qSCJw8QqFWXf7cuAgnEHxBpweaVcPevC2l3KpjYCx3NypQQgaJg==}
     engines: {node: '>= 0.8', npm: 1.2.8000 || >= 1.4.16}
 
+  detect-indent@7.0.2:
+    resolution: {integrity: sha512-y+8xyqdGLL+6sh0tVeHcfP/QDd8gUgbasolJJpY7NgeQGSZ739bDtSiaiDgtoicy+mtYB81dKLxO9xRhCyIB3A==}
+    engines: {node: '>=12.20'}
+
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
+
+  detect-newline@4.0.1:
+    resolution: {integrity: sha512-qE3Veg1YXzGHQhlA6jzebZN2qVf6NX+A7m7qlhCGG30dJixrAQhYOsJjsnBjJkCSmuOPpCk30145fr8FV0bzog==}
+    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
   dijkstrajs@1.0.3:
     resolution: {integrity: sha512-qiSlmBq9+BCdCA/L46dw8Uy93mloxsPSbwnm5yrKn2vMPiy8KyAskTF6zuV/j5BMsmOGZDPs7KjU+mjb670kfA==}
@@ -7993,6 +8021,9 @@ packages:
   getenv@2.0.0:
     resolution: {integrity: sha512-VilgtJj/ALgGY77fiLam5iD336eSWi96Q15JSAG1zi8NRBysm3LXKdGnHb4m5cuyxvOLQQKWpBZAT6ni4FI2iQ==}
     engines: {node: '>=6'}
+
+  git-hooks-list@4.2.1:
+    resolution: {integrity: sha512-WNvqJjOxxs/8ZP9+DWdwWJ7cDsd60NHf39XnD82pDVrKO5q7xfPqpkK6hwEAmBa/ZSEE4IOoR75EzbbIuwGlMw==}
 
   gl-matrix@3.4.4:
     resolution: {integrity: sha512-latSnyDNt/8zYUB6VIJ6PCh2jBjJX6gnDsoCZ7LyW7GkqrD51EWwa9qCoGixj8YqBtETQK/xY7OmpTF8xz1DdQ==}
@@ -10429,6 +10460,14 @@ packages:
 
   sonic-boom@5.0.2:
     resolution: {integrity: sha512-/JEruzo6yhNVhsLblTRchgTQHIt7SsdJP0YyrfWaNKjIOQDfrdZv9gwYraYCAsmKV39/LAdV31FLL5NCDpoL/A==}
+
+  sort-object-keys@2.1.0:
+    resolution: {integrity: sha512-SOiEnthkJKPv2L6ec6HMwhUcN0/lppkeYuN1x63PbyPRrgSPIuBJCiYxYyvWRTtjMlOi14vQUCGUJqS6PLVm8g==}
+
+  sort-package-json@4.1.0:
+    resolution: {integrity: sha512-CI7HgkV5rCE5dbYYJMuXkxgiSLc3uJczff9ic3kHuY5QRYKUbfsDSKN4DjTpvqejdJEkKLusQ64ykTte5ypr1A==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   source-map-js@1.2.1:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
@@ -13376,7 +13415,7 @@ snapshots:
       debug: 4.4.3(supports-color@10.2.2)
       expo-modules-autolinking: 56.0.14(typescript@5.7.3)
       resolve-from: 5.0.0
-      semver: 7.8.1
+      semver: 7.8.5
     transitivePeerDependencies:
       - supports-color
       - typescript
@@ -17823,6 +17862,13 @@ snapshots:
       ora: 10.0.0
       yargs: 18.2.1
 
+  '@theholocron/lint-staged-config@9.1.3(husky@9.1.7)(lint-staged@17.0.7)(sort-package-json@4.1.0)':
+    dependencies:
+      husky: 9.1.7
+      lint-staged: 17.0.7
+    optionalDependencies:
+      sort-package-json: 4.1.0
+
   '@theholocron/misc-utils@2.0.2': {}
 
   '@theholocron/neon-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))':
@@ -18145,7 +18191,7 @@ snapshots:
       '@typescript-eslint/visitor-keys': 8.60.1
       debug: 4.4.3(supports-color@10.2.2)
       minimatch: 10.2.5
-      semver: 7.8.1
+      semver: 7.8.5
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@6.0.3)
       typescript: 6.0.3
@@ -19721,7 +19767,11 @@ snapshots:
 
   destroy@1.2.0: {}
 
+  detect-indent@7.0.2: {}
+
   detect-libc@2.1.2: {}
+
+  detect-newline@4.0.1: {}
 
   dijkstrajs@1.0.3: {}
 
@@ -20877,7 +20927,7 @@ snapshots:
       '@petamoriken/float16': 3.9.3
       debug: 4.4.3(supports-color@10.2.2)
       env-paths: 3.0.0
-      semver: 7.8.1
+      semver: 7.8.5
       shell-quote: 1.8.4
       which: 4.0.0
     transitivePeerDependencies:
@@ -20948,6 +20998,8 @@ snapshots:
       - supports-color
 
   getenv@2.0.0: {}
+
+  git-hooks-list@4.2.1: {}
 
   gl-matrix@3.4.4: {}
 
@@ -22453,7 +22505,7 @@ snapshots:
     dependencies:
       hosted-git-info: 7.0.2
       proc-log: 4.2.0
-      semver: 7.8.1
+      semver: 7.8.5
       validate-npm-package-name: 5.0.1
 
   npm-run-path@4.0.1:
@@ -23938,6 +23990,18 @@ snapshots:
   sonic-boom@5.0.2:
     dependencies:
       atomic-sleep: 1.0.0
+
+  sort-object-keys@2.1.0: {}
+
+  sort-package-json@4.1.0:
+    dependencies:
+      detect-indent: 7.0.2
+      detect-newline: 4.0.1
+      git-hooks-list: 4.2.1
+      is-plain-obj: 4.1.0
+      semver: 7.8.5
+      sort-object-keys: 2.1.0
+      tinyglobby: 0.2.17
 
   source-map-js@1.2.1: {}
 
