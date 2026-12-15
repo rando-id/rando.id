@@ -132,6 +132,15 @@ describe('buildContactPatch', () => {
 		).toEqual({})
 	})
 
+	it('treats a null last name and an absent notes field as blank (no patch)', () => {
+		expect(
+			buildContactPatch(
+				{ firstName: 'Jane', lastName: null },
+				{ firstName: 'Jane', lastName: '', notes: '' },
+			),
+		).toEqual({})
+	})
+
 	it('treats "" current notes and "" draft as equivalent (no patch)', () => {
 		expect(
 			buildContactPatch(
