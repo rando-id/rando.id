@@ -174,11 +174,12 @@ describe('useContacts with q/sort filter', () => {
 
 describe('useContact', () => {
 	it('fires getContact and resolves with the result', async () => {
-		getContact.mockResolvedValue(CONTACT)
+		const detail = { ...CONTACT, notes: 'baseball mom' }
+		getContact.mockResolvedValue(detail)
 		const { wrap } = wrapper()
 		const { result } = renderHook(() => useContact('c_1'), { wrapper: wrap })
 		await waitFor(() => expect(result.current.isSuccess).toBe(true))
-		expect(result.current.data).toEqual(CONTACT)
+		expect(result.current.data).toEqual(detail)
 		expect(getContact).toHaveBeenCalledWith({ stub: true }, 'c_1', undefined)
 	})
 
@@ -209,7 +210,7 @@ describe('useCreateContact', () => {
 
 describe('useUpdateContact', () => {
 	it('seeds the detail cache with the response + invalidates the list', async () => {
-		const updated = { ...CONTACT, favorite: true }
+		const updated = { ...CONTACT, notes: null, favorite: true }
 		updateContact.mockResolvedValue(updated)
 		const { client, wrap } = wrapper()
 		client.setQueryData(contactKeys.list(), [CONTACT])

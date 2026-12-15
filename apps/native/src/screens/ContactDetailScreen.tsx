@@ -39,6 +39,11 @@ export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
 	const [error, setError] = useState<string | null>(null)
 	const busy = updateMutation.isPending
 
+	// The single-contact endpoint returns the stored notes; keep them in step with it.
+	useEffect(() => {
+		if (contact) setNotes(contact.notes ?? '')
+	}, [contact])
+
 	useEffect(() => {
 		if (!contact) return
 		setDraft({

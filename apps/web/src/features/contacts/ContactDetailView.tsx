@@ -23,10 +23,8 @@ export interface ContactDetailViewProps {
 export function ContactDetailView({ id }: ContactDetailViewProps) {
 	const { data: contact, isLoading, error: loadError } = useContact(id)
 	const updateMutation = useUpdateContact(id)
-	// Detail page tracks `notes` separately because the list endpoint
-	// doesn't surface it. When we add a "with details" flag to the API,
-	// the hook can carry it. For now `notes` starts blank on load.
-	const [notes, setNotes] = useState<string>('')
+	// The single-contact endpoint returns the stored notes (the list rows do not).
+	const notes = contact?.notes ?? ''
 	const [editing, setEditing] = useState(false)
 	const [draft, setDraft] = useState<EditContactDraft>({
 		firstName: '',
@@ -61,9 +59,9 @@ export function ContactDetailView({ id }: ContactDetailViewProps) {
 		setDraft({
 			firstName: contact.firstName ?? '',
 			lastName: contact.lastName ?? '',
-			notes,
+			notes: contact.notes ?? '',
 		})
-	}, [contact, notes])
+	}, [contact])
 
 	async function toggleFavorite() {
 		/* v8 ignore next -- @preserve: unreachable guard, the control that calls this is not rendered without the data; it only narrows the type */
@@ -85,12 +83,11 @@ export function ContactDetailView({ id }: ContactDetailViewProps) {
 			return
 		}
 		setError(null)
-		const patch = buildContactPatch({ ...contact, notes }, draft)
+		const patch = buildContactPatch(contact, draft)
 		try {
 			if (Object.keys(patch).length > 0) {
 				await updateMutation.mutateAsync(patch)
 			}
-			setNotes(draft.notes)
 			setEditing(false)
 		} catch (e) {
 			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e))
@@ -103,7 +100,7 @@ export function ContactDetailView({ id }: ContactDetailViewProps) {
 		setDraft({
 			firstName: contact.firstName ?? '',
 			lastName: contact.lastName ?? '',
-			notes,
+			notes: contact.notes ?? '',
 		})
 		setEditing(false)
 		setError(null)

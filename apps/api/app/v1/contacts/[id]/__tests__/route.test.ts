@@ -37,6 +37,7 @@ const ROW = {
 	avatar_value: null,
 	favorite: false,
 	promoted: false,
+	notes: 'baseball mom',
 	location_id: L1,
 	location_name: 'Wilson Park',
 	lat: 33.94,
@@ -68,13 +69,24 @@ describe('GET /v1/contacts/[id]', () => {
 		byId.mockResolvedValue(ROW)
 		const res = await GET(getReq(`http://localhost/v1/contacts/${C1}?near=33.94,-118.41`))
 		expect(res.status).toBe(200)
-		const body = (await res.json()) as { id: string; location: { name: string } | null }
+		const body = (await res.json()) as {
+			id: string
+			notes: string | null
+			location: { name: string } | null
+		}
 		expect(body.id).toBe(C1)
+		expect(body.notes).toBe('baseball mom')
 		expect(body.location?.name).toBe('Wilson Park')
 		expect(byId).toHaveBeenCalledWith(expect.anything(), U1, C1, {
 			lat: 33.94,
 			lng: -118.41,
 		})
+	})
+
+	it('returns notes as null when the contact has none', async () => {
+		byId.mockResolvedValue({ ...ROW, notes: null })
+		const res = await GET(getReq(`http://localhost/v1/contacts/${C1}`))
+		expect(((await res.json()) as { notes: string | null }).notes).toBeNull()
 	})
 
 	it('returns 404 when the lookup misses', async () => {

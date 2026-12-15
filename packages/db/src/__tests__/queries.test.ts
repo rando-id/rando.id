@@ -136,6 +136,7 @@ describe.skipIf(!TEST_URL)('queries (PostGIS)', () => {
 			expect(row?.first_name).toBe('Jane')
 			expect(row?.last_name).toBe('Smith')
 			expect(row?.favorite).toBe(true)
+			expect(row?.notes).toBe('baseball mom')
 		})
 	})
 

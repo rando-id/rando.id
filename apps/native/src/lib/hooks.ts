@@ -16,6 +16,7 @@ import {
 	getContact,
 	listContacts,
 	updateContact,
+	type ContactDetail,
 	type ContactListItem,
 	type CreateContactInput,
 	type CreateContactResult,
@@ -53,7 +54,7 @@ export function useContacts(
 	})
 }
 
-export function useContact(id: string, near?: Near): UseQueryResult<ContactListItem, Error> {
+export function useContact(id: string, near?: Near): UseQueryResult<ContactDetail, Error> {
 	const api = useApiClient()
 	return useQuery({
 		queryKey: contactKeys.detail(id, near),
@@ -80,7 +81,7 @@ export function useCreateContact(): UseMutationResult<
 export function useUpdateContact(
 	id: string,
 	near?: Near,
-): UseMutationResult<ContactListItem, Error, UpdateContactInput> {
+): UseMutationResult<ContactDetail, Error, UpdateContactInput> {
 	const api = useApiClient()
 	const queryClient = useQueryClient()
 	return useMutation({

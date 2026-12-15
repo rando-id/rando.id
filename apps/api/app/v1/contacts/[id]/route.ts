@@ -28,6 +28,7 @@ function mapRow(r: NonNullable<Awaited<ReturnType<typeof getContactById>>>) {
 		avatarValue: r.avatar_value,
 		favorite: r.favorite,
 		promoted: r.promoted,
+		notes: r.notes ?? null,
 		location:
 			r.location_id && r.location_name && r.lat != null && r.lng != null && r.meters != null
 				? {

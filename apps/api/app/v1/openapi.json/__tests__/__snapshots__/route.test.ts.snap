@@ -69,6 +69,58 @@ exports[`GET /v1/openapi.json > matches the committed snapshot (drift gate) 1`] 
         ],
         "type": "string",
       },
+      "ContactDetail": {
+        "properties": {
+          "avatarKind": {
+            "$ref": "#/components/schemas/AvatarKind",
+          },
+          "avatarValue": {
+            "nullable": true,
+            "type": "string",
+          },
+          "favorite": {
+            "type": "boolean",
+          },
+          "firstName": {
+            "nullable": true,
+            "type": "string",
+          },
+          "id": {
+            "type": "string",
+          },
+          "lastName": {
+            "nullable": true,
+            "type": "string",
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContactLocation",
+              },
+            ],
+            "nullable": true,
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string",
+          },
+          "promoted": {
+            "type": "boolean",
+          },
+        },
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "avatarKind",
+          "avatarValue",
+          "favorite",
+          "promoted",
+          "location",
+          "notes",
+        ],
+        "type": "object",
+      },
       "ContactListItem": {
         "properties": {
           "avatarKind": {
@@ -556,7 +608,7 @@ exports[`GET /v1/openapi.json > matches the committed snapshot (drift gate) 1`] 
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ContactListItem",
+                  "$ref": "#/components/schemas/ContactDetail",
                 },
               },
             },
@@ -606,7 +658,7 @@ exports[`GET /v1/openapi.json > matches the committed snapshot (drift gate) 1`] 
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ContactListItem",
+                  "$ref": "#/components/schemas/ContactDetail",
                 },
               },
             },
