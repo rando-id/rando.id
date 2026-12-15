@@ -1,8 +1,8 @@
 import type { Io } from '../output'
 
 export interface ConfirmOptions {
-  /** When true, skip the prompt entirely. */
-  yes: boolean
+	/** When true, skip the prompt entirely. */
+	yes: boolean
 }
 
 /**
@@ -13,10 +13,10 @@ export interface ConfirmOptions {
  * across every destructive subcommand.
  */
 export async function confirmDestructive(
-  io: Io,
-  options: ConfirmOptions,
-  message: string,
+	io: Io,
+	options: ConfirmOptions,
+	message: string,
 ): Promise<boolean> {
-  if (options.yes) return true
-  return io.confirm(`${message} Type "y" to confirm:`)
+	if (options.yes) return true
+	return io.confirm(`${message} Type "y" to confirm:`)
 }

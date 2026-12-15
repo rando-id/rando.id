@@ -74,25 +74,25 @@ Why locked-step:
 ## Concretely, what we'd build
 
 1. **`.github/release.yml`** — categories config + exclude `chore(release):` bump commits:
-   ```yaml
-   changelog:
-     exclude:
-       authors: [github-actions]
-       labels: [release-bump]
-     categories:
-       - title: Breaking Changes
-         labels: [breaking-change]
-       - title: New Features
-         labels: [enhancement]
-       - title: Bug Fixes
-         labels: [bug]
-       - title: Dependencies
-         labels: [dependencies]
-       - title: Internal & Tooling
-         labels: [chore, ci, docs]
-       - title: Other Changes
-         labels: ['*']
-   ```
+    ```yaml
+    changelog:
+        exclude:
+            authors: [github-actions]
+            labels: [release-bump]
+        categories:
+            - title: Breaking Changes
+              labels: [breaking-change]
+            - title: New Features
+              labels: [enhancement]
+            - title: Bug Fixes
+              labels: [bug]
+            - title: Dependencies
+              labels: [dependencies]
+            - title: Internal & Tooling
+              labels: [chore, ci, docs]
+            - title: Other Changes
+              labels: ['*']
+    ```
 2. **`scripts/bump-version.mjs`** — tiny Node script (no deps; reads `pnpm-workspace.yaml` via `fs`). Walks every `apps/*/package.json`, `packages/*/package.json`, root `package.json`, and `apps/native/app.json`. Writes the same version string to each. Increments `ios.buildNumber` and `android.versionCode` monotonically (read prior tag from `git describe`, add 1). Idempotent — re-running with the same version is a no-op.
 3. **`.github/workflows/release.yml`** — `workflow_dispatch` trigger with optional `version` input (default: today's date as `YYYY.MM.DD`). Steps: checkout → `node scripts/bump-version.mjs $VERSION` → `git commit -m "chore(release): v$VERSION"` → `git tag v$VERSION` → `git push --follow-tags` → `gh release create v$VERSION --generate-notes --target main`. Permissions: `contents: write`.
 4. **`actions/labeler@v5` workflow** (optional, tier-1.5) — auto-labels PRs by file paths (`apps/web/**` → `scope:web`, `packages/api-client/**` → `scope:api`, etc.). Lets us extend the `release.yml` categories with per-app sub-groupings if we care.

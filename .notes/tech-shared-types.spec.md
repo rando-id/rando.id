@@ -45,8 +45,8 @@ export type CreateContactRequest = Pick<NewContact, 'name' | 'lat' | 'lng'>
 // apps/web/src/features/contacts/types.ts
 import type { ContactResponse } from '@rando/api-client'
 export interface ContactCardProps {
-  contact: ContactResponse
-  onEdit: () => void
+    contact: ContactResponse
+    onEdit: () => void
 }
 ```
 

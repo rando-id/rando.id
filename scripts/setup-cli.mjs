@@ -13,9 +13,9 @@ const repoRoot = resolve(here, '..')
 const binSource = resolve(repoRoot, 'packages/cli/bin/rando.mjs')
 
 if (!existsSync(binSource)) {
-  console.error(`error: cannot find ${binSource}`)
-  console.error('Run `pnpm install` from the repo root first.')
-  process.exit(1)
+	console.error(`error: cannot find ${binSource}`)
+	console.error('Run `pnpm install` from the repo root first.')
+	process.exit(1)
 }
 
 // Prefer the first dir we find on PATH that's user-writable + already exists.
@@ -25,17 +25,17 @@ const preferred = [`${homedir()}/.local/bin`, `${homedir()}/bin`, '/usr/local/bi
 let target = preferred.find((p) => pathDirs.includes(p) && existsSync(p))
 
 if (!target) {
-  // Create ~/.local/bin (XDG default) and warn that PATH may need updating.
-  target = `${homedir()}/.local/bin`
-  mkdirSync(target, { recursive: true })
-  if (!pathDirs.includes(target)) {
-    console.warn(
-      `\n⚠  Created ${target} but it's not on your PATH yet.\n` +
-        `   Add this to your shell rc (~/.zshrc, ~/.bashrc, etc.):\n\n` +
-        `     export PATH="$HOME/.local/bin:$PATH"\n\n` +
-        `   Then start a new shell or \`source ~/.zshrc\`.\n`,
-    )
-  }
+	// Create ~/.local/bin (XDG default) and warn that PATH may need updating.
+	target = `${homedir()}/.local/bin`
+	mkdirSync(target, { recursive: true })
+	if (!pathDirs.includes(target)) {
+		console.warn(
+			`\n⚠  Created ${target} but it's not on your PATH yet.\n` +
+				`   Add this to your shell rc (~/.zshrc, ~/.bashrc, etc.):\n\n` +
+				`     export PATH="$HOME/.local/bin:$PATH"\n\n` +
+				`   Then start a new shell or \`source ~/.zshrc\`.\n`,
+		)
+	}
 }
 
 const linkPath = `${target}/rando`
@@ -43,23 +43,23 @@ const linkPath = `${target}/rando`
 // If something is already there, only replace if it's a symlink (don't clobber
 // real binaries).
 if (existsSync(linkPath)) {
-  let stat
-  try {
-    stat = lstatSync(linkPath)
-  } catch {
-    stat = null
-  }
-  if (stat && stat.isSymbolicLink()) {
-    const existing = readlinkSync(linkPath)
-    if (existing === binSource) {
-      console.log(`✓ rando already linked at ${linkPath}`)
-      process.exit(0)
-    }
-    unlinkSync(linkPath)
-  } else {
-    console.error(`error: ${linkPath} exists and is not a symlink. Move it aside and retry.`)
-    process.exit(1)
-  }
+	let stat
+	try {
+		stat = lstatSync(linkPath)
+	} catch {
+		stat = null
+	}
+	if (stat && stat.isSymbolicLink()) {
+		const existing = readlinkSync(linkPath)
+		if (existing === binSource) {
+			console.log(`✓ rando already linked at ${linkPath}`)
+			process.exit(0)
+		}
+		unlinkSync(linkPath)
+	} else {
+		console.error(`error: ${linkPath} exists and is not a symlink. Move it aside and retry.`)
+		process.exit(1)
+	}
 }
 
 symlinkSync(binSource, linkPath)

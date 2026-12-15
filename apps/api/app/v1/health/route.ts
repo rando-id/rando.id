@@ -9,19 +9,19 @@ import { contract } from '@rando/api-client'
 export const runtime = 'edge'
 
 const handler = createNextHandler(
-  { health: contract.health },
-  {
-    health: async () => ({
-      status: 200,
-      body: {
-        ok: true,
-        service: 'rando-api',
-        version: '0.0.0',
-        timestamp: new Date().toISOString(),
-      },
-    }),
-  },
-  { handlerType: 'app-router' },
+	{ health: contract.health },
+	{
+		health: async () => ({
+			status: 200,
+			body: {
+				ok: true,
+				service: 'rando-api',
+				version: '0.0.0',
+				timestamp: new Date().toISOString(),
+			},
+		}),
+	},
+	{ handlerType: 'app-router' },
 )
 
 export { handler as GET }

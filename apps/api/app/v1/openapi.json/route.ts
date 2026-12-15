@@ -13,5 +13,5 @@ import { buildSpec } from './spec'
 export const runtime = 'edge'
 
 export function GET(): NextResponse {
-  return NextResponse.json(buildSpec())
+	return NextResponse.json(buildSpec())
 }

@@ -7,8 +7,8 @@ import sodium from 'libsodium-wrappers'
 let readyPromise: Promise<void> | null = null
 
 function ready(): Promise<void> {
-  if (!readyPromise) readyPromise = sodium.ready
-  return readyPromise
+	if (!readyPromise) readyPromise = sodium.ready
+	return readyPromise
 }
 
 /**
@@ -20,12 +20,12 @@ function ready(): Promise<void> {
  * @returns base64-encoded ciphertext suitable for the `encrypted_value` field
  */
 export async function encryptSecretForGitHub(
-  value: string,
-  publicKeyBase64: string,
+	value: string,
+	publicKeyBase64: string,
 ): Promise<string> {
-  await ready()
-  const messageBytes = Buffer.from(value, 'utf-8')
-  const keyBytes = Buffer.from(publicKeyBase64, 'base64')
-  const encrypted = sodium.crypto_box_seal(messageBytes, keyBytes)
-  return Buffer.from(encrypted).toString('base64')
+	await ready()
+	const messageBytes = Buffer.from(value, 'utf-8')
+	const keyBytes = Buffer.from(publicKeyBase64, 'base64')
+	const encrypted = sodium.crypto_box_seal(messageBytes, keyBytes)
+	return Buffer.from(encrypted).toString('base64')
 }

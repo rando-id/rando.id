@@ -22,35 +22,35 @@ BREWFILE_PATH="scripts/Brewfile"
 
 # ── prereq check ──────────────────────────────────────────────────────
 if [[ "$(uname)" == "Darwin" ]] && ! command -v brew >/dev/null 2>&1; then
-  cat <<'EOF' >&2
+	cat <<'EOF' >&2
 ✗ Homebrew is not installed.
 
 Install it once with:
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+	/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
 Then re-run ./scripts/bootstrap.
 EOF
-  exit 1
+	exit 1
 fi
 
 # ── 1. system deps via brew ──────────────────────────────────────────
 if [[ -f "$BREWFILE_PATH" ]] && command -v brew >/dev/null 2>&1; then
-  echo "▶ brew bundle install --file $BREWFILE_PATH"
-  brew bundle install --file "$BREWFILE_PATH"
-  echo ""
+	echo "▶ brew bundle install --file $BREWFILE_PATH"
+	brew bundle install --file "$BREWFILE_PATH"
+	echo ""
 fi
 
 # ── 2. JS deps + husky hooks ─────────────────────────────────────────
 if ! command -v pnpm >/dev/null 2>&1; then
-  cat <<'EOF' >&2
+	cat <<'EOF' >&2
 ✗ pnpm is not on PATH yet.
 
 If brew just installed it, restart your shell or run:
-  eval "$(/opt/homebrew/bin/brew shellenv)"
+	eval "$(/opt/homebrew/bin/brew shellenv)"
 
 Then re-run ./scripts/bootstrap.
 EOF
-  exit 1
+	exit 1
 fi
 echo "▶ pnpm install"
 pnpm install
@@ -69,45 +69,45 @@ echo ""
 # macOS; Linux/Windows devs should `apt/brew/scoop install direnv`
 # themselves).
 if command -v direnv >/dev/null 2>&1; then
-  echo "▶ direnv allow (so .env auto-exports when you cd into this repo)"
-  direnv allow .
-  if ! grep -qsE 'direnv hook' "${HOME}/.zshrc" "${HOME}/.bashrc" "${HOME}/.config/fish/config.fish"; then
-    cat <<'EOF'
+	echo "▶ direnv allow (so .env auto-exports when you cd into this repo)"
+	direnv allow .
+	if ! grep -qsE 'direnv hook' "${HOME}/.zshrc" "${HOME}/.bashrc" "${HOME}/.config/fish/config.fish"; then
+		cat <<'EOF'
 
-  Note: direnv's shell hook isn't in your rc files yet. Add one of:
-    zsh:  echo 'eval "$(direnv hook zsh)"'  >> ~/.zshrc
-    bash: echo 'eval "$(direnv hook bash)"' >> ~/.bashrc
-    fish: echo 'direnv hook fish | source'  >> ~/.config/fish/config.fish
-  Restart your shell after, then .env will auto-load on cd.
+	Note: direnv's shell hook isn't in your rc files yet. Add one of:
+		zsh:  echo 'eval "$(direnv hook zsh)"'  >> ~/.zshrc
+		bash: echo 'eval "$(direnv hook bash)"' >> ~/.bashrc
+		fish: echo 'direnv hook fish | source'  >> ~/.config/fish/config.fish
+	Restart your shell after, then .env will auto-load on cd.
 EOF
-  fi
-  echo ""
+	fi
+	echo ""
 fi
 
 # ── 4. Postgres + PostGIS via docker-compose ─────────────────────────
 if command -v docker >/dev/null 2>&1; then
-  echo "▶ docker compose up -d (Postgres + PostGIS)"
-  docker compose up -d
-  echo ""
+	echo "▶ docker compose up -d (Postgres + PostGIS)"
+	docker compose up -d
+	echo ""
 
-  # ── 5. apply schema ────────────────────────────────────────────────
-  # DATABASE_URL is deterministic from docker-compose.yml so we inline
-  # it rather than depending on the user having set it in their shell.
-  echo "▶ pnpm --filter @rando/db db:migrate"
-  DATABASE_URL='postgres://rando:rando@localhost:5432/rando' \
-    pnpm --filter @rando/db db:migrate
-  echo ""
-  echo "  (to seed sample data, run \`pnpm --filter @rando/db db:seed\` after init)"
-  echo ""
+	# ── 5. apply schema ────────────────────────────────────────────────
+	# DATABASE_URL is deterministic from docker-compose.yml so we inline
+	# it rather than depending on the user having set it in their shell.
+	echo "▶ pnpm --filter @rando/db db:migrate"
+	DATABASE_URL='postgres://rando:rando@localhost:5432/rando' \
+		pnpm --filter @rando/db db:migrate
+	echo ""
+	echo "  (to seed sample data, run \`pnpm --filter @rando/db db:seed\` after init)"
+	echo ""
 else
-  cat <<'EOF' >&2
+	cat <<'EOF' >&2
 ⚠  docker is not on PATH — skipping Postgres + db:migrate.
-   Install Docker / OrbStack, then run manually:
-     docker compose up -d
-     DATABASE_URL=postgres://rando:rando@localhost:5432/rando \\
-       pnpm --filter @rando/db db:migrate
+	Install Docker / OrbStack, then run manually:
+	docker compose up -d
+	DATABASE_URL=postgres://rando:rando@localhost:5432/rando \\
+	pnpm --filter @rando/db db:migrate
 EOF
-  echo ""
+	echo ""
 fi
 
 # ── 6. interactive bootstrap ─────────────────────────────────────────

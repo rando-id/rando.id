@@ -3,24 +3,24 @@ import { DEFAULT_THEME } from './default.theme'
 export type ThemeMode = 'light' | 'dark' | 'system'
 
 export type ThemePalette = {
-  background: string
-  foreground: string
-  primary: string
-  secondary: string
-  accent: string
-  muted: string
-  border: string
+	background: string
+	foreground: string
+	primary: string
+	secondary: string
+	accent: string
+	muted: string
+	border: string
 }
 
 export type ThemePack = {
-  id: string
-  name: string
-  kind: 'default' | 'seasonal' | 'custom'
-  light: ThemePalette
-  dark: ThemePalette
-  activeFrom?: { month: number; day: number }
-  activeTo?: { month: number; day: number }
-  isPaid: boolean
+	id: string
+	name: string
+	kind: 'default' | 'seasonal' | 'custom'
+	light: ThemePalette
+	dark: ThemePalette
+	activeFrom?: { month: number; day: number }
+	activeTo?: { month: number; day: number }
+	isPaid: boolean
 }
 
 export const FREE_THEME_LIMIT = 2
@@ -39,7 +39,7 @@ export const DEFAULT_THEME_ID = DEFAULT_THEME.id
 export const THEME_PACKS: readonly ThemePack[] = [DEFAULT_THEME]
 
 export function getThemePack(packs: readonly ThemePack[], id: string): ThemePack | undefined {
-  return packs.find((pack) => pack.id === id)
+	return packs.find((pack) => pack.id === id)
 }
 
 // Returns the seasonal packs whose activeFrom..activeTo window covers
@@ -47,27 +47,27 @@ export function getThemePack(packs: readonly ThemePack[], id: string): ThemePack
 // each as month*100 + day for ordered comparison. A window where
 // `from > to` wraps the year boundary (e.g. Dec 15 → Jan 5).
 export function getActiveSeasonalPacks(packs: readonly ThemePack[], now: Date): ThemePack[] {
-  const month = now.getMonth() + 1
-  const day = now.getDate()
-  return packs.filter((pack) => {
-    if (pack.kind !== 'seasonal' || !pack.activeFrom || !pack.activeTo) {
-      return false
-    }
-    return isWithinSeasonalWindow(pack.activeFrom, pack.activeTo, month, day)
-  })
+	const month = now.getMonth() + 1
+	const day = now.getDate()
+	return packs.filter((pack) => {
+		if (pack.kind !== 'seasonal' || !pack.activeFrom || !pack.activeTo) {
+			return false
+		}
+		return isWithinSeasonalWindow(pack.activeFrom, pack.activeTo, month, day)
+	})
 }
 
 export function isWithinSeasonalWindow(
-  from: { month: number; day: number },
-  to: { month: number; day: number },
-  month: number,
-  day: number,
+	from: { month: number; day: number },
+	to: { month: number; day: number },
+	month: number,
+	day: number,
 ): boolean {
-  const fromValue = from.month * 100 + from.day
-  const toValue = to.month * 100 + to.day
-  const nowValue = month * 100 + day
-  if (fromValue <= toValue) {
-    return nowValue >= fromValue && nowValue <= toValue
-  }
-  return nowValue >= fromValue || nowValue <= toValue
+	const fromValue = from.month * 100 + from.day
+	const toValue = to.month * 100 + to.day
+	const nowValue = month * 100 + day
+	if (fromValue <= toValue) {
+		return nowValue >= fromValue && nowValue <= toValue
+	}
+	return nowValue >= fromValue || nowValue <= toValue
 }
