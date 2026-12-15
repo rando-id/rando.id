@@ -75,8 +75,10 @@ export function buildContactPatch(
 		lastName: trim(draft.lastName),
 		notes: trim(draft.notes),
 	}
-	if (next.firstName !== (current.firstName ?? null)) patch.firstName = next.firstName
-	if (next.lastName !== (current.lastName ?? null)) patch.lastName = next.lastName
-	if (next.notes !== (current.notes ?? null)) patch.notes = next.notes
+	// Empty and null mean the same thing, so the current value goes through
+	// the same normalization as the draft before the two are compared.
+	if (next.firstName !== trim(current.firstName ?? '')) patch.firstName = next.firstName
+	if (next.lastName !== trim(current.lastName ?? '')) patch.lastName = next.lastName
+	if (next.notes !== trim(current.notes ?? '')) patch.notes = next.notes
 	return patch
 }

@@ -132,6 +132,30 @@ describe('buildContactPatch', () => {
 		).toEqual({})
 	})
 
+	it('treats "" current notes and "" draft as equivalent (no patch)', () => {
+		expect(
+			buildContactPatch(
+				{ firstName: 'Jane', lastName: 'Smith', notes: '' },
+				{ firstName: 'Jane', lastName: 'Smith', notes: '' },
+			),
+		).toEqual({})
+	})
+
+	it('treats whitespace-only current notes as null', () => {
+		expect(
+			buildContactPatch(
+				{ firstName: 'Jane', lastName: 'Smith', notes: '  ' },
+				{ firstName: 'Jane', lastName: 'Smith', notes: '' },
+			),
+		).toEqual({})
+	})
+
+	it('sends null when a real note is cleared', () => {
+		expect(
+			buildContactPatch(current, { firstName: 'Jane', lastName: 'Smith', notes: '' }),
+		).toEqual({ notes: null })
+	})
+
 	it('treats missing notes on the current contact as null', () => {
 		expect(
 			buildContactPatch(
