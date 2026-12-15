@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { renderWithTamagui } from '../../../test/render'
 
 const replace = vi.fn()
@@ -10,10 +11,37 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(search),
 }))
 
+// Tamagui's Select needs layout APIs jsdom lacks (scrollIntoView, measured
+// items), so it is replaced by two buttons that call onValueChange the way a
+// real selection would. Everything else in 'tamagui' stays real.
+vi.mock('tamagui', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>()
+  const passthrough = ({ children }: { children?: ReactNode }) => <>{children}</>
+  const Select = Object.assign(
+    ({ onValueChange }: { onValueChange: (value: string) => void; children?: ReactNode }) => (
+      <div>
+        <button type="button" onClick={() => onValueChange('last_name')}>
+          pick last name
+        </button>
+        <button type="button" onClick={() => onValueChange('')}>
+          clear sort
+        </button>
+      </div>
+    ),
+    {
+      Trigger: passthrough,
+      Value: passthrough,
+      Content: passthrough,
+      Viewport: passthrough,
+      Item: passthrough,
+      ItemText: passthrough,
+    },
+  )
+  return { ...actual, Select }
+})
+
 type Geo =
-  | { status: 'pending' }
-  | { status: 'unsupported' }
-  | { status: 'ready'; lat: number; lng: number }
+  { status: 'pending' } | { status: 'unsupported' } | { status: 'ready'; lat: number; lng: number }
 let geo: Geo = { status: 'ready', lat: 1, lng: 2 }
 vi.mock('../use-geolocation', () => ({ useGeolocation: () => geo }))
 
@@ -136,5 +164,22 @@ describe('ContactsList', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('writes the chosen sort into the URL, and drops it when cleared', async () => {
+    const user = userEvent.setup()
+    search = 'q=ab'
+    renderWithTamagui(<ContactsList />)
+    await user.click(screen.getByRole('button', { name: 'pick last name' }))
+    expect(replace).toHaveBeenLastCalledWith('?q=ab&sort=last_name')
+    await user.click(screen.getByRole('button', { name: 'clear sort' }))
+    expect(replace).toHaveBeenLastCalledWith('?q=ab')
+  })
+
+  it('goes to a bare "?" when the last parameter is cleared', async () => {
+    const user = userEvent.setup()
+    renderWithTamagui(<ContactsList />)
+    await user.click(screen.getByRole('button', { name: 'clear sort' }))
+    expect(replace).toHaveBeenLastCalledWith('?')
   })
 })

@@ -141,9 +141,7 @@ describe('renderReport', () => {
 
 describe('envChecks', () => {
   it('returns fail when a required var is unset', async () => {
-    const checks = envChecks(fakeAdapters(), {
-      /* GITHUB_TOKEN missing */
-    })
+    const checks = envChecks(fakeAdapters(), {/* GITHUB_TOKEN missing */})
     const neon = checks.find((c) => c.name === 'NEON_API_KEY')!
     const result = await neon.run()
     expect(result.status).toBe('fail')

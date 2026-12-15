@@ -30,7 +30,7 @@
     "trailingComma": "all"
   },
   "devDependencies": {
-    "@stoplight/spectral-cli": "^6.16.0",
+    "@stoplight/spectral-cli": "^6.17.1",
     "@theholocron/astromech": "catalog:holocron",
     "@theholocron/cli": "catalog:holocron",
     "@theholocron/holocron-plugin-1password": "catalog:holocron",
@@ -44,14 +44,14 @@
     "@theholocron/lint-staged-config": "catalog:holocron",
     "@types/node": "catalog:",
     "husky": "^9.1.7",
-    "lint-staged": "^17.0.7",
-    "postman-cli": "^1.39.0",
-    "prettier": "^3.4.2",
+    "lint-staged": "^17.7.0",
+    "postman-cli": "^1.99.0",
+    "prettier": "^3.10.3",
     "sort-package-json": "^4.1.0",
     "tsx": "catalog:",
-    "turbo": "^2.3.3",
+    "turbo": "^2.11.14",
     "typescript": "catalog:",
-    "vercel": "^54.14.0"
+    "vercel": "^69.2.0"
   },
   "packageManager": "pnpm@10.33.0",
   "engines": {
@@ -59,10 +59,14 @@
   },
   "pnpm": {
     "overrides": {
+      "js-yaml@4.3.0": "4.3.3",
       "react": "19.2.3",
       "react-dom": "19.2.3",
       "react-native-reanimated": "~4.3.1",
-      "react-native-worklets": "~0.8.3"
+      "react-native-worklets": "~0.8.3",
+      "tar@7.5.11": "7.5.16",
+      "tar@7.5.22": "7.5.16",
+      "undici@5.29.0": "6.27.0"
     }
   }
 }

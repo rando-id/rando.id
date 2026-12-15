@@ -14,8 +14,7 @@ export function secretsChecks(adapters: Adapters, configPath = 'rando.config.jso
       name: '1Password',
       async run(): Promise<CheckResult> {
         let secretsConfig:
-          | { localEnv: string; field: string; envCount: number; account?: string }
-          | undefined
+          { localEnv: string; field: string; envCount: number; account?: string } | undefined
         try {
           const cfg = loadSetupConfig(configPath)
           if (cfg.secrets) {

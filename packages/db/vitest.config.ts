@@ -7,7 +7,7 @@ export default defineConfig({
     // PostGIS-dependent tests are slow (real Postgres + migrations) so
     // we keep them serialized and give them a generous timeout.
     pool: 'forks',
-    poolOptions: { forks: { singleFork: true } },
+    maxWorkers: 1,
     testTimeout: 30_000,
     hookTimeout: 60_000,
     coverage: {
@@ -26,6 +26,11 @@ export default defineConfig({
         // Type-only / barrel.
         'src/index.ts',
         'src/types.ts',
+        // Vitest 4+ counts the branches of a file no test loads (v3 counted
+        // none), so without a database, where queries.test.ts is skipped,
+        // queries.ts would drag the 95% branch floor down. Leave it out of
+        // the report exactly then; with a database it is measured in full.
+        ...(process.env.DATABASE_URL_TEST ? [] : ['src/queries.ts']),
       ],
       // queries.test.ts skips entirely without DATABASE_URL_TEST, so the
       // floor depends on whether the integration run is active.

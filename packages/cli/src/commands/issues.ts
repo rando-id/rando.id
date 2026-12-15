@@ -176,13 +176,11 @@ export function issuesCommand(adapters: Adapters, io: Io, deps: IssuesCommandDep
         const CREATE_NEW = '__create_new__'
         const SKIP = '__skip__'
         const choices: SelectChoice<string>[] = [
-          ...issues.map(
-            (i): SelectChoice<string> => ({
-              name: `${i.key}  ${truncate(i.summary, 60)}`,
-              value: i.key,
-              description: i.status,
-            }),
-          ),
+          ...issues.map((i): SelectChoice<string> => ({
+            name: `${i.key}  ${truncate(i.summary, 60)}`,
+            value: i.key,
+            description: i.status,
+          })),
           { name: '+ Create a new ticket', value: CREATE_NEW },
           { name: 'Skip for this branch (no ticket)', value: SKIP },
         ]

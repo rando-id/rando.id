@@ -1,10 +1,7 @@
 export type SubscriptionTier = 'free' | 'pro'
 
 export type FeatureFlag =
-  | 'auto-seasonal-themes'
-  | 'random-avatars'
-  | 'artist-curated-lists'
-  | 'whatsapp-integration'
+  'auto-seasonal-themes' | 'random-avatars' | 'artist-curated-lists' | 'whatsapp-integration'
 
 export const FEATURE_TIERS: Record<FeatureFlag, SubscriptionTier> = {
   'auto-seasonal-themes': 'pro',
