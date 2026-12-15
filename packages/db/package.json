@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.38.3",
-    "postgres": "^3.4.5"
+    "postgres": "^4.3.0"
   },
   "devDependencies": {
     "@rando/tsconfig": "workspace:*",
