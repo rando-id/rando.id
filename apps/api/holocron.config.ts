@@ -25,9 +25,12 @@ export default defineConfig({
     },
   },
   providers: {
-    // The Vercel project is `rando-api` (`<project>-<app>` in `rando.config.json`) and its production host is
-    // `api.rando.id`. Rando's `staging` host (`staging-api.rando-id.dev`, a branch domain on the same project) has no
-    // equivalent here yet and stays with `rando deploy`.
-    deployment: ['vercel', { domain: 'api.rando.id' }],
+    // The Vercel project is `rando-api` (`<project>-<app>` in `rando.config.json`), named by `project` because the app's
+    // folder is `api`, and its production host is `api.rando.id`. Rando's `staging` host (`staging-api.rando-id.dev`, a
+    // branch domain on the same project) has no equivalent here yet and stays with `rando deploy`.
+    deployment: [
+      'vercel',
+      { teamId: 'team_3Wcj4noSXN4b5ua9KleHrnV1', project: 'rando-api', domain: 'api.rando.id' },
+    ],
   },
 })

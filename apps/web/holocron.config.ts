@@ -20,8 +20,12 @@ export default defineConfig({
     },
   },
   providers: {
-    // The Vercel project is `rando-web`; the web app is the production apex (`prodApex` in `rando.config.json`), so its
-    // production host is `rando.id`. Its `staging-web.rando-id.dev` host stays with `rando deploy`.
-    deployment: ['vercel', { domain: 'rando.id' }],
+    // The Vercel project is `rando-web`, named by `project` because the app's folder is `web`; the web app is the
+    // production apex (`prodApex` in `rando.config.json`), so its production host is `rando.id`. Its
+    // `staging-web.rando-id.dev` host stays with `rando deploy`.
+    deployment: [
+      'vercel',
+      { teamId: 'team_3Wcj4noSXN4b5ua9KleHrnV1', project: 'rando-web', domain: 'rando.id' },
+    ],
   },
 })

@@ -19,8 +19,11 @@ export default defineConfig({
     },
   },
   providers: {
-    // The Vercel project is `rando-admin` and its production host is `admin.rando.id`. Its `staging-admin.rando-id.dev`
-    // host stays with `rando deploy`.
-    deployment: ['vercel', { domain: 'admin.rando.id' }],
+    // The Vercel project is `rando-admin`, named by `project` because the app's folder is `admin`, and its production
+    // host is `admin.rando.id`. Its `staging-admin.rando-id.dev` host stays with `rando deploy`.
+    deployment: [
+      'vercel',
+      { teamId: 'team_3Wcj4noSXN4b5ua9KleHrnV1', project: 'rando-admin', domain: 'admin.rando.id' },
+    ],
   },
 })
