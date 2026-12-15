@@ -158,4 +158,41 @@ describe('ContactDetailView', () => {
     renderWithTamagui(<ContactDetailView id="c1" />)
     expect(screen.getByRole('link', { name: 'create one' })).toHaveAttribute('href', '/lists')
   })
+
+  it('seeds empty name fields for a contact with no first or last name, and restores them on cancel', async () => {
+    const user = userEvent.setup()
+    contactQ = { data: contact({ firstName: null, lastName: null }), isLoading: false, error: null }
+    renderWithTamagui(<ContactDetailView id="c1" />)
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    expect(screen.getByLabelText('First name')).toHaveValue('')
+    expect(screen.getByLabelText('Last name')).toHaveValue('')
+    await user.type(screen.getByLabelText('First name'), 'typed')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    expect(screen.getByLabelText('First name')).toHaveValue('')
+  })
+
+  it('shows a thrown non-API value when saving fails', async () => {
+    const user = userEvent.setup()
+    update.mockRejectedValueOnce('disk full')
+    renderWithTamagui(<ContactDetailView id="c1" />)
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    await user.type(screen.getByLabelText('First name'), 'x')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('disk full')).toBeInTheDocument()
+  })
+
+  it('names "the list" when the chosen list is no longer in the loaded lists', async () => {
+    const user = userEvent.setup()
+    listsQ = { data: [{ id: 'l1', name: 'Team' }], isLoading: false, error: null }
+    renderWithTamagui(<ContactDetailView id="c1" />)
+    await user.selectOptions(screen.getByRole('combobox'), 'l1')
+    // The lists refetch and the chosen one is gone; a re-render picks that up.
+    listsQ = { data: undefined, isLoading: false, error: null }
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    addMember.mockResolvedValueOnce({ added: true })
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    expect(await screen.findByText('Added to the list.')).toBeInTheDocument()
+  })
 })

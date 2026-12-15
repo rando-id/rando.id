@@ -87,6 +87,28 @@ describe('createApiClient — request() escape hatch', () => {
     await expect(client.request('/v1/contacts')).rejects.toBeInstanceOf(ApiError)
   })
 
+  it('throws ApiError with an empty body when reading the error body fails', async () => {
+    // The `.catch(() => '')` fallback: a connection that drops while the
+    // error body streams must still surface the status, not a read error.
+    const failingBody = {
+      ok: false,
+      status: 502,
+      text: async () => {
+        throw new Error('stream dropped')
+      },
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => failingBody),
+    )
+    const client = createApiClient({ baseUrl: 'https://api.test' })
+    await expect(client.request('/v1/contacts')).rejects.toMatchObject({
+      status: 502,
+      path: '/v1/contacts',
+      message: 'API 502 /v1/contacts: ',
+    })
+  })
+
   it('throws ApiError with a clipped preview when the 2xx body is non-JSON', async () => {
     // A CDN edge or load balancer can return HTML on a 200 — JSON.parse
     // would throw a generic SyntaxError otherwise; ApiError gives the

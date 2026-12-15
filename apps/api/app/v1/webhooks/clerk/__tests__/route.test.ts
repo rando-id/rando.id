@@ -6,7 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const verify = vi.fn()
 vi.mock('svix', () => ({
-  Webhook: vi.fn(() => ({ verify })),
+  // Vitest 4+: a mock called with `new` needs a function (or class)
+  // implementation, not an arrow function.
+  Webhook: vi.fn(function () {
+    return { verify }
+  }),
 }))
 
 const onConflictDoUpdate = vi.fn(async () => {})

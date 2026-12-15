@@ -17,7 +17,7 @@ describe('client factories', () => {
     const onnotice = () => {}
     const client = createPostgresClient(URL, { onnotice })
     expect(typeof client.end).toBe('function')
-    expect(client.options.onnotice).toBe(onnotice)
+    expect((client.options as { onnotice?: unknown }).onnotice).toBe(onnotice)
     await client.end()
   })
 

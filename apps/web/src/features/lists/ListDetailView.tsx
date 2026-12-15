@@ -30,6 +30,7 @@ export function ListDetailView({ id }: ListDetailViewProps) {
   }, [list, editingName])
 
   async function saveName() {
+    /* v8 ignore next -- @preserve: unreachable guard, the control that calls this is not rendered without the data; it only narrows the type */
     if (!list || editingName === null) return
     const name = editingName.trim()
     if (!name) {
@@ -50,6 +51,7 @@ export function ListDetailView({ id }: ListDetailViewProps) {
   }
 
   async function handleDelete() {
+    /* v8 ignore next -- @preserve: unreachable guard, the control that calls this is not rendered without the data; it only narrows the type */
     if (!list) return
     if (
       typeof window !== 'undefined' &&

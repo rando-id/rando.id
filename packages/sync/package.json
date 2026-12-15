@@ -17,6 +17,7 @@
     "@rando/tsconfig": "workspace:*",
     "@vitest/coverage-v8": "catalog:vitest",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:vitest"
   }
 }
