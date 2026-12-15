@@ -69,3 +69,8 @@ Brewfile.lock.json
 # Not committed; the canonical spec is served live from /v1/openapi.json
 # and the contract is the source of truth.
 apps/api/.openapi-rendered.json
+
+# managed by holocron setup — private directory
+.holocron/.private/*
+!.holocron/.private/.gitkeep
+# end managed by holocron setup — private directory

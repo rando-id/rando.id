@@ -1,0 +1,27 @@
+# AUTO-GENERATED — do not edit directly.
+# Source:  theholocron/holocron · cli/astromech/src/templates/configs/yamllint/create-config.ts
+# Tool:    holocron setup
+# Changes: edit source in theholocron/holocron
+---
+extends: default
+
+ignore-from-file:
+  - .gitignore
+  - .yamlignore
+
+rules:
+  comments:
+    min-spaces-from-content: 1
+    require-starting-space: true
+
+  comments-indentation: {}
+
+  document-start:
+    ignore: |
+      .github/*.yml
+
+  indentation:
+    spaces: consistent
+    indent-sequences: consistent
+
+  line-length: disable
