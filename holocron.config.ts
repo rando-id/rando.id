@@ -60,6 +60,11 @@ export default defineConfig({
 		name: 'rando-id/rando.id',
 		defaultBranch: 'main',
 		topics: ['nextjs', 'expo', 'react-native', 'turborepo', 'typescript'],
+		// The GitHub secrets the `ci` layer fills (`holocron sync secrets --env ci`). Names only. `test:unit` reads the
+		// Codecov token as `HOLOCRON_CODECOV_TOKEN`; a sync with no entry is refused, so it never writes the whole layer.
+		secrets: {
+			sync: [{ layer: 'ci', keys: ['HOLOCRON_CODECOV_TOKEN'], scope: 'repo' }],
+		},
 	},
 	providers: {
 		...preset.providers,
