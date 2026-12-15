@@ -29,9 +29,12 @@
         "strict_required_status_checks_policy": true,
         "do_not_enforce_on_create": false,
         "required_status_checks": [
-          { "context": "ESLint + Prettier + OpenAPI spec", "integration_id": 15368 },
+          { "context": "lint:code / Run eslint, actionlint and prettier", "integration_id": 15368 },
+          { "context": "lint:data / Run yamllint", "integration_id": 15368 },
+          { "context": "scan:secrets / Run gitleaks", "integration_id": 15368 },
           { "context": "typecheck / Run tsc --noEmit", "integration_id": 15368 },
-          { "context": "vitest + coverage", "integration_id": 15368 }
+          { "context": "test:unit / Conclusion", "integration_id": 15368 },
+          { "context": "OpenAPI spec (Spectral)", "integration_id": 15368 }
         ]
       }
     },

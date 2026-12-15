@@ -146,6 +146,7 @@ jobs:
             # in `u.hostname` regardless of userinfo, and we
             # explicitly reject any userinfo / non-http(s) scheme so
             # malformed inputs fail fast instead of silently degrading.
+            # shellcheck disable=SC2016 # the script is node's, in single quotes on purpose
             HOST=$(URL="$DISPATCH_URL" node -e '
               try {
                 const input = process.env.URL;

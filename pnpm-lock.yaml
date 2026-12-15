@@ -27,6 +27,9 @@ catalogs:
       specifier: ^9.39.4
       version: 9.39.4
   holocron:
+    '@theholocron/astromech':
+      specifier: ^6.5.0
+      version: 6.5.0
     '@theholocron/cli':
       specifier: ^6.5.0
       version: 6.5.0
@@ -37,6 +40,9 @@ catalogs:
       specifier: ^6.5.0
       version: 6.5.0
     '@theholocron/holocron-plugin-cloudflare':
+      specifier: ^6.5.0
+      version: 6.5.0
+    '@theholocron/holocron-plugin-codecov':
       specifier: ^6.5.0
       version: 6.5.0
     '@theholocron/holocron-plugin-github':
@@ -105,6 +111,9 @@ importers:
       '@stoplight/spectral-cli':
         specifier: ^6.16.0
         version: 6.16.0
+      '@theholocron/astromech':
+        specifier: catalog:holocron
+        version: 6.5.0(typescript@6.0.3)
       '@theholocron/cli':
         specifier: catalog:holocron
         version: 6.5.0(@opentelemetry/api@1.10.0)(@types/node@22.20.0)(rollup@2.80.0)(typescript@6.0.3)(webpack@5.107.2)
@@ -117,6 +126,9 @@ importers:
       '@theholocron/holocron-plugin-cloudflare':
         specifier: catalog:holocron
         version: 6.5.0(@theholocron/cli@6.5.0(@opentelemetry/api@1.10.0)(@types/node@22.20.0)(rollup@2.80.0)(typescript@6.0.3)(webpack@5.107.2))(@theholocron/cloudflare-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0)))(@theholocron/misc-utils@2.0.2)(dotenv@18.0.10)
+      '@theholocron/holocron-plugin-codecov':
+        specifier: catalog:holocron
+        version: 6.5.0(@theholocron/cli@6.5.0(@opentelemetry/api@1.10.0)(@types/node@22.20.0)(rollup@2.80.0)(typescript@6.0.3)(webpack@5.107.2))(@theholocron/codecov-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0)))(dotenv@18.0.10)
       '@theholocron/holocron-plugin-github':
         specifier: catalog:holocron
         version: 6.5.0(@theholocron/cli@6.5.0(@opentelemetry/api@1.10.0)(@types/node@22.20.0)(rollup@2.80.0)(typescript@6.0.3)(webpack@5.107.2))(@theholocron/fs-utils@2.0.2)(@theholocron/github-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0)))(@theholocron/misc-utils@2.0.2)
@@ -5431,6 +5443,10 @@ packages:
     resolution: {integrity: sha512-v2Gy9T41DG+chdnHoF6ZYL096VJoeuO0RMELww7vPhTe8h0ZEmNXRGiuX0l/Sgz88KrOrL303eVn89BJ3Ukh9Q==}
     engines: {node: '>=22.0.0'}
 
+  '@theholocron/codecov-client@2.9.0':
+    resolution: {integrity: sha512-xX8gQgldEPv65PmEzbQ5Q82zhoPLXwGeffmC/v+v4ald5mpdNpXJ+Dfomw/G0l3OS5sqVsvP3PcUoBQ0oTuLDA==}
+    engines: {node: '>=22.0.0'}
+
   '@theholocron/dagobah@6.5.0':
     resolution: {integrity: sha512-nZQXe8gcStEehPwPDBOIUCCBaIThf3/sb83UfvmR8JN1opzsiscCc1YeYDeaxMGzz8Y962evFZ1zYbHczvUtyg==}
     engines: {node: '>=22'}
@@ -5481,6 +5497,13 @@ packages:
       '@theholocron/cli': 6.5.0
       '@theholocron/cloudflare-client': ^2.0.0
       '@theholocron/misc-utils': ^2.0.0
+
+  '@theholocron/holocron-plugin-codecov@6.5.0':
+    resolution: {integrity: sha512-SQ7/MK+brBLYg0XQrcA8V6y0Y9ML5uebFCUHeURGzzh+67FTTufO3czZfCaTuoL2GIRYTAy5rYqDDSstyNLUbQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@theholocron/cli': 6.5.0
+      '@theholocron/codecov-client': ^2.0.0
 
   '@theholocron/holocron-plugin-github@6.5.0':
     resolution: {integrity: sha512-flWl5NJFypuJ6ouqYRy27dRTCwbEouFBjf6Ivn/thUTWqft3sKI58l6JzwyRRlTqhhc4wgnPeGb3PWc/gEkYzg==}
@@ -13406,7 +13429,7 @@ snapshots:
       metro-babel-transformer: 0.84.4
       metro-cache: 0.84.4
       metro-cache-key: 0.84.4
-      metro-config: 0.84.4(bufferutil@4.1.0)
+      metro-config: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.84.4
       metro-file-map: 0.84.4
       metro-minify-terser: 0.84.4
@@ -14605,7 +14628,7 @@ snapshots:
       debug: 4.4.3(supports-color@10.2.2)
       invariant: 2.2.4
       metro: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
-      metro-config: 0.84.4(bufferutil@4.1.0)
+      metro-config: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.84.4
       semver: 7.8.5
     transitivePeerDependencies:
@@ -17768,6 +17791,24 @@ snapshots:
       - posthog-react-native
       - vitest
 
+  '@theholocron/codecov-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))':
+    dependencies:
+      '@theholocron/http-client': 2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))
+      '@theholocron/observability': 1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))
+    transitivePeerDependencies:
+      - '@axiomhq/pino'
+      - '@sentry/browser'
+      - '@sentry/node'
+      - '@sentry/react-native'
+      - '@sentry/vercel-edge'
+      - dotenv
+      - pino
+      - pino-pretty
+      - posthog-js
+      - posthog-node
+      - posthog-react-native
+      - vitest
+
   '@theholocron/dagobah@6.5.0':
     dependencies:
       dotenv: 18.0.10
@@ -17833,6 +17874,14 @@ snapshots:
       '@theholocron/cloudflare-client': 2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))
       '@theholocron/env-utils': 2.0.2(dotenv@18.0.10)
       '@theholocron/misc-utils': 2.0.2
+    transitivePeerDependencies:
+      - dotenv
+
+  '@theholocron/holocron-plugin-codecov@6.5.0(@theholocron/cli@6.5.0(@opentelemetry/api@1.10.0)(@types/node@22.20.0)(rollup@2.80.0)(typescript@6.0.3)(webpack@5.107.2))(@theholocron/codecov-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0)))(dotenv@18.0.10)':
+    dependencies:
+      '@theholocron/cli': 6.5.0(@opentelemetry/api@1.10.0)(@types/node@22.20.0)(rollup@2.80.0)(typescript@6.0.3)(webpack@5.107.2)
+      '@theholocron/codecov-client': 2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))
+      '@theholocron/env-utils': 2.0.2(dotenv@18.0.10)
     transitivePeerDependencies:
       - dotenv
 
@@ -22036,6 +22085,21 @@ snapshots:
       - supports-color
       - utf-8-validate
 
+  metro-config@0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6):
+    dependencies:
+      connect: 3.7.0
+      flow-enums-runtime: 0.0.6
+      jest-validate: 29.7.0
+      metro: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+      metro-cache: 0.84.4
+      metro-core: 0.84.4
+      metro-runtime: 0.84.4
+      yaml: 2.9.0
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
   metro-core@0.84.4:
     dependencies:
       flow-enums-runtime: 0.0.6
@@ -22217,7 +22281,7 @@ snapshots:
       metro-babel-transformer: 0.84.4
       metro-cache: 0.84.4
       metro-cache-key: 0.84.4
-      metro-config: 0.84.4(bufferutil@4.1.0)
+      metro-config: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.84.4
       metro-file-map: 0.84.4
       metro-resolver: 0.84.4

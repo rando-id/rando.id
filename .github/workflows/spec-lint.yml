@@ -1,0 +1,43 @@
+# HAND-MAINTAINED: the static OpenAPI (Spectral) lint. Holocron has no task for it; it was the second step of `lint.yml`, whose ESLint and Prettier half is now the generated `lint:code` workflow.
+name: Spec lint
+
+# Static OpenAPI spec lint via Spectral: runs offline against a freshly-rendered spec dump (no preview deploy needed).
+# The deeper `pnpm spec:lint` in integration-tests.yml runs Postman Cloud's ruleset against the live preview URL.
+# Gated on `specLint`, so it runs when EITHER the API workspace was affected OR the ruleset / render script itself
+# changed (those live at the repo root, outside Turbo's view). A job that skips its step still passes, so the check can
+# stay required.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spec-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spec-lint:
+    name: OpenAPI spec (Spectral)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - uses: ./.github/actions/setup
+
+      - id: changes
+        uses: ./.github/actions/changes
+
+      - name: Lint OpenAPI spec (static)
+        if: steps.changes.outputs.specLint == 'true'
+        run: pnpm spec:lint:static
+        env:
+          FORCE_COLOR: '1'
+
+      - name: Skip (no spec-lint files touched)
+        if: steps.changes.outputs.specLint != 'true'
+        run: echo "::notice title=Spec lint skipped::No API or spec-lint files changed in this PR."

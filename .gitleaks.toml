@@ -1,0 +1,9 @@
+# Rando's gitleaks config: the default rules, plus the one false positive known when it was added.
+title = "rando.id gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "GitHub secrets API test fixture: `encrypted_value` is the base64 of the word `encrypted`, not a key"
+paths = ['''packages/cli/src/__tests__/gh-rest\.test\.ts''']

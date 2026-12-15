@@ -18,7 +18,12 @@ config.resolver.unstable_enableSymlinks = true
 // hosts React 19 (web/admin); without this alias, Metro can pull in two copies
 // and React complains at runtime.
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (moduleName === 'react' || moduleName === 'react-dom' || moduleName.startsWith('react/') || moduleName.startsWith('react-dom/')) {
+  if (
+    moduleName === 'react' ||
+    moduleName === 'react-dom' ||
+    moduleName.startsWith('react/') ||
+    moduleName.startsWith('react-dom/')
+  ) {
     return context.resolveRequest(
       { ...context, originModulePath: path.join(projectRoot, 'index.ts') },
       moduleName,
