@@ -35,7 +35,6 @@ Each app's bundler resolves the file through its own asset pipeline:
 
 ```tsx
 import logo from '@rando/brand/assets/v0/logo/logo.svg'
-
 ;<Image src={logo} alt="Rando" />
 ```
 

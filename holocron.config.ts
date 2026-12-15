@@ -1,3 +1,6 @@
+import { fileURLToPath } from 'node:url'
+
+import { codecovUploads, readWorkspacePackages } from '@theholocron/astromech'
 import { defineConfig } from '@theholocron/cli'
 import { compose, withCapabilities } from '@theholocron/cli/presets'
 
@@ -13,6 +16,10 @@ const { withMonorepo, withNode, withTypecheck } = withCapabilities
 // as the preset has them until step 3 decides which workflow each one replaces.
 const preset = compose(withNode(), withTypecheck(), withMonorepo())
 
+// One Codecov upload per workspace package (its slug is the flag, and `codecov.yml` carries the same flags), each from
+// `<package>/coverage/lcov.info`, which every workspace's vitest config already writes.
+const uploads = codecovUploads(readWorkspacePackages(fileURLToPath(new URL('.', import.meta.url))))
+
 export default defineConfig({
   ...preset,
   // Step 3 (#473): the tasks Holocron generates a workflow for. The preset's standard set is not taken whole: it
@@ -20,16 +27,23 @@ export default defineConfig({
   // Rando either already has in its own workflows or has no Sentinel App or organization secrets for. A task is added
   // here when its workflow is replaced, one at a time; every other workflow is `# HAND-MAINTAINED` until then.
   //   - `typecheck`: replaces `typecheck.yml` (every workspace's `tsc --noEmit`, only when code changed: `affected`).
-  //   - `build`, `test:unit`, `lint:code`: listed with `ci: false` only so `turbo.json`, which Holocron generates from this
-  //     list, keeps their entries. No workflow, required check or `package.json` script is added for them: the existing
-  //     workflows and scripts stay as they are until their own steps. The apps' own `turbo.json` (`extends: ["//"]`)
-  //     adds what the generated root cannot say: the build's env list, `dev`, and a `test:unit` that does not wait
-  //     for the app's own build (Holocron's default does; the unit tests need no build and no Clerk keys).
+  //   - `lint:code`, `lint:data`, `scan:secrets`: replace `lint.yml`'s ESLint and Prettier half and add yamllint and
+  //     gitleaks (the OpenAPI Spectral half is the hand-maintained `spec-lint.yml`).
+  //   - `test:unit`: replaces `unit-tests.yml`; coverage goes to Codecov, one flag per workspace (`uploads`).
+  //   - `build`: listed with `ci: false` only so `turbo.json`, which Holocron generates from this list, keeps its entry.
+  //     No workflow, required check or script: the Next apps need Clerk's publishable key at build time (`@rando/admin`
+  //     fails "Missing publishableKey" without it) and a generated build workflow loads no 1Password Environment.
+  //   The apps' own `turbo.json` (`extends: ["//"]`) adds what the generated root cannot say: the build's env list,
+  //   `dev`, and a `test:unit` that does not wait for the app's own build.
+  //   Not listed: the tasks Sentinel posts (`lint:commits`, `lint:editorconfig`, `lint:markdown`, `format`, `validate:*`,
+  //   DCO) because Rando has no Sentinel App, and `lint:unused` (no knip config).
   tasks: [
     { name: 'typecheck', required: true, with: { affected: true } },
     { name: 'build', ci: false },
-    { name: 'test:unit', ci: false },
-    { name: 'lint:code', ci: false },
+    { name: 'lint:code', required: true },
+    { name: 'lint:data', required: true },
+    { name: 'scan:secrets', required: true },
+    { name: 'test:unit', required: true, with: { affected: true, uploads } },
   ],
   // The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
   // secrets, which Rando has none of; it is not generated.
@@ -55,6 +69,8 @@ export default defineConfig({
     credentials: ['1password'],
     vault: ['1password', { layer: 'ci' }],
     secrets: 'github',
+    // Coverage goes to Codecov (not GitHub Code Quality): `codecov.yml` and the `test:unit` upload read this.
+    coverage: 'codecov',
     // `rando.config.json`: `dns.kind` and `tunnel.kind` are `cloudflare`, the tunnel is named `rando-dev`.
     dns: 'cloudflare',
     tunnels: 'cloudflare',

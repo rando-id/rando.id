@@ -1,0 +1,34 @@
+# AUTO-GENERATED — do not edit directly.
+# Source:  theholocron/holocron · cli/astromech/src/generators/github-action-thin-callers/github-action-thin-callers.ts
+# Tool:    holocron sync
+# Changes: edit source in theholocron/holocron
+# Source package: .
+
+name: test:unit
+
+run-name: "${{ (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && format('Test Unit: {0}', github.event.pull_request.title) || 'Test Unit' }}"
+
+on: # yamllint disable-line rule:truthy
+  push:
+    branches: [main, alpha]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write
+  statuses: write
+
+jobs:
+  test-unit:
+    name: test:unit
+    uses: theholocron/holocron/.github/workflows/test-unit.yml@ci-v1
+    with:
+      run-unit: true
+      affected: true
+      uploads: '[{"flag":"admin","files":"apps/admin/coverage/lcov.info"},{"flag":"api","files":"apps/api/coverage/lcov.info"},{"flag":"native","files":"apps/native/coverage/lcov.info"},{"flag":"web","files":"apps/web/coverage/lcov.info"},{"flag":"api-client","files":"packages/api-client/coverage/lcov.info"},{"flag":"auth","files":"packages/auth/coverage/lcov.info"},{"flag":"brand","files":"packages/brand/coverage/lcov.info"},{"flag":"cli","files":"packages/cli/coverage/lcov.info"},{"flag":"config","files":"packages/config/coverage/lcov.info"},{"flag":"db","files":"packages/db/coverage/lcov.info"},{"flag":"maps","files":"packages/maps/coverage/lcov.info"},{"flag":"observability","files":"packages/observability/coverage/lcov.info"},{"flag":"sync","files":"packages/sync/coverage/lcov.info"},{"flag":"testing","files":"packages/testing/coverage/lcov.info"},{"flag":"ui","files":"packages/ui/coverage/lcov.info"},{"flag":"eslint-config","files":"tooling/eslint-config/coverage/lcov.info"},{"flag":"tsconfig","files":"tooling/tsconfig/coverage/lcov.info"}]'
+    secrets: inherit

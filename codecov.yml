@@ -1,0 +1,183 @@
+# Scaffolded by holocron setup — edit this file freely.
+# Source:  theholocron/holocron · plugins/holocron-plugin-codecov/src/config-file/codecov-config.ts
+codecov:
+  require_ci_to_pass: true
+
+ignore:
+  - "**/*.mdx"
+
+coverage:
+  precision: 2
+  round: down
+  status:
+    project:
+      default:
+        flags:
+          - admin
+          - api
+          - native
+          - web
+          - api-client
+          - auth
+          - brand
+          - cli
+          - config
+          - db
+          - maps
+          - observability
+          - sync
+          - testing
+          - ui
+          - eslint-config
+          - tsconfig
+        target: auto
+        threshold: 2%
+        # Infra-only PRs (dep bumps, config, lockfile) touch no coverable code,
+        # so codecov produces no report to compare. Pass instead of blocking
+        # forever on a required check that will never post.
+        if_not_found: success
+    patch:
+      default:
+        flags:
+          - admin
+          - api
+          - native
+          - web
+          - api-client
+          - auth
+          - brand
+          - cli
+          - config
+          - db
+          - maps
+          - observability
+          - sync
+          - testing
+          - ui
+          - eslint-config
+          - tsconfig
+        target: 80%
+        if_not_found: success
+
+comment:
+  layout: "reach,diff,flags"
+  behavior: default
+  require_changes: true
+
+flag_management:
+  default_rules:
+    carryforward: true
+  individual_flags:
+    - name: admin
+    - name: api
+    - name: native
+    - name: web
+    - name: api-client
+    - name: auth
+    - name: brand
+    - name: cli
+    - name: config
+    - name: db
+    - name: maps
+    - name: observability
+    - name: sync
+    - name: testing
+    - name: ui
+    - name: eslint-config
+    - name: tsconfig
+
+component_management:
+  default_rules:
+    statuses:
+      - type: patch
+        target: 80%
+        if_not_found: success
+        informational: true
+  individual_components:
+    # apps
+    - component_id: admin
+      name: "admin"
+      paths:
+        - apps/admin/**
+
+    - component_id: api
+      name: "api"
+      paths:
+        - apps/api/**
+
+    - component_id: native
+      name: "native"
+      paths:
+        - apps/native/**
+
+    - component_id: web
+      name: "web"
+      paths:
+        - apps/web/**
+
+    # packages
+    - component_id: api-client
+      name: "api-client"
+      paths:
+        - packages/api-client/**
+
+    - component_id: auth
+      name: "auth"
+      paths:
+        - packages/auth/**
+
+    - component_id: brand
+      name: "brand"
+      paths:
+        - packages/brand/**
+
+    - component_id: cli
+      name: "cli"
+      paths:
+        - packages/cli/**
+
+    - component_id: config
+      name: "config"
+      paths:
+        - packages/config/**
+
+    - component_id: db
+      name: "db"
+      paths:
+        - packages/db/**
+
+    - component_id: maps
+      name: "maps"
+      paths:
+        - packages/maps/**
+
+    - component_id: observability
+      name: "observability"
+      paths:
+        - packages/observability/**
+
+    - component_id: sync
+      name: "sync"
+      paths:
+        - packages/sync/**
+
+    - component_id: testing
+      name: "testing"
+      paths:
+        - packages/testing/**
+
+    - component_id: ui
+      name: "ui"
+      paths:
+        - packages/ui/**
+
+    # tooling
+    - component_id: eslint-config
+      name: "eslint-config"
+      paths:
+        - tooling/eslint-config/**
+
+    - component_id: tsconfig
+      name: "tsconfig"
+      paths:
+        - tooling/tsconfig/**

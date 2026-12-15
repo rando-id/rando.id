@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/postgres-js'
 import { sql } from 'drizzle-orm'
 import postgres from 'postgres'
 import * as schema from './schema'
-import { contacts, interactions, lists, listMembers, locations, users } from './schema'
+import { contacts, interactions, lists, listMembers, users } from './schema'
 
 type Coord = { lat: number; lng: number; name: string }
 
@@ -118,7 +118,10 @@ async function main() {
       listId: favoritesList.id,
       contactId: contactRows[0].id,
     })
-    await db.update(contacts).set({ favorite: true }).where(sql`id = ${contactRows[0].id}`)
+    await db
+      .update(contacts)
+      .set({ favorite: true })
+      .where(sql`id = ${contactRows[0].id}`)
   }
 
   if (tuffreeList) {
