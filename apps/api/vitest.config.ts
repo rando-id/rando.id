@@ -11,7 +11,7 @@ export default defineConfig({
     exclude: ['node_modules', '.next', 'dist'],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'html', 'json-summary', 'cobertura'],
+      reporter: ['text', 'lcov', 'html', 'json-summary', 'cobertura'],
       // App Router routes live in `app/`, helpers in `src/`. Include both.
       include: ['app/**/*.ts', 'src/**/*.ts'],
       exclude: [
@@ -22,14 +22,12 @@ export default defineConfig({
         'app/**/layout.tsx',
         'app/**/error.tsx',
       ],
-      // Current floor: ~87% lines / ~95% functions / ~73% branches.
-      // The low branch number is mostly try/catch + JSON-parse error
-      // paths in route handlers — diminishing returns to test
-      // exhaustively. Thresholds set a few points below floor so
-      // catch-block coverage isn't a moving target. `current-user.ts`
-      // is intentionally untested at the unit level; it's exercised by
-      // every route via the boundary mock.
-      thresholds: { lines: 85, functions: 90, branches: 70, statements: 85 },
+      // Measured: 99% lines / 93.3% branches / 100% functions. What is
+      // left is unreachable from a handler test: the module-load
+      // collision throw in openapi.json/spec.ts, `?? ''` fallbacks after
+      // a split, and parseNear's duplicate defensive checks. The floor
+      // sits just under that so coverage cannot regress.
+      thresholds: { lines: 97, functions: 100, branches: 90, statements: 97 },
     },
   },
   resolve: {

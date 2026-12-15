@@ -93,4 +93,23 @@ describe('POST /v1/webhooks/clerk', () => {
     expect(res.status).toBe(200)
     expect(deleteWhere).toHaveBeenCalled()
   })
+  it('500s and logs when the upsert throws an Error', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    verify.mockReturnValue({ type: 'user.updated', data: { id: 'u_clerk_3' } })
+    onConflictDoUpdate.mockRejectedValueOnce(new Error('db down'))
+    const res = await POST(req({ type: 'user.updated' }))
+    expect(res.status).toBe(500)
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining('db down'))
+    spy.mockRestore()
+  })
+
+  it('500s and logs when the delete throws a non-Error value', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    verify.mockReturnValue({ type: 'user.deleted', data: { id: 'u_clerk_4' } })
+    deleteWhere.mockRejectedValueOnce('boom')
+    const res = await POST(req({ type: 'user.deleted' }))
+    expect(res.status).toBe(500)
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining('boom'))
+    spy.mockRestore()
+  })
 })
