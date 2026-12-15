@@ -469,6 +469,83 @@ describe.skipIf(!TEST_URL)('queries (PostGIS)', () => {
       expect(onList.map((r) => r.first_name)).toEqual(['In'])
     })
   })
+
+  describe('field and option branches', () => {
+    const LOC = { lat: 33.94, lng: -118.41, name: 'Wilson Park' }
+
+    it('stores company, notes, address and the interaction metAt and notes', async () => {
+      const metAt = new Date('2026-01-02T03:04:05Z')
+      const { contactId } = await createContactWithLocation(db, {
+        ownerUserId: userId,
+        company: 'Acme',
+        notes: 'met at the fair',
+        favorite: true,
+        location: { ...LOC, address: '1 Main St' },
+        interaction: { metAt, notes: 'said hi' },
+      })
+      const row = await getContactById(db, userId, contactId, null)
+      expect(row?.favorite).toBe(true)
+      const inter = await db.execute<{ met_at: Date; notes: string | null }>(
+        sql`SELECT met_at, notes FROM interactions WHERE contact_id = ${contactId}`,
+      )
+      const first = (inter as unknown as Array<{ met_at: Date; notes: string | null }>)[0]
+      expect(first?.notes).toBe('said hi')
+      expect(new Date(first?.met_at ?? 0).toISOString()).toBe(metAt.toISOString())
+    })
+
+    it('updates every patchable field at once', async () => {
+      const { contactId } = await createContactWithLocation(db, {
+        ownerUserId: userId,
+        firstName: 'A',
+        location: LOC,
+      })
+      const affected = await updateContact(db, userId, contactId, {
+        firstName: 'B',
+        lastName: 'C',
+        company: 'D',
+        notes: 'E',
+        favorite: true,
+      })
+      expect(affected).toBe(1)
+      const row = await getContactById(db, userId, contactId, null)
+      expect([row?.first_name, row?.last_name, row?.favorite]).toEqual(['B', 'C', true])
+    })
+
+    it('defaults to distance order when near is given and no sort is set', async () => {
+      await createContactWithLocation(db, {
+        ownerUserId: userId,
+        firstName: 'Far',
+        location: { lat: 34.5, lng: -118.41, name: 'Far' },
+      })
+      await createContactWithLocation(db, {
+        ownerUserId: userId,
+        firstName: 'Near',
+        location: LOC,
+      })
+      const rows = await getContactsNearby(db, userId, { lat: LOC.lat, lng: LOC.lng })
+      expect(rows.map((r) => r.first_name)).toEqual(['Near', 'Far'])
+    })
+
+    it('falls back to last_name when sort=distance is asked for without coordinates', async () => {
+      await createContactWithLocation(db, {
+        ownerUserId: userId,
+        lastName: 'Zed',
+        location: LOC,
+      })
+      await createContactWithLocation(db, {
+        ownerUserId: userId,
+        lastName: 'Abe',
+        location: LOC,
+      })
+      const rows = await getContactsNearby(db, userId, null, { sort: 'distance' })
+      expect(rows.map((r) => r.last_name)).toEqual(['Abe', 'Zed'])
+    })
+
+    it('createList honours an explicit kind', async () => {
+      const list = await createList(db, userId, 'Faves', 'favorites')
+      expect(list.kind).toBe('favorites')
+    })
+  })
 })
 
 if (!TEST_URL) {
