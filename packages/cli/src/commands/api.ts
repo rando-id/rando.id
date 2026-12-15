@@ -6,7 +6,7 @@
 // Future siblings (`rando api openapi dump`, `rando api postman run`,
 // etc.) hang off the same command group.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { Command } from 'commander'
 import { convertV2 } from 'openapi-to-postmanv2'
@@ -320,12 +320,13 @@ export function apiCommand(adapters: Adapters, io: Io): Command {
 			}) => {
 				const { colors } = io
 				const outPath = resolve(process.cwd(), opts.out)
-				if (existsSync(outPath) && !opts.force) {
-					throw new Error(
-						`${opts.out} already exists — re-running would overwrite any pm.test() blocks you've added. ` +
-							`Pass --force to overwrite, or --out <other-path> to write somewhere else.`,
-					)
-				}
+				const alreadyExists = new Error(
+					`${opts.out} already exists — re-running would overwrite any pm.test() blocks you've added. ` +
+						`Pass --force to overwrite, or --out <other-path> to write somewhere else.`,
+				)
+				// Fail fast before loading the spec. The write below is exclusive, so a file created in
+				// between is refused rather than overwritten.
+				if (!opts.force && statSync(outPath, { throwIfNoEntry: false })) throw alreadyExists
 				const sp = io.spinner(`Loading OpenAPI spec from ${colors.resource(opts.spec)}…`)
 				let spec: unknown
 				try {
@@ -338,7 +339,15 @@ export function apiCommand(adapters: Adapters, io: Io): Command {
 
 				const collection = await openApiToCollection(spec, opts.name)
 				mkdirSync(dirname(outPath), { recursive: true })
-				writeFileSync(outPath, JSON.stringify(collection, null, 2) + '\n', 'utf-8')
+				try {
+					writeFileSync(outPath, JSON.stringify(collection, null, 2) + '\n', {
+						encoding: 'utf-8',
+						flag: opts.force ? 'w' : 'wx',
+					})
+				} catch (e) {
+					if ((e as NodeJS.ErrnoException).code === 'EEXIST') throw alreadyExists
+					throw e
+				}
 
 				emit(
 					io,
