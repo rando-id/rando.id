@@ -6,7 +6,8 @@ export default defineConfig({
     globals: false,
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'html', 'json-summary', 'cobertura'],
+      reporter: ['text', 'lcov', 'cobertura', 'json-summary'],
+      reportsDirectory: 'coverage',
       include: ['src/**/*.ts'],
       exclude: [
         'src/**/__tests__/**',
@@ -14,6 +15,8 @@ export default defineConfig({
         'src/**/*.d.ts',
         // Barrel-only re-exports.
         'src/index.ts',
+        // Output of `pnpm generate` (openapi-typescript); not hand-written.
+        'src/generated.ts',
       ],
       // 100% across the board — lock it. Anything new without a test
       // will fail this threshold, which is exactly what we want.

@@ -41,9 +41,13 @@
     "@rando/eslint-config": "workspace:*",
     "@rando/tsconfig": "workspace:*",
     "@tamagui/babel-plugin": "catalog:tamagui",
+    "@testing-library/react": "^16.3.2",
     "@types/react": "catalog:react",
+    "@vitest/coverage-v8": "catalog:vitest",
     "babel-preset-expo": "~56.0.14",
     "eslint": "catalog:eslint",
-    "typescript": "~5.7.2"
+    "jsdom": "^29.1.1",
+    "typescript": "~5.7.2",
+    "vitest": "catalog:vitest"
   }
 }
