@@ -249,7 +249,7 @@ pnpm --filter @rando/admin  dev       # admin only     (port 3100)
 pnpm --filter @rando/native dev       # Expo dev tools
 
 pnpm typecheck                        # all 15 workspaces
-pnpm test                             # all packages with tests
+pnpm test:unit                     # all packages with tests
 pnpm --filter @rando/db db:generate   # after schema changes
 pnpm --filter @rando/db db:reset      # drop + migrate + seed
 ```
@@ -305,13 +305,13 @@ UI exploration).
 ```bash
 # Run tests against your local API:
 pnpm --filter @rando/api dev      # terminal 1
-pnpm test:api                     # terminal 2
+pnpm api:test                     # terminal 2
 
 # Hit a deployed env:
-BASE_URL=https://staging-api.rando-id.dev pnpm test:api
+BASE_URL=https://staging-api.rando-id.dev pnpm api:test
 
 # Inject 1Password secrets (when authed tests land):
-op run --env-file=postman/.op.env -- pnpm test:api
+op run --env-file=postman/.op.env -- pnpm api:test
 
 # Mirror the local collection to your Postman workspace. Also pushes
 # the OpenAPI spec into Postman's Spec Hub (the spec-shaped sidebar

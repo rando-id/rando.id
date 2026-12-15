@@ -3,24 +3,28 @@
   "version": "0.0.0",
   "private": true,
   "description": "Rando.id — location-based contacts app",
-  "packageManager": "pnpm@10.33.0",
-  "engines": {
-    "node": ">=22"
-  },
   "scripts": {
+    "api:test": "postman collection run postman/rando-api.postman_collection.json --env-var \"baseUrl=${BASE_URL:-http://localhost:4000}\" --env-var \"authToken=${AUTH_TOKEN:-}\" --env-var \"vercelBypass=${VERCEL_AUTOMATION_BYPASS_SECRET:-}\" --reporters cli,junit --reporter-junit-export test-results/postman.xml",
     "build": "turbo run build",
-    "dev": "turbo run dev",
-    "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
-    "test:coverage": "turbo run test:coverage",
-    "test:api": "postman collection run postman/rando-api.postman_collection.json --env-var \"baseUrl=${BASE_URL:-http://localhost:4000}\" --env-var \"authToken=${AUTH_TOKEN:-}\" --env-var \"vercelBypass=${VERCEL_AUTOMATION_BYPASS_SECRET:-}\" --reporters cli,junit --reporter-junit-export test-results/postman.xml",
-    "spec:lint": "node scripts/spec-lint.mjs",
-    "spec:lint:static": "tsx scripts/render-spec.ts && spectral lint --ruleset .spectral.yaml --fail-severity error apps/api/.openapi-rendered.json",
     "clean": "turbo run clean && rm -rf node_modules",
+    "dev": "turbo run dev",
+    "holocron": "holocron",
+    "lint": "turbo run lint:code",
+    "lint:code": "turbo run lint:code",
+    "prepare": "husky",
     "rando": "packages/cli/bin/rando.mjs",
     "setup:cli": "node scripts/setup-cli.mjs",
-    "prepare": "husky"
+    "spec:lint": "node scripts/spec-lint.mjs",
+    "spec:lint:static": "tsx scripts/render-spec.ts && spectral lint --ruleset .spectral.yaml --fail-severity error apps/api/.openapi-rendered.json",
+    "test": "turbo run test:unit",
+    "test:unit": "turbo run test:unit",
+    "typecheck": "turbo run typecheck"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "semi": false,
+    "singleQuote": true,
+    "trailingComma": "all"
   },
   "devDependencies": {
     "@stoplight/spectral-cli": "^6.16.0",
@@ -32,30 +36,21 @@
     "@theholocron/holocron-plugin-neon": "catalog:holocron",
     "@theholocron/holocron-plugin-postman": "catalog:holocron",
     "@theholocron/holocron-plugin-vercel": "catalog:holocron",
+    "@theholocron/lint-staged-config": "catalog:holocron",
     "@types/node": "catalog:",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.7",
     "postman-cli": "^1.39.0",
     "prettier": "^3.4.2",
+    "sort-package-json": "^4.1.0",
     "tsx": "catalog:",
     "turbo": "^2.3.3",
     "typescript": "catalog:",
     "vercel": "^54.14.0"
   },
-  "prettier": {
-    "semi": false,
-    "singleQuote": true,
-    "trailingComma": "all",
-    "printWidth": 100
-  },
-  "lint-staged": {
-    "*.{ts,tsx,js,jsx,mjs,cjs}": [
-      "eslint --fix --no-warn-ignored",
-      "prettier --write"
-    ],
-    "*.{json,md,yml,yaml,css}": [
-      "prettier --write"
-    ]
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22"
   },
   "pnpm": {
     "overrides": {

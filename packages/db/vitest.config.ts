@@ -12,7 +12,7 @@ export default defineConfig({
     hookTimeout: 60_000,
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'html', 'json-summary', 'cobertura'],
+      reporter: ['text', 'lcov', 'html', 'json-summary', 'cobertura'],
       include: ['src/**/*.ts'],
       exclude: [
         'src/**/__tests__/**',
@@ -27,17 +27,18 @@ export default defineConfig({
         'src/index.ts',
         'src/types.ts',
       ],
-      // Thresholds left at 0 by design: the test suite skips entirely
-      // when DATABASE_URL_TEST isn't set (no local Postgres, or CI
-      // without a test branch). Threshold-zero means skipped runs
-      // don't fail.
-      //
-      // When tests DO run, current floor is 99.3% lines / 70.6%
-      // branches / 23.8% functions. The low function% is misleading —
-      // it counts Drizzle's pgTable schema definitions, which generate
-      // callable helpers that no query exercises. Meaningful query
-      // functions are at 100%.
-      thresholds: { lines: 0, functions: 0, branches: 0, statements: 0 },
+      // queries.test.ts skips entirely without DATABASE_URL_TEST, so the
+      // floor depends on whether the integration run is active.
+      //   With a database (PostGIS, `docker compose up postgres`, then a
+      //   separate `rando_test` database): 100% lines, 93.5% branches. The
+      //   uncovered branches are the "insert returned no row" guards.
+      //   Functions are ~46% because schema.ts's pgTable definitions
+      //   generate callable helpers no query exercises; the query
+      //   functions themselves are at 100%.
+      //   Without one, only client.ts and schema.ts load: ~42% lines.
+      thresholds: process.env.DATABASE_URL_TEST
+        ? { lines: 98, functions: 40, branches: 90, statements: 98 }
+        : { lines: 40, functions: 5, branches: 95, statements: 40 },
     },
   },
 })
