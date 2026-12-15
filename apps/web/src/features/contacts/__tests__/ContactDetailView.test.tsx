@@ -97,16 +97,27 @@ describe('ContactDetailView', () => {
 		expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
 	})
 
-	// Known quirk: the detail view seeds `notes` as '' while buildContactPatch
-	// compares against null, so an untouched save still sends { notes: null }.
-	it('leaves edit mode after saving an untouched draft, sending only the notes quirk', async () => {
+	it('leaves edit mode after saving an untouched draft without writing', async () => {
 		const user = userEvent.setup()
 		renderWithTamagui(<ContactDetailView id="c1" />)
 		await user.click(screen.getByRole('button', { name: 'Edit' }))
 		await user.click(screen.getByRole('button', { name: 'Save' }))
-		expect(update).toHaveBeenCalledTimes(1)
-		expect(update).toHaveBeenCalledWith({ notes: null })
+		expect(update).not.toHaveBeenCalled()
 		expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+	})
+
+	it('sends notes: null when a saved note is intentionally cleared', async () => {
+		const user = userEvent.setup()
+		update.mockResolvedValue({})
+		renderWithTamagui(<ContactDetailView id="c1" />)
+		await user.click(screen.getByRole('button', { name: 'Edit' }))
+		await user.type(screen.getByLabelText('Notes'), 'hi')
+		await user.click(screen.getByRole('button', { name: 'Save' }))
+		expect(update).toHaveBeenCalledWith({ notes: 'hi' })
+		await user.click(await screen.findByRole('button', { name: 'Edit' }))
+		await user.clear(screen.getByLabelText('Notes'))
+		await user.click(screen.getByRole('button', { name: 'Save' }))
+		expect(update).toHaveBeenLastCalledWith({ notes: null })
 	})
 
 	it('refuses to save with no name and reports a failed save', async () => {

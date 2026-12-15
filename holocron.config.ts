@@ -30,16 +30,18 @@ export default defineConfig({
 	//   - `lint:code`, `lint:data`, `scan:secrets`: replace `lint.yml`'s ESLint and Prettier half and add yamllint and
 	//     gitleaks (the OpenAPI Spectral half is the hand-maintained `spec-lint.yml`).
 	//   - `test:unit`: replaces `unit-tests.yml`; coverage goes to Codecov, one flag per workspace (`uploads`).
-	//   - `build`: listed with `ci: false` only so `turbo.json`, which Holocron generates from this list, keeps its entry.
-	//     No workflow, required check or script: the Next apps need Clerk's publishable key at build time (`@rando/admin`
-	//     fails "Missing publishableKey" without it) and a generated build workflow loads no 1Password Environment.
+	//   - `build`: a workflow that builds every workspace (`turbo run build`, `affected`), so a change that stops an app
+	//     compiling fails a pull request. It needs no secret: with an empty environment (`env -i`, no Clerk key, no
+	//     database URL) all three Next apps build, because every Clerk and database read happens at request time. The
+	//     generated workflow loads no 1Password Environment and takes no `env`, so it is not given one. Not `required`
+	//     yet: the check has to be seen green on a few pull requests first, then it is added to the ruleset.
 	//   The apps' own `turbo.json` (`extends: ["//"]`) adds what the generated root cannot say: the build's env list,
 	//   `dev`, and a `test:unit` that does not wait for the app's own build.
 	//   Not listed: the tasks Sentinel posts (`lint:commits`, `lint:editorconfig`, `lint:markdown`, `format`, `validate:*`,
 	//   DCO) because Rando has no Sentinel App, and `lint:unused` (no knip config).
 	tasks: [
 		{ name: 'typecheck', required: true, with: { affected: true } },
-		{ name: 'build', ci: false },
+		{ name: 'build', with: { affected: true } },
 		{ name: 'lint:code', required: true },
 		{ name: 'lint:data', required: true },
 		{ name: 'scan:secrets', required: true },
@@ -60,6 +62,11 @@ export default defineConfig({
 		name: 'rando-id/rando.id',
 		defaultBranch: 'main',
 		topics: ['nextjs', 'expo', 'react-native', 'turborepo', 'typescript'],
+		// The GitHub secrets the `ci` layer fills (`holocron sync secrets --env ci`). Names only. `test:unit` reads the
+		// Codecov token as `HOLOCRON_CODECOV_TOKEN`; a sync with no entry is refused, so it never writes the whole layer.
+		secrets: {
+			sync: [{ layer: 'ci', keys: ['HOLOCRON_CODECOV_TOKEN'], scope: 'repo' }],
+		},
 	},
 	providers: {
 		...preset.providers,
