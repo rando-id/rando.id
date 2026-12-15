@@ -33,21 +33,6 @@
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"],
       "dependsOn": ["^build"]
     },
-    "test:unit": {
-      "inputs": [
-        "src/**",
-        "test/**",
-        "vitest.config.ts",
-        "vitest.config.js",
-        "vitest.config.mjs",
-        "$TURBO_ROOT$/vitest.config.ts",
-        "$TURBO_ROOT$/vitest.config.js",
-        "$TURBO_ROOT$/vitest.config.mjs",
-        "package.json"
-      ],
-      "outputs": ["test-report.junit.xml", "coverage/**"],
-      "dependsOn": ["build", "^build"]
-    },
     "lint:code": {
       "inputs": [
         "src/**",
@@ -63,11 +48,35 @@
       "outputs": [],
       "dependsOn": ["^build"]
     },
+    "test:unit": {
+      "inputs": [
+        "src/**",
+        "test/**",
+        "vitest.config.ts",
+        "vitest.config.js",
+        "vitest.config.mjs",
+        "$TURBO_ROOT$/vitest.config.ts",
+        "$TURBO_ROOT$/vitest.config.js",
+        "$TURBO_ROOT$/vitest.config.mjs",
+        "package.json"
+      ],
+      "outputs": ["test-report.junit.xml", "coverage/**"],
+      "dependsOn": ["build", "^build"]
+    },
+    "//#lint:data": {
+      "cache": false
+    },
+    "//#scan:secrets": {
+      "cache": false
+    },
     "test": {
       "dependsOn": ["test:unit"]
     },
     "lint": {
-      "dependsOn": ["lint:code"]
+      "dependsOn": ["lint:code", "//#lint:data"]
+    },
+    "scan": {
+      "dependsOn": ["//#scan:secrets"]
     }
   }
 }
