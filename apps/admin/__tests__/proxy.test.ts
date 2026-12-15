@@ -26,13 +26,13 @@ const req = (path: string) => ({ url: `https://admin.test${path}` })
 let handler: Handler
 beforeEach(async () => {
 	vi.resetModules()
-	handler = (await import('../middleware')).default as unknown as Handler
+	handler = (await import('../proxy')).default as unknown as Handler
 })
 afterEach(() => {
 	vi.unstubAllEnvs()
 })
 
-describe('admin middleware', () => {
+describe('admin proxy', () => {
 	it('lets the sign-in route through without checking the session', async () => {
 		const { auth, protect } = makeAuth({ userId: null })
 		expect(await handler(auth, req('/sign-in/factor-one'))).toBeUndefined()
@@ -78,7 +78,7 @@ describe('admin middleware', () => {
 	})
 
 	it('exports a matcher that skips static assets and covers api routes', async () => {
-		const { config } = await import('../middleware')
+		const { config } = await import('../proxy')
 		expect(config.matcher).toEqual(['/((?!_next|.*\\..*).*)', '/(api|trpc)(.*)'])
 	})
 })

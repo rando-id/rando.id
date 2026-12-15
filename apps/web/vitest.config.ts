@@ -13,7 +13,7 @@ export default defineConfig({
 			provider: 'v8',
 			reporter: ['text', 'lcov', 'cobertura'],
 			reportsDirectory: 'coverage',
-			include: ['src/**/*.{ts,tsx}', 'middleware.ts'],
+			include: ['src/**/*.{ts,tsx}', 'proxy.ts'],
 			exclude: [
 				'src/**/__tests__/**',
 				'src/**/*.test.{ts,tsx}',

@@ -39,7 +39,7 @@ area:ci:
           - any-glob-to-any-file: ['.github/workflows/**', '.github/actions/**']
 area:auth:
     - changed-files:
-          - any-glob-to-any-file: ['packages/auth/**', '**/middleware.ts']
+          - any-glob-to-any-file: ['packages/auth/**', '**/proxy.ts']
 area:ui:
     - changed-files:
           - any-glob-to-any-file: 'packages/ui/**'
