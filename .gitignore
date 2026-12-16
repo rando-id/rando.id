@@ -74,3 +74,7 @@ apps/api/.openapi-rendered.json
 .holocron/.private/*
 !.holocron/.private/.gitkeep
 # end managed by holocron setup — private directory
+
+# managed by holocron setup — prompts
+/.agents/prompts/
+# end managed by holocron setup — prompts
