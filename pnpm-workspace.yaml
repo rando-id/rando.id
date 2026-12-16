@@ -122,11 +122,11 @@ catalogs:
     '@theholocron/astromech': ^6.5.0
     '@theholocron/cli': ^6.5.0
     '@theholocron/holocron-plugin-1password': ^6.5.0
+    '@theholocron/holocron-plugin-bruno': ^6.5.0
     '@theholocron/holocron-plugin-clerk': ^6.5.0
     '@theholocron/holocron-plugin-cloudflare': ^6.5.0
     '@theholocron/holocron-plugin-codecov': ^6.5.0
     '@theholocron/holocron-plugin-github': ^6.5.0
     '@theholocron/holocron-plugin-neon': ^6.5.0
-    '@theholocron/holocron-plugin-postman': ^6.5.0
     '@theholocron/holocron-plugin-vercel': ^6.5.0
     '@theholocron/lint-staged-config': ^9.1.3
