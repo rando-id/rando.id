@@ -37,6 +37,9 @@ export default defineConfig({
 	//     yet: the check has to be seen green on a few pull requests first, then it is added to the ruleset.
 	//   The apps' own `turbo.json` (`extends: ["//"]`) adds what the generated root cannot say: the build's env list,
 	//   `dev`, and a `test:unit` that does not wait for the app's own build.
+	//   - `scan:code` (#548): replaces `codeql.yml`: the same `security-and-quality` suite over JavaScript/TypeScript and the
+	//     workflow YAML itself (`actions`), with Rando's `.github/codeql/codeql-config.yml` and no autobuild. Not `affected`:
+	//     a docs-only pull request is scanned too. Not `required` (it was not before).
 	//   - `lint:commits`, `lint:editorconfig`, `lint:markdown`, `format` (#546): the checks Sentinel posts. Sentinel
 	//     (`theholocron-sentinel`, production, allowlisted to `theholocron` and `rando-id`) is installed on this repository,
 	//     so `sentinel: true` generates no workflow and its check satisfies the entry. `validate:dco` needs no entry.
@@ -48,6 +51,15 @@ export default defineConfig({
 		{ name: 'lint:code', required: true },
 		{ name: 'lint:data', required: true },
 		{ name: 'scan:secrets', required: true },
+		{
+			name: 'scan:code',
+			with: {
+				queries: 'security-and-quality',
+				languages: ['javascript-typescript', 'actions'],
+				'config-file': '.github/codeql/codeql-config.yml',
+				autobuild: false,
+			},
+		},
 		{ name: 'test:unit', required: true, with: { affected: true, uploads } },
 		{ name: 'lint:commits', required: true, sentinel: true },
 		{ name: 'lint:editorconfig', required: true, sentinel: true },
