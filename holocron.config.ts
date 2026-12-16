@@ -88,6 +88,9 @@ export default defineConfig({
 		name: 'rando-id/rando.id',
 		defaultBranch: 'main',
 		topics: ['nextjs', 'expo', 'react-native', 'turborepo', 'typescript'],
+		// Custom properties are an organization definition (`lifecycle`, `holocron_stack`, ...) that `theholocron` owns
+		// for searching its fleet; `rando-id` defines none and has one repository, so there is nothing to sync (#540).
+		properties: { sync: false },
 	},
 	providers: {
 		...preset.providers,
