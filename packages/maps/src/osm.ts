@@ -3,6 +3,7 @@ import type { MapsAdapter, GeocodeResult, LatLng } from './adapter'
 // Nominatim (OSM) adapter. Heads-up: free Nominatim has aggressive rate
 // limits — production usage requires a self-hosted instance or a paid
 // alternative. This implementation is intentionally minimal.
+// (Throwaway change: proves the Codecov upload works without a stored token.)
 
 const USER_AGENT = 'rando.id/0.0.0 (https://rando.id)'
 
