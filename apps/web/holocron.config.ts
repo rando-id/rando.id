@@ -2,13 +2,10 @@ import { defineConfig } from '@theholocron/cli'
 
 // The web app's own Holocron config (epic #470, step #475); see `apps/api/holocron.config.ts` for the arrangement.
 // `deploy` names this app's `.env.example` keys.
-const keys = [
-	'NEXT_PUBLIC_RANDO_API_URL',
-	'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
-	'CLERK_SECRET_KEY',
-	'NEXT_PUBLIC_POSTHOG_KEY',
-	'NEXT_PUBLIC_SENTRY_DSN',
-]
+// `CLERK_SECRET_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` are not listed: the Vercel Clerk
+// integration writes them into this project (Production and Preview each get their own), so a sync would only fight
+// them, and `doctor secrets` should not ask 1Password for a copy.
+const keys = ['NEXT_PUBLIC_RANDO_API_URL', 'NEXT_PUBLIC_POSTHOG_KEY', 'NEXT_PUBLIC_SENTRY_DSN']
 
 export default defineConfig({
 	repo: {
