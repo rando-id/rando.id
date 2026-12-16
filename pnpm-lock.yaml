@@ -31,35 +31,35 @@ catalogs:
       version: 9.39.5
   holocron:
     '@theholocron/astromech':
-      specifier: ^6.8.0
-      version: 6.8.0
+      specifier: ^6.10.0
+      version: 6.10.0
     '@theholocron/cli':
-      specifier: ^6.8.0
-      version: 6.8.0
+      specifier: ^6.10.0
+      version: 6.10.0
     '@theholocron/holocron-plugin-1password':
-      specifier: ^6.8.0
-      version: 6.8.0
+      specifier: ^6.10.0
+      version: 6.10.0
     '@theholocron/holocron-plugin-bruno':
-      specifier: ^6.8.0
-      version: 6.8.0
+      specifier: ^6.10.0
+      version: 6.10.0
     '@theholocron/holocron-plugin-clerk':
-      specifier: ^6.8.0
-      version: 6.8.0
+      specifier: ^6.10.0
+      version: 6.10.0
     '@theholocron/holocron-plugin-cloudflare':
-      specifier: ^6.8.0
-      version: 6.8.0
+      specifier: ^6.10.0
+      version: 6.10.0
     '@theholocron/holocron-plugin-codecov':
-      specifier: ^6.8.0
-      version: 6.8.0
+      specifier: ^6.10.0
+      version: 6.10.0
     '@theholocron/holocron-plugin-github':
-      specifier: ^6.8.0
-      version: 6.8.0
+      specifier: ^6.10.0
+      version: 6.10.0
     '@theholocron/holocron-plugin-neon':
-      specifier: ^6.8.0
-      version: 6.8.0
+      specifier: ^6.10.0
+      version: 6.10.0
     '@theholocron/holocron-plugin-vercel':
-      specifier: ^6.8.0
-      version: 6.8.0
+      specifier: ^6.10.0
+      version: 6.10.0
     '@theholocron/lint-staged-config':
       specifier: ^9.1.3
       version: 9.1.3
@@ -118,34 +118,34 @@ importers:
         version: 6.17.1
       '@theholocron/astromech':
         specifier: catalog:holocron
-        version: 6.8.0(typescript@6.0.3)
+        version: 6.10.0(typescript@6.0.3)
       '@theholocron/cli':
         specifier: catalog:holocron
-        version: 6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
+        version: 6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
       '@theholocron/holocron-plugin-1password':
         specifier: catalog:holocron
-        version: 6.8.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.3)(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/datapad@6.8.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)
+        version: 6.10.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.3)(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/datapad@6.10.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)
       '@theholocron/holocron-plugin-bruno':
         specifier: catalog:holocron
-        version: 6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))
+        version: 6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))
       '@theholocron/holocron-plugin-clerk':
         specifier: catalog:holocron
-        version: 6.8.0(@theholocron/clerk-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)
+        version: 6.10.0(@theholocron/clerk-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)
       '@theholocron/holocron-plugin-cloudflare':
         specifier: catalog:holocron
-        version: 6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/cloudflare-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/misc-utils@2.0.2)(dotenv@18.0.10)
+        version: 6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/cloudflare-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/misc-utils@2.0.2)(dotenv@18.0.10)
       '@theholocron/holocron-plugin-codecov':
         specifier: catalog:holocron
-        version: 6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/codecov-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(dotenv@18.0.10)
+        version: 6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/codecov-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(dotenv@18.0.10)
       '@theholocron/holocron-plugin-github':
         specifier: catalog:holocron
-        version: 6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/fs-utils@2.0.2)(@theholocron/github-client@2.10.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/misc-utils@2.0.2)
+        version: 6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/fs-utils@2.0.2)(@theholocron/github-client@2.10.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/misc-utils@2.0.2)
       '@theholocron/holocron-plugin-neon':
         specifier: catalog:holocron
-        version: 6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)(@theholocron/neon-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))
+        version: 6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)(@theholocron/neon-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))
       '@theholocron/holocron-plugin-vercel':
         specifier: catalog:holocron
-        version: 6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)(@theholocron/vercel-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(dotenv@18.0.10)
+        version: 6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)(@theholocron/vercel-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(dotenv@18.0.10)
       '@theholocron/lint-staged-config':
         specifier: catalog:holocron
         version: 9.1.3(husky@9.1.7)(lint-staged@17.7.0)(sort-package-json@4.1.0)
@@ -4675,16 +4675,16 @@ packages:
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
 
-  '@theholocron/astromech@6.8.0':
-    resolution: {integrity: sha512-4Chk/GQWXIxkwHTJNFVmQbaWwwWhlozjlU6Tz6OVK+ElyLm0gyW3Tz7x+Xs+K2WOgDrwkgPbffrDMJC9mmlt5w==}
+  '@theholocron/astromech@6.10.0':
+    resolution: {integrity: sha512-YErSuvv+1OEbUdstujc3qKDCoH5Wxkkyz2h6o2f6o9ZhsAuL4WM2uygSBIjy49/UcgRmh6y4Sg46DE2KIk1j6A==}
     engines: {node: '>=22'}
 
   '@theholocron/clerk-client@2.9.0':
     resolution: {integrity: sha512-o/6AicHMb78z+LZ+BHE8x0ocBC4K6usPbbUrfacC9MYS/CpppQ7xOZ3LxXbFW1H1VjCmnk2Qg54TcLqQZ6eMeQ==}
     engines: {node: '>=22.0.0'}
 
-  '@theholocron/cli@6.8.0':
-    resolution: {integrity: sha512-wGrcGPyzehCH1T6xO5J808cdraCqeQU287OxLY88/k153hij3FezDFz5NmBou+7uPuQf9C9zbqfRXTLYS+6XZA==}
+  '@theholocron/cli@6.10.0':
+    resolution: {integrity: sha512-9g4rx1iAQVKZpNaBQEWxp3KPh0cP8sMzALwy+Fys5V+6jwDABk7IiEp1tRdMO2ch9ybemu4yK7xhRmMa5eK0dA==}
     engines: {node: '>=22.0.0'}
     hasBin: true
 
@@ -4696,12 +4696,12 @@ packages:
     resolution: {integrity: sha512-xX8gQgldEPv65PmEzbQ5Q82zhoPLXwGeffmC/v+v4ald5mpdNpXJ+Dfomw/G0l3OS5sqVsvP3PcUoBQ0oTuLDA==}
     engines: {node: '>=22.0.0'}
 
-  '@theholocron/dagobah@6.8.0':
-    resolution: {integrity: sha512-PHpW6YkQQjICU4naMOBLYWIr3GSXQ/EMzSVrBg8VmU1DhN29jJdSBrcE/cZva/hPj/vWkdcnQUHlcJj8Afw9zw==}
+  '@theholocron/dagobah@6.10.0':
+    resolution: {integrity: sha512-jpKy5VYo5YThimiD3AqpOvHx0ADJBjsxIXXpxisYU7GLfOsok8Bgq/ggWNDTwsd2hpW6OUOdYPxuXe5lXfu7mg==}
     engines: {node: '>=22'}
 
-  '@theholocron/datapad@6.8.0':
-    resolution: {integrity: sha512-ZoiuA/Z7DSzpoGcMNMrV8eJoZCOkNvKG0CcDpuIni0CwDuKBMA6fPaCWhwt5L1Q0eKtwC8cm809IAq1BLzjHRA==}
+  '@theholocron/datapad@6.10.0':
+    resolution: {integrity: sha512-ePwrAGD08WS+/aK3yozc/VZPkrcZ7KjTGY9QmNTpTD6BGgmda3pVmUNXOIK2uIssiTnYVoFLgSnDr0MDrifwpw==}
     engines: {node: '>=22'}
 
   '@theholocron/env-utils@2.0.2':
@@ -4725,63 +4725,63 @@ packages:
     resolution: {integrity: sha512-2ycd/+hzRpXVqRKBJr4lc69jxake1IwdLq82Lg8WFDdCAVY5gK8Uthb535FOm8I81LxPXQ0hco8HBO8oeqX+Hg==}
     engines: {node: '>=22.0.0'}
 
-  '@theholocron/holocron-plugin-1password@6.8.0':
-    resolution: {integrity: sha512-0b30S8eFDLhggRxAeX6snEDziGCKWz8+bzeMTBgGlwTMPwo1zyPl71Z7hBjOu5GwSfoZIn0K4Vi1GzsOgwVzMg==}
+  '@theholocron/holocron-plugin-1password@6.10.0':
+    resolution: {integrity: sha512-LPf+ZZAVcrNJKnBlBWBcZq1IeeDvcT02jlKd1GjcyrT+kIct6Ds2xAxaHg8jCm2MbuwM3me8tc+VbYHd6qx30A==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@theholocron/cli': 6.8.0
+      '@theholocron/cli': 6.10.0
 
-  '@theholocron/holocron-plugin-bruno@6.8.0':
-    resolution: {integrity: sha512-KjDQ4+JRAD72FnBaWPPI3LUZHa5bC3SLi4yucrtOuBFcLbvwHcBCU8v1+YvNQ/UbRju6KmpltXUk0D+RcqqLzw==}
+  '@theholocron/holocron-plugin-bruno@6.10.0':
+    resolution: {integrity: sha512-EnokeLFpLtcqU65TxOWZ5zxcuJ9kIsooGfDndFGSASHiRmhKO+XQTXz/65VJmKN4uwNOUOb8dW56HekLzfq1tg==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@theholocron/cli': 6.8.0
+      '@theholocron/cli': 6.10.0
 
-  '@theholocron/holocron-plugin-clerk@6.8.0':
-    resolution: {integrity: sha512-Ty+Khb0U/LnP19sVN0PMrzlbNxJDE4VVSVD3IrmhEeG0brr5nU28QBzbMpbZjNovXaxArssW9iA6AhuYhoRHGA==}
+  '@theholocron/holocron-plugin-clerk@6.10.0':
+    resolution: {integrity: sha512-8AjPlxnAe1yQ0gOeSthe2Wj9mUT7gLVLE/SXFl4T/8z7xFiZGCRCEoYdc9Npj8rEXd5jgMNgIzE6Y7B/FJU5Bg==}
     engines: {node: '>=22'}
     peerDependencies:
       '@theholocron/clerk-client': ^2.0.0
-      '@theholocron/cli': 6.8.0
+      '@theholocron/cli': 6.10.0
       '@theholocron/misc-utils': ^2.0.0
 
-  '@theholocron/holocron-plugin-cloudflare@6.8.0':
-    resolution: {integrity: sha512-3KOYLfxtBtSy7u3x3AQ6dKDfI5676A+dbzg22gyynmyQif8NXOc8wy/7KOt1VYWQC069mfYZBC5NQtOk/MrTuw==}
+  '@theholocron/holocron-plugin-cloudflare@6.10.0':
+    resolution: {integrity: sha512-YJbCXJnGNkqhyKUqHUhwTcikPUBHhlc7Dd3+QIo0WCdTUg0wwZa9oiJpnPz68J+qoJsPAATIzYlxnPE2849fGg==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@theholocron/cli': 6.8.0
+      '@theholocron/cli': 6.10.0
       '@theholocron/cloudflare-client': ^2.0.0
       '@theholocron/misc-utils': ^2.0.0
 
-  '@theholocron/holocron-plugin-codecov@6.8.0':
-    resolution: {integrity: sha512-K1+qFJZlDH2FD5w0u4U/W2XhyQ/HROrcCAv20F0IuZah3KVjd9Vif2/4jSBc+6sgURcVseEtg36Y6mTeM7wGvg==}
+  '@theholocron/holocron-plugin-codecov@6.10.0':
+    resolution: {integrity: sha512-qHjA+O0+WWjBA5jVx1+gycxrik58mhrS9OBIu4i9oN4UPPczx8vufvhdNP+o93qRmo1J/TZIpMCdiidQWQ2Dfg==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@theholocron/cli': 6.8.0
+      '@theholocron/cli': 6.10.0
       '@theholocron/codecov-client': ^2.0.0
 
-  '@theholocron/holocron-plugin-github@6.8.0':
-    resolution: {integrity: sha512-XmnaQfYRovdoM9aLsPBWcI87k3gzawhy4i1y41RftxvcZ0oCBgyShDdWl+6ZJllWuAklNOEK2UWpB5ZlbZIHkQ==}
+  '@theholocron/holocron-plugin-github@6.10.0':
+    resolution: {integrity: sha512-UPtLI1YWbskQsn1DgklFuGUh9g0a8FFfxgiZ5142mKlGGkTIeXMhz1PCnOOZzJ9xOpeQmpT7/iERUjb/angIqQ==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@theholocron/cli': 6.8.0
+      '@theholocron/cli': 6.10.0
       '@theholocron/fs-utils': ^2.0.0
       '@theholocron/github-client': ^2.4.4
       '@theholocron/misc-utils': ^2.0.0
 
-  '@theholocron/holocron-plugin-neon@6.8.0':
-    resolution: {integrity: sha512-ROvNjyc5EgxgygDmSGNHrrwfIDkU5b1TKKBb7IhJntMqYvqmK44vhTTFmj2Qp0plLmfiYsFXKuCZcp71Tag7cg==}
+  '@theholocron/holocron-plugin-neon@6.10.0':
+    resolution: {integrity: sha512-kqvmjtgywlW02pheAM1iQf+cd47Rd3y+jeKvKJz/Y1B6F9YLnnthSbmpMQ8sueni0g86zGZx6DKpBHi/kU/zJQ==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@theholocron/cli': 6.8.0
+      '@theholocron/cli': 6.10.0
       '@theholocron/misc-utils': ^2.0.0
       '@theholocron/neon-client': ^2.0.0
 
-  '@theholocron/holocron-plugin-vercel@6.8.0':
-    resolution: {integrity: sha512-KAHQnpjq41gJIuvv/ZifnRLz7/+fp6xtVJ3HL+z82246V4mauyl1pljJSNXQQz7zP4Khs9j0JkZNGRkBcS761Q==}
+  '@theholocron/holocron-plugin-vercel@6.10.0':
+    resolution: {integrity: sha512-MRjtFfhY+4IFSIKKnqeD69VPt7gZD1EVY0J02kr7oAiskXiZZJJqO4jFLgvT29yz3nSJ/nibiWxy81gHIlH29A==}
     engines: {node: '>=22'}
     peerDependencies:
-      '@theholocron/cli': 6.8.0
+      '@theholocron/cli': 6.10.0
       '@theholocron/misc-utils': ^2.0.0
       '@theholocron/vercel-client': ^2.0.0
 
@@ -4798,14 +4798,14 @@ packages:
     resolution: {integrity: sha512-KUMcf3h8og3mC8PiJcUhT7FRwr+8k8DdTSz7P067ztDozyqg3GUDiU/p7qz8GqveBk7/OvRKK/xzzLS9kGtdpw==}
     engines: {node: '>=22'}
 
-  '@theholocron/kyber@6.8.0':
-    resolution: {integrity: sha512-N2zSCQMfetz0/CTdIsj9ABeKzz/r2FdR532s8n7hJ3bzffab1j6VKuE0A3l46dY1MGHC1tXJ++trUiBdQSnBKA==}
+  '@theholocron/kyber@6.10.0':
+    resolution: {integrity: sha512-lnfGPoTzVH/5eWzW4oMi6g7rQmsJvJ5YvfZMB7u3hmlHLnaD8vM0sDI7LibV/+JSu9TDrwwkVto57A7QjkxvxA==}
     engines: {node: '>=22'}
     peerDependencies:
       '@inquirer/prompts': ^8.0.0
       '@inquirer/search': ^4.0.0
       '@napi-rs/keyring': ^1.0.0
-      '@theholocron/datapad': ^6.8.0
+      '@theholocron/datapad': ^6.10.0
       '@theholocron/observability': ^1.0.1
       chalk: ^6.0.0
       clipboardy: ^5.0.0
@@ -13004,7 +13004,7 @@ snapshots:
       debug: 4.4.3(supports-color@10.2.2)
       invariant: 2.2.4
       metro: 0.84.4(bufferutil@4.1.0)
-      metro-config: 0.84.4(bufferutil@4.1.0)
+      metro-config: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.84.4
       semver: 7.8.5
     transitivePeerDependencies:
@@ -13018,7 +13018,7 @@ snapshots:
       debug: 4.4.3(supports-color@10.2.2)
       invariant: 2.2.4
       metro: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
-      metro-config: 0.84.4(bufferutil@4.1.0)
+      metro-config: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.84.4
       semver: 7.8.5
     transitivePeerDependencies:
@@ -16011,12 +16011,12 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.1
 
-  '@theholocron/astromech@6.8.0(typescript@6.0.3)':
+  '@theholocron/astromech@6.10.0(typescript@6.0.3)':
     dependencies:
       '@commitlint/lint': 21.3.0
       '@commitlint/load': 21.3.0(typescript@6.0.3)
       '@commitlint/types': 21.3.0
-      '@theholocron/datapad': 6.8.0
+      '@theholocron/datapad': 6.10.0
       '@theholocron/fs-utils': 2.0.2
       '@theholocron/json-utils': 2.0.2
       '@theholocron/misc-utils': 2.0.2
@@ -16042,23 +16042,23 @@ snapshots:
       - posthog-react-native
       - vitest
 
-  '@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))':
+  '@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))':
     dependencies:
       '@axiomhq/pino': 2.0.0
       '@inquirer/prompts': 8.8.2(@types/node@22.20.8)
       '@inquirer/search': 4.4.2(@types/node@22.20.8)
       '@napi-rs/keyring': 2.1.3
       '@sentry/node': 11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0))
-      '@theholocron/astromech': 6.8.0(typescript@6.0.3)
-      '@theholocron/dagobah': 6.8.0
-      '@theholocron/datapad': 6.8.0
+      '@theholocron/astromech': 6.10.0(typescript@6.0.3)
+      '@theholocron/dagobah': 6.10.0
+      '@theholocron/datapad': 6.10.0
       '@theholocron/env-utils': 2.0.2(dotenv@18.0.10)
       '@theholocron/fs-utils': 2.0.2
       '@theholocron/git-utils': 2.0.2
       '@theholocron/github-client': 2.10.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
       '@theholocron/http-client': 2.10.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
       '@theholocron/json-utils': 2.0.2
-      '@theholocron/kyber': 6.8.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.3)(@theholocron/datapad@6.8.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)
+      '@theholocron/kyber': 6.10.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.3)(@theholocron/datapad@6.10.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)
       '@theholocron/misc-utils': 2.0.2
       '@theholocron/observability': 1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
       '@theholocron/pkg-utils': 2.0.2
@@ -16122,11 +16122,11 @@ snapshots:
       - posthog-react-native
       - vitest
 
-  '@theholocron/dagobah@6.8.0':
+  '@theholocron/dagobah@6.10.0':
     dependencies:
       dotenv: 18.0.10
 
-  '@theholocron/datapad@6.8.0':
+  '@theholocron/datapad@6.10.0':
     dependencies:
       '@theholocron/fs-utils': 2.0.2
       '@theholocron/misc-utils': 2.0.2
@@ -16159,10 +16159,10 @@ snapshots:
       - posthog-react-native
       - vitest
 
-  '@theholocron/holocron-plugin-1password@6.8.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.3)(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/datapad@6.8.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)':
+  '@theholocron/holocron-plugin-1password@6.10.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.3)(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/datapad@6.10.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)':
     dependencies:
-      '@theholocron/cli': 6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
-      '@theholocron/kyber': 6.8.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.3)(@theholocron/datapad@6.8.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)
+      '@theholocron/cli': 6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
+      '@theholocron/kyber': 6.10.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.3)(@theholocron/datapad@6.10.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)
     transitivePeerDependencies:
       - '@inquirer/prompts'
       - '@inquirer/search'
@@ -16175,55 +16175,55 @@ snapshots:
       - ora
       - yargs
 
-  '@theholocron/holocron-plugin-bruno@6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))':
+  '@theholocron/holocron-plugin-bruno@6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))':
     dependencies:
-      '@theholocron/cli': 6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
+      '@theholocron/cli': 6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
       '@usebruno/converters': 0.26.0
       '@usebruno/filestore': 0.15.0
     transitivePeerDependencies:
       - '@babel/preset-env'
       - supports-color
 
-  '@theholocron/holocron-plugin-clerk@6.8.0(@theholocron/clerk-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)':
+  '@theholocron/holocron-plugin-clerk@6.10.0(@theholocron/clerk-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)':
     dependencies:
       '@theholocron/clerk-client': 2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
-      '@theholocron/cli': 6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
+      '@theholocron/cli': 6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
       '@theholocron/misc-utils': 2.0.2
 
-  '@theholocron/holocron-plugin-cloudflare@6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/cloudflare-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/misc-utils@2.0.2)(dotenv@18.0.10)':
+  '@theholocron/holocron-plugin-cloudflare@6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/cloudflare-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/misc-utils@2.0.2)(dotenv@18.0.10)':
     dependencies:
-      '@theholocron/cli': 6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
+      '@theholocron/cli': 6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
       '@theholocron/cloudflare-client': 2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
       '@theholocron/env-utils': 2.0.2(dotenv@18.0.10)
       '@theholocron/misc-utils': 2.0.2
     transitivePeerDependencies:
       - dotenv
 
-  '@theholocron/holocron-plugin-codecov@6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/codecov-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(dotenv@18.0.10)':
+  '@theholocron/holocron-plugin-codecov@6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/codecov-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(dotenv@18.0.10)':
     dependencies:
-      '@theholocron/cli': 6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
+      '@theholocron/cli': 6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
       '@theholocron/codecov-client': 2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
       '@theholocron/env-utils': 2.0.2(dotenv@18.0.10)
     transitivePeerDependencies:
       - dotenv
 
-  '@theholocron/holocron-plugin-github@6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/fs-utils@2.0.2)(@theholocron/github-client@2.10.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/misc-utils@2.0.2)':
+  '@theholocron/holocron-plugin-github@6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/fs-utils@2.0.2)(@theholocron/github-client@2.10.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(@theholocron/misc-utils@2.0.2)':
     dependencies:
-      '@theholocron/cli': 6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
+      '@theholocron/cli': 6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
       '@theholocron/fs-utils': 2.0.2
       '@theholocron/github-client': 2.10.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
       '@theholocron/misc-utils': 2.0.2
       libsodium-wrappers: 0.8.4
 
-  '@theholocron/holocron-plugin-neon@6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)(@theholocron/neon-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))':
+  '@theholocron/holocron-plugin-neon@6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)(@theholocron/neon-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))':
     dependencies:
-      '@theholocron/cli': 6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
+      '@theholocron/cli': 6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
       '@theholocron/misc-utils': 2.0.2
       '@theholocron/neon-client': 2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
 
-  '@theholocron/holocron-plugin-vercel@6.8.0(@theholocron/cli@6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)(@theholocron/vercel-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(dotenv@18.0.10)':
+  '@theholocron/holocron-plugin-vercel@6.10.0(@theholocron/cli@6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0)))(@theholocron/misc-utils@2.0.2)(@theholocron/vercel-client@2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(dotenv@18.0.10)':
     dependencies:
-      '@theholocron/cli': 6.8.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
+      '@theholocron/cli': 6.10.0(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(rollup@2.80.0)(typescript@6.0.3)(vitest@5.1.2)(webpack@5.107.2(esbuild@0.28.0))
       '@theholocron/env-utils': 2.0.2(dotenv@18.0.10)
       '@theholocron/misc-utils': 2.0.2
       '@theholocron/vercel-client': 2.9.0(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
@@ -16250,14 +16250,14 @@ snapshots:
 
   '@theholocron/json-utils@2.0.2': {}
 
-  '@theholocron/kyber@6.8.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.3)(@theholocron/datapad@6.8.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)':
+  '@theholocron/kyber@6.10.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.3)(@theholocron/datapad@6.10.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)':
     dependencies:
       '@theholocron/env-utils': 2.0.2(dotenv@18.0.10)
     optionalDependencies:
       '@inquirer/prompts': 8.8.2(@types/node@22.20.8)
       '@inquirer/search': 4.4.2(@types/node@22.20.8)
       '@napi-rs/keyring': 2.1.3
-      '@theholocron/datapad': 6.8.0
+      '@theholocron/datapad': 6.10.0
       '@theholocron/observability': 1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.27.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.0)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.9.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
       chalk: 6.0.1
       clipboardy: 5.3.2
@@ -19780,12 +19780,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  metro-config@0.84.4(bufferutil@4.1.0):
+  metro-config@0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6):
     dependencies:
       connect: 3.7.0
       flow-enums-runtime: 0.0.6
       jest-validate: 29.7.0
-      metro: 0.84.4(bufferutil@4.1.0)
+      metro: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-cache: 0.84.4
       metro-core: 0.84.4
       metro-runtime: 0.84.4
@@ -20035,7 +20035,7 @@ snapshots:
       metro-babel-transformer: 0.84.4
       metro-cache: 0.84.4
       metro-cache-key: 0.84.4
-      metro-config: 0.84.4(bufferutil@4.1.0)
+      metro-config: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.84.4
       metro-file-map: 0.84.4
       metro-resolver: 0.84.4
@@ -20081,7 +20081,7 @@ snapshots:
       metro-babel-transformer: 0.84.4
       metro-cache: 0.84.4
       metro-cache-key: 0.84.4
-      metro-config: 0.84.4(bufferutil@4.1.0)
+      metro-config: 0.84.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.84.4
       metro-file-map: 0.84.4
       metro-resolver: 0.84.4
