@@ -5,6 +5,9 @@ codecov:
 
 ignore:
   - "**/*.mdx"
+  # The secret scan's config (#542) holds no code: without this a pull request that changes only it uploads nothing and
+  # `codecov/patch` fails with "This is an empty upload".
+  - "betterleaks.toml"
 
 coverage:
   precision: 2
