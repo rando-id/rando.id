@@ -1,0 +1,16 @@
+title = "betterleaks config"
+
+# The required secret scan (`scan:secrets`) runs `betterleaks git` over the whole history at `--confidence=medium
+# --redact`, and uses this file when it exists. A `filter` is an Expr that discards a finding when it returns true. Keep
+# each suppression to one rule and one path, never a directory.
+minVersion = "2.0.0"
+
+filter = '''
+(
+	// The local development Postgres in docker-compose.yml (`POSTGRES_PASSWORD: rando`, a throwaway credential for a
+	// container on the developer's own machine). It is in the first commit, so it stays in the history.
+	finding["rule_id"] == "generic-password" &&
+	finding["secret"] == "rando" &&
+	attributes["path"] == "docker-compose.yml"
+)
+'''
