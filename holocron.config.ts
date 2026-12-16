@@ -70,8 +70,11 @@ export default defineConfig({
 			HOLOCRON_DEPLOY_TOKEN: { reason: 'Rando has no GitHub Pages site' },
 			HOLOCRON_USER_SYNC_TOKEN: { reason: 'no organization user sync in Rando' },
 			HOLOCRON_ORG_TOKEN: { reason: 'no organization-level setup in Rando' },
+			HOLOCRON_CODECOV_UPLOAD_TOKEN: {
+				reason: "coverage uploads use the job's OIDC token; no stored token (#534)",
+			},
 			HOLOCRON_CODECOV_API_TOKEN: {
-				reason: 'uploads use the upload token; the API token only lets doctor read settings',
+				reason: 'uploads use the OIDC token; the API token only lets doctor read settings',
 			},
 			HOLOCRON_CLOUDFLARE_TOKEN: {
 				permissions: ['routes', 'scripts', 'pages', 'notifications'],
@@ -85,11 +88,6 @@ export default defineConfig({
 		name: 'rando-id/rando.id',
 		defaultBranch: 'main',
 		topics: ['nextjs', 'expo', 'react-native', 'turborepo', 'typescript'],
-		// The GitHub secrets the `ci` layer fills (`holocron sync secrets --env ci`). Names only. `test:unit` reads the
-		// Codecov token as `HOLOCRON_CODECOV_TOKEN`; a sync with no entry is refused, so it never writes the whole layer.
-		secrets: {
-			sync: [{ layer: 'ci', keys: ['HOLOCRON_CODECOV_TOKEN'], scope: 'repo' }],
-		},
 	},
 	providers: {
 		...preset.providers,
