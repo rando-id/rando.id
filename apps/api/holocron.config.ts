@@ -7,13 +7,10 @@ import { defineConfig } from '@theholocron/cli'
 // `deploy` is an allow-list of names, never values: what the Environment `rando-id/rando.id - <layer>` holds beyond
 // these stays in 1Password. They are this app's `.env.example` keys, the contract `rando secrets sync` reads too.
 // `prod` is Vercel's Production scope and `preview` its Preview scope.
-const keys = [
-	'DATABASE_URL',
-	'CLERK_SECRET_KEY',
-	'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
-	'CLERK_WEBHOOK_SECRET',
-	'SENTRY_DSN',
-]
+// `DATABASE_URL`, `CLERK_SECRET_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` are not listed: the Vercel Neon and Clerk
+// integrations write them into this project (Production and Preview each get their own), so a sync would only fight
+// them, and `doctor secrets` should not ask 1Password for a copy.
+const keys = ['CLERK_WEBHOOK_SECRET', 'SENTRY_DSN']
 
 export default defineConfig({
 	repo: {
