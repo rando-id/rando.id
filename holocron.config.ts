@@ -37,8 +37,11 @@ export default defineConfig({
 	//     yet: the check has to be seen green on a few pull requests first, then it is added to the ruleset.
 	//   The apps' own `turbo.json` (`extends: ["//"]`) adds what the generated root cannot say: the build's env list,
 	//   `dev`, and a `test:unit` that does not wait for the app's own build.
-	//   Not listed: the tasks Sentinel posts (`lint:commits`, `lint:editorconfig`, `lint:markdown`, `format`, `validate:*`,
-	//   DCO) because Rando has no Sentinel App, and `lint:unused` (no knip config).
+	//   - `lint:commits`, `lint:editorconfig`, `lint:markdown`, `format` (#546): the checks Sentinel posts. Sentinel
+	//     (`theholocron-sentinel`, production, allowlisted to `theholocron` and `rando-id`) is installed on this repository,
+	//     so `sentinel: true` generates no workflow and its check satisfies the entry. `validate:dco` needs no entry.
+	//     Not listed: `validate:specs` and `validate:docs` (Sentinel posts neither here), `lint:language` and
+	//     `validate:config` (no task of that name), and `lint:unused` (no knip config).
 	tasks: [
 		{ name: 'typecheck', required: true, with: { affected: true } },
 		{ name: 'build', with: { affected: true } },
@@ -46,6 +49,10 @@ export default defineConfig({
 		{ name: 'lint:data', required: true },
 		{ name: 'scan:secrets', required: true },
 		{ name: 'test:unit', required: true, with: { affected: true, uploads } },
+		{ name: 'lint:commits', required: true, sentinel: true },
+		{ name: 'lint:editorconfig', required: true, sentinel: true },
+		{ name: 'lint:markdown', required: true, sentinel: true },
+		{ name: 'format', required: true, sentinel: true },
 	],
 	// The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
 	// secrets, which Rando has none of; it is not generated.
