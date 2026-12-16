@@ -54,7 +54,30 @@ export default defineConfig({
 	// overrides, read first), `ci`, `preview` and `prod`, each the 1Password Environment
 	// `rando-id/rando.id - <layer>` (`.github/MAINTAINING.md`, "1Password Environments"). `OP_SERVICE_ACCOUNT_TOKEN` is
 	// the one GitHub secret the workflows read, set by hand: it is how they reach 1Password, so no sync can write it.
-	doctor: { manualSecrets: ['OP_SERVICE_ACCOUNT_TOKEN'] },
+	//   `unusedTokens` (#529): tokens and Cloudflare permission checks Rando never uses, so `doctor tokens` and `doctor
+	//   secrets` show them as skipped, not failed. Rando writes repository secrets with the admin token, keeps issues and
+	//   CI on GitHub with it, deploys to Vercel and uses Cloudflare for DNS and tunnels only.
+	doctor: {
+		manualSecrets: ['OP_SERVICE_ACCOUNT_TOKEN'],
+		unusedTokens: {
+			HOLOCRON_READ_TOKEN: { reason: 'the admin token reads what Rando needs' },
+			HOLOCRON_ISSUES_TOKEN: { reason: 'the admin token handles Rando issues' },
+			HOLOCRON_SYNC_TOKEN: { reason: 'no repository sync workflow in Rando' },
+			HOLOCRON_SECRETS_TOKEN: {
+				reason: 'Rando writes repository secrets with the admin token, not organization ones',
+			},
+			HOLOCRON_RELEASE_TOKEN: { reason: 'Rando has no release workflow' },
+			HOLOCRON_DEPLOY_TOKEN: { reason: 'Rando has no GitHub Pages site' },
+			HOLOCRON_USER_SYNC_TOKEN: { reason: 'no organization user sync in Rando' },
+			HOLOCRON_ORG_TOKEN: { reason: 'no organization-level setup in Rando' },
+			HOLOCRON_CODECOV_API_TOKEN: {
+				reason: 'uploads use the upload token; the API token only lets doctor read settings',
+			},
+			HOLOCRON_CLOUDFLARE_TOKEN: {
+				permissions: ['routes', 'scripts', 'pages', 'notifications'],
+			},
+		},
+	},
 	description: 'Rando.id — location-based contacts app',
 	homepage: 'https://rando.id',
 	repo: {
