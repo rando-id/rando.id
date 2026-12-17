@@ -1,4 +1,4 @@
-import { defineConfig } from '@theholocron/cli'
+import { defineConfig } from "@theholocron/cli";
 
 // The API's own Holocron config (epic #470, step #475), the arrangement Sentinel and Comlink have in the Holocron
 // repository: it says where this app deploys and which of its values `holocron sync secrets` may send there, and
@@ -10,14 +10,14 @@ import { defineConfig } from '@theholocron/cli'
 // `DATABASE_URL`, `CLERK_SECRET_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` are not listed: the Vercel Neon and Clerk
 // integrations write them into this project (Production and Preview each get their own), so a sync would only fight
 // them, and `doctor secrets` should not ask 1Password for a copy.
-const keys = ['CLERK_WEBHOOK_SECRET', 'SENTRY_DSN']
+const keys = ["CLERK_WEBHOOK_SECRET", "SENTRY_DSN"];
 
 export default defineConfig({
 	repo: {
 		secrets: {
 			deploy: [
-				{ layer: 'prod', keys },
-				{ layer: 'preview', keys },
+				{ layer: "prod", keys },
+				{ layer: "preview", keys },
 			],
 		},
 	},
@@ -26,12 +26,12 @@ export default defineConfig({
 		// folder is `api`, and its production host is `api.rando.id`. Rando's `staging` host (`staging-api.rando-id.dev`, a
 		// branch domain on the same project) has no equivalent here yet and stays with `rando deploy`.
 		deployment: [
-			'vercel',
+			"vercel",
 			{
-				teamId: 'team_3Wcj4noSXN4b5ua9KleHrnV1',
-				project: 'rando-api',
-				domain: 'api.rando.id',
+				teamId: "team_3Wcj4noSXN4b5ua9KleHrnV1",
+				project: "rando-api",
+				domain: "api.rando.id",
 			},
 		],
 	},
-})
+});

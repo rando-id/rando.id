@@ -1,20 +1,20 @@
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	test: {
-		environment: 'node',
+		environment: "node",
 		globals: false,
-		include: ['__tests__/**/*.test.ts'],
-		exclude: ['node_modules', '.next'],
+		include: ["__tests__/**/*.test.ts"],
+		exclude: ["node_modules", ".next"],
 		coverage: {
-			provider: 'v8',
-			reporter: ['text', 'lcov', 'cobertura'],
-			reportsDirectory: 'coverage',
+			provider: "v8",
+			reporter: ["text", "lcov", "cobertura"],
+			reportsDirectory: "coverage",
 			// Only the files that hold logic: the access gate and the response
 			// headers. app/ is static markup around Clerk components.
-			include: ['proxy.ts', 'next.config.ts'],
-			exclude: ['**/__tests__/**', '**/*.test.{ts,tsx}', '**/*.d.ts'],
+			include: ["proxy.ts", "next.config.ts"],
+			exclude: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.d.ts"],
 			thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
 		},
 	},
-})
+});

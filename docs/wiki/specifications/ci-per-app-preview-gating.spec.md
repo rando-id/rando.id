@@ -6,7 +6,7 @@ closed: 2026-06-24
 
 # Per-app preview deploys (only deploy what changed)
 
-`deploy.yml`'s `branch-deploy` step currently fires
+`deploy.yml`'s `branch-deploy` step currently runs
 `rando deploy branch '${branch}' --stable-url` with no `--apps`
 filter, so every PR triggers all three Vercel previews
 (api + web + admin) regardless of which workspace actually
@@ -17,7 +17,7 @@ but the PR-preview path bypasses it entirely.
 
 Combined with the Vercel free-tier 100/day quota that triggered
 [[ci-preview-quota-strategy]], every unrelated PR burning 3
-preview deploys instead of 1 is the obvious next gap.
+preview deploys instead of 1 is the clear next gap.
 
 ## Decision
 
@@ -40,12 +40,12 @@ Concretely, `branch-deploy`'s deploy step becomes:
 - name: Compute affected apps
   id: apps
   run: |
-      APPS=""
-      [ "${{ steps.changes.outputs.api }}"   = "true" ] && APPS="${APPS},api"
-      [ "${{ steps.changes.outputs.web }}"   = "true" ] && APPS="${APPS},web"
-      [ "${{ steps.changes.outputs.admin }}" = "true" ] && APPS="${APPS},admin"
-      APPS="${APPS#,}"
-      echo "list=${APPS}" >> "$GITHUB_OUTPUT"
+    APPS=""
+    [ "${{ steps.changes.outputs.api }}"   = "true" ] && APPS="${APPS},api"
+    [ "${{ steps.changes.outputs.web }}"   = "true" ] && APPS="${APPS},web"
+    [ "${{ steps.changes.outputs.admin }}" = "true" ] && APPS="${APPS},admin"
+    APPS="${APPS#,}"
+    echo "list=${APPS}" >> "$GITHUB_OUTPUT"
 
 - name: Trigger preview deploys
   if: steps.apps.outputs.list != ''
@@ -90,7 +90,7 @@ applies — if the bump only affects `@rando/db` (which only
 - **Skip only admin, keep web + api unconditional.** Matches the
   literal observation that admin gets the worst hit-to-actual-
   change ratio (smallest dep footprint). Smaller change but
-  leaves quota on the table — a web-only PR would still fire an
+  leaves quota on the table — a web-only PR would still run an
   api preview unnecessarily. Skip — the implementation cost is
   the same as gating all three.
 - **Modify `rando deploy branch` to read the diff itself and
@@ -102,7 +102,7 @@ applies — if the bump only affects `@rando/db` (which only
   the npx-fetch overhead each time. The composite action's
   Turbo run does the dep-graph traversal once for all
   workspaces and returns booleans — cheaper.
-- **Don't gate per-app; just rely on Vercel's quota errors to
+- **Don't gate per-app; rely on Vercel's quota errors to
   surface waste.** Sloppy. Quota errors mid-PR break
   integration tests (`Integration tests` soft-skip on missing
   preview), and reviewers can't tell from the CI rollup that
@@ -143,7 +143,7 @@ test --dry-run` only emits workspaces that have a `test`
   map would silently always return false. Six workspaces are
   test-less today (admin, native, observability, sync,
   testing, ui); every workspace has typecheck. Switched the
-  detection task to fix admin and prevent the same trap for
+  detection task to fix admin and prevent the same pitfall for
   any future test-less workspace added to the PKG map. As
   belt-and-suspenders, those six workspaces also gained
   no-op `test` scripts (`echo "no tests yet — add a

@@ -1,10 +1,10 @@
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath } from "node:url";
 
-import { codecovUploads, readWorkspacePackages } from '@theholocron/astromech'
-import { defineConfig } from '@theholocron/cli'
-import { compose, withCapabilities } from '@theholocron/cli/presets'
+import { codecovUploads, readWorkspacePackages } from "@theholocron/astromech";
+import { defineConfig } from "@theholocron/cli";
+import { compose, withCapabilities } from "@theholocron/cli/presets";
 
-const { withMonorepo, withNode, withTypecheck } = withCapabilities
+const { withMonorepo, withNode, withTypecheck } = withCapabilities;
 
 // Rando on Holocron, step 1 (epic #470, step #471): this file says what `rando.config.json` says, in Holocron's terms,
 // and changes nothing that runs. `pnpm rando ...`, the workflows and the deploys are untouched; each later step
@@ -14,11 +14,11 @@ const { withMonorepo, withNode, withTypecheck } = withCapabilities
 // The preset gives the GitHub source, CI and issues providers (Rando's `status:in-progress` and `status:in-review`
 // labels are the ones it already names), strict protection on `main`, and the standard task set. The tasks are left
 // as the preset has them until step 3 decides which workflow each one replaces.
-const preset = compose(withNode(), withTypecheck(), withMonorepo())
+const preset = compose(withNode(), withTypecheck(), withMonorepo());
 
 // One Codecov upload per workspace package (its slug is the flag, and `codecov.yml` carries the same flags), each from
 // `<package>/coverage/lcov.info`, which every workspace's vitest config already writes.
-const uploads = codecovUploads(readWorkspacePackages(fileURLToPath(new URL('.', import.meta.url))))
+const uploads = codecovUploads(readWorkspacePackages(fileURLToPath(new URL(".", import.meta.url))));
 
 export default defineConfig({
 	...preset,
@@ -46,25 +46,25 @@ export default defineConfig({
 	//     Not listed: `validate:specs` and `validate:docs` (Sentinel posts neither here), `lint:language` and
 	//     `validate:config` (no task of that name), and `lint:unused` (no knip config).
 	tasks: [
-		{ name: 'typecheck', required: true, with: { affected: true } },
-		{ name: 'build', with: { affected: true } },
-		{ name: 'lint:code', required: true },
-		{ name: 'lint:data', required: true },
-		{ name: 'scan:secrets', required: true },
+		{ name: "typecheck", required: true, with: { affected: true } },
+		{ name: "build", with: { affected: true } },
+		{ name: "lint:code", required: true },
+		{ name: "lint:data", required: true },
+		{ name: "scan:secrets", required: true },
 		{
-			name: 'scan:code',
+			name: "scan:code",
 			with: {
-				queries: 'security-and-quality',
-				languages: ['javascript-typescript', 'actions'],
-				'config-file': '.github/codeql/codeql-config.yml',
+				queries: "security-and-quality",
+				languages: ["javascript-typescript", "actions"],
+				"config-file": ".github/codeql/codeql-config.yml",
 				autobuild: false,
 			},
 		},
-		{ name: 'test:unit', required: true, with: { affected: true, uploads } },
-		{ name: 'lint:commits', required: true, sentinel: true },
-		{ name: 'lint:editorconfig', required: true, sentinel: true },
-		{ name: 'lint:markdown', required: true, sentinel: true },
-		{ name: 'format', required: true, sentinel: true },
+		{ name: "test:unit", required: true, with: { affected: true, uploads } },
+		{ name: "lint:commits", required: true, sentinel: true },
+		{ name: "lint:editorconfig", required: true, sentinel: true },
+		{ name: "lint:markdown", required: true, sentinel: true },
+		{ name: "format", required: true, sentinel: true },
 	],
 	// The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
 	// secrets, which Rando has none of; it is not generated.
@@ -77,36 +77,36 @@ export default defineConfig({
 	//   secrets` show them as skipped, not failed. Rando writes repository secrets with the admin token, keeps issues and
 	//   CI on GitHub with it, deploys to Vercel and uses Cloudflare for DNS and tunnels only.
 	doctor: {
-		manualSecrets: ['OP_SERVICE_ACCOUNT_TOKEN'],
+		manualSecrets: ["OP_SERVICE_ACCOUNT_TOKEN"],
 		unusedTokens: {
-			HOLOCRON_READ_TOKEN: { reason: 'the admin token reads what Rando needs' },
-			HOLOCRON_ISSUES_TOKEN: { reason: 'the admin token handles Rando issues' },
-			HOLOCRON_SYNC_TOKEN: { reason: 'no repository sync workflow in Rando' },
+			HOLOCRON_READ_TOKEN: { reason: "the admin token reads what Rando needs" },
+			HOLOCRON_ISSUES_TOKEN: { reason: "the admin token handles Rando issues" },
+			HOLOCRON_SYNC_TOKEN: { reason: "no repository sync workflow in Rando" },
 			HOLOCRON_SECRETS_TOKEN: {
-				reason: 'Rando writes repository secrets with the admin token, not organization ones',
+				reason: "Rando writes repository secrets with the admin token, not organization ones",
 			},
-			HOLOCRON_RELEASE_TOKEN: { reason: 'Rando has no release workflow' },
-			HOLOCRON_DEPLOY_TOKEN: { reason: 'Rando has no GitHub Pages site' },
-			HOLOCRON_USER_SYNC_TOKEN: { reason: 'no organization user sync in Rando' },
-			HOLOCRON_ORG_TOKEN: { reason: 'no organization-level setup in Rando' },
+			HOLOCRON_RELEASE_TOKEN: { reason: "Rando has no release workflow" },
+			HOLOCRON_DEPLOY_TOKEN: { reason: "Rando has no GitHub Pages site" },
+			HOLOCRON_USER_SYNC_TOKEN: { reason: "no organization user sync in Rando" },
+			HOLOCRON_ORG_TOKEN: { reason: "no organization-level setup in Rando" },
 			HOLOCRON_CODECOV_UPLOAD_TOKEN: {
 				reason: "coverage uploads use the job's OIDC token; no stored token (#534)",
 			},
 			HOLOCRON_CODECOV_API_TOKEN: {
-				reason: 'uploads use the OIDC token; the API token only lets doctor read settings',
+				reason: "uploads use the OIDC token; the API token only lets doctor read settings",
 			},
 			HOLOCRON_CLOUDFLARE_TOKEN: {
-				permissions: ['routes', 'scripts', 'pages', 'notifications'],
+				permissions: ["routes", "scripts", "pages", "notifications"],
 			},
 		},
 	},
-	description: 'Rando.id — location-based contacts app',
-	homepage: 'https://rando.id',
+	description: "Rando.id — location-based contacts app",
+	homepage: "https://rando.id",
 	repo: {
 		...preset.repo,
-		name: 'rando-id/rando.id',
-		defaultBranch: 'main',
-		topics: ['nextjs', 'expo', 'react-native', 'turborepo', 'typescript'],
+		name: "rando-id/rando.id",
+		defaultBranch: "main",
+		topics: ["nextjs", "expo", "react-native", "turborepo", "typescript"],
 		// Custom properties are an organization definition (`lifecycle`, `holocron_stack`, ...) that `theholocron` owns
 		// for searching its fleet; `rando-id` defines none and has one repository, so there is nothing to sync (#540).
 		properties: { sync: false },
@@ -116,32 +116,32 @@ export default defineConfig({
 		// Tokens come from the 1Password Environment `rando-id/rando.id - <layer>`, derived from the git remote and the
 		// layer (step 4 makes the Environments), ahead of the keyring. `ci` is the layer `sync secrets` reads for the
 		// Actions secrets.
-		credentials: ['1password'],
-		vault: ['1password', { layer: 'ci' }],
-		secrets: 'github',
+		credentials: ["1password"],
+		vault: ["1password", { layer: "ci" }],
+		secrets: "github",
 		// Coverage goes to Codecov (not GitHub Code Quality): `codecov.yml` and the `test:unit` upload read this.
-		coverage: ['codecov', { requiredStatuses: ['codecov/patch'] }],
+		coverage: ["codecov", { requiredStatuses: ["codecov/patch"] }],
 		// `rando.config.json`: `dns.kind` and `tunnel.kind` are `cloudflare`, the tunnel is named `rando-dev`.
-		dns: 'cloudflare',
-		tunnels: 'cloudflare',
+		dns: "cloudflare",
+		tunnels: "cloudflare",
 		// The app signs in with Clerk. `db` is Neon (`rando-db`, in the Vercel: rando organization), connected to
 		// `rando-api` through the Vercel integration, which owns `DATABASE_URL` in Production and Preview.
-		auth: 'clerk',
-		storage: ['neon', { projectId: 'bitter-dream-20190050' }],
+		auth: "clerk",
+		storage: ["neon", { projectId: "bitter-dream-20190050" }],
 		// `testing.api` is still Postman until step 6 (#470), but Holocron's `tooling` is Bruno: files only, no token, no
 		// network. `holocron export requests` converts the committed Postman v2.1 collection and environments, which
 		// `api:test` (newman) and `rando api postman sync` keep using.
 		tooling: [
-			'bruno',
+			"bruno",
 			{
-				collectionFiles: ['postman/rando-api.postman_collection.json'],
+				collectionFiles: ["postman/rando-api.postman_collection.json"],
 				envFiles: [
-					'postman/environments/local.postman_environment.json',
-					'postman/environments/staging.postman_environment.json',
-					'postman/environments/prod.postman_environment.json',
+					"postman/environments/local.postman_environment.json",
+					"postman/environments/staging.postman_environment.json",
+					"postman/environments/prod.postman_environment.json",
 				],
 			},
 		],
 	},
-	agent: 'claude',
-})
+	agent: "claude",
+});

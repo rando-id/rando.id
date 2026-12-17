@@ -90,7 +90,7 @@ rando db sync --from main            # only prompts for --to
 
 Resource selectors (project IDs, branch names, app names, tunnel names,
 DNS record IDs) show a typed list from the provider — no opaque IDs to
-remember. Free-text args (new resource names) use a simple input prompt.
+remember. Free-text args (new resource names) use a plain input prompt.
 Non-TTY contexts (CI, pipes) fail loudly with `Missing required argument
 <name>` instead of hanging.
 
@@ -130,7 +130,7 @@ in the bin shebang — no `source .env` needed. Shell-exported vars still
 win when both are set.
 
 Each command only requires the env vars its subsystem touches — so partial
-configs work. You can run `rando db ...` with just `NEON_API_KEY` set.
+configs work. You can run `rando db ...` with only `NEON_API_KEY` set.
 
 ### How to get each token
 
@@ -158,16 +158,16 @@ You want a **scoped token**, not the global API key.
    using **+ Add more**. The category dropdown has a search box — type the
    values below verbatim to avoid the lookalike entries.
 
-    | Scope   | Category (search this) | Level | Notes                                                                                                                                                                                                                                                                                             |
-    | ------- | ---------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | Account | `Cloudflare Tunnel`    | Edit  | If only `Argo Tunnel (legacy)` shows up, pick that — same API, old name.                                                                                                                                                                                                                          |
-    | Account | `Access: Apps`         | Edit  | Tunnel routes are modeled as Access self-hosted apps. Do **not** pick the standalone `Access` row.                                                                                                                                                                                                |
-    | Account | `Access: Policies`     | Edit  | Needed to attach the `Bypass` policy to tunnel routes.                                                                                                                                                                                                                                            |
-    | Zone    | `DNS`                  | Edit  | This is a **Zone**-level permission, not Account. At Account scope the `DNS & Zones` group is all wrong (`Account DNS settings`, `DNS firewall`, `DNS view`, `Registrar domains` — none manage zone records). Switch the scope dropdown to **Zone** first, then you'll see the right `DNS` entry. |
+   | Scope   | Category (search this) | Level | Notes                                                                                                                                                                                                                                                                                             |
+   | ------- | ---------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Account | `Cloudflare Tunnel`    | Edit  | If only `Argo Tunnel (legacy)` shows up, pick that — same API, old name.                                                                                                                                                                                                                          |
+   | Account | `Access: Apps`         | Edit  | Tunnel routes are modeled as Access self-hosted apps. Do **not** pick the standalone `Access` row.                                                                                                                                                                                                |
+   | Account | `Access: Policies`     | Edit  | Needed to attach the `Bypass` policy to tunnel routes.                                                                                                                                                                                                                                            |
+   | Zone    | `DNS`                  | Edit  | This is a **Zone**-level permission, not Account. At Account scope the `DNS & Zones` group is all wrong (`Account DNS settings`, `DNS firewall`, `DNS view`, `Registrar domains` — none manage zone records). Switch the scope dropdown to **Zone** first, then you'll see the right `DNS` entry. |
 
 5. **Account Resources**: limit to your account.
 6. **Zone Resources**: select **Include → Specific zone**, then add both
-   `rando-id.dev` and `rando.id`. (Or just "All zones" if the token is
+   `rando-id.dev` and `rando.id`. (Or "All zones" if the token is
    single-purpose — slightly broader but simpler.)
 7. **Continue to summary → Create Token → Copy** the value into your
    `.env` immediately — Cloudflare only displays it once.
@@ -194,10 +194,10 @@ curl -X GET "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_
 2. Avatar (top right) → **Account Settings** → **Tokens**, or go to
    <https://vercel.com/account/tokens>.
 3. **Create Token**:
-    - Token name: `rando-cli`
-    - Scope: pick the team or personal account where the projects will live
-    - Expiration: pick what you're comfortable with (recommend 1 year and
-      rotate, not "no expiration")
+   - Token name: `rando-cli`
+   - Scope: pick the team or personal account where the projects will live
+   - Expiration: pick what you're comfortable with (recommend 1 year and
+     rotate, not "no expiration")
 4. **Create**, then copy the token.
 
 Reference: <https://vercel.com/docs/rest-api#authentication>
@@ -269,9 +269,9 @@ resources. Failure modes:
 
 - `MissingConfigError: NEON_API_KEY…` — the var didn't get loaded from `.env`.
   The CLI reads from `process.env` — make sure the shell exported it:
-    ```bash
-    set -a; source .env; set +a
-    ```
+  ```bash
+  set -a; source .env; set +a
+  ```
 - `401` / `403` — the token's permissions are wrong; revisit the
   ["How to get each token"](#how-to-get-each-token) section.
 
@@ -295,7 +295,7 @@ before any provider call. If the config is malformed, you'll see a
 
 ### 4. Real run — start narrow
 
-Do **dev** first. Lowest blast radius: just creates the Cloudflare Tunnel +
+Do **dev** first. Lowest blast radius: only creates the Cloudflare Tunnel +
 routes. No DB, no domains, no Vercel projects.
 
 ```bash
@@ -331,14 +331,14 @@ The orchestrator intentionally skips secrets and migrations. Once the
 projects exist:
 
 1. Set secret env vars on each Vercel project (`CLERK_SECRET_KEY`, etc.):
-    ```bash
-    pnpm rando deploy env set rando-api CLERK_SECRET_KEY sk_live_... --scope production
-    ```
+   ```bash
+   pnpm rando deploy env set rando-api CLERK_SECRET_KEY sk_live_... --scope production
+   ```
 2. Apply DB migrations against each Neon branch:
-    ```bash
-    DATABASE_URL="$(pnpm rando db connection-string <proj> <branch> --pooled --json | jq -r .url)" \
-      pnpm --filter @rando/db db:migrate
-    ```
+   ```bash
+   DATABASE_URL="$(pnpm rando db connection-string <proj> <branch> --pooled --json | jq -r .url)" \
+     pnpm --filter @rando/db db:migrate
+   ```
 3. Wire the Clerk webhooks via `rando clerk webhook setup --env <env>` (see
    [MAINTAINING.md → Clerk](../../.github/MAINTAINING.md#clerk)).
 
@@ -457,47 +457,47 @@ schedule.
 # .github/workflows/deploy-preview.yml
 name: PR preview
 on:
-    pull_request:
-        types: [opened, synchronize, reopened, closed]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 jobs:
-    preview:
-        if: github.event.action != 'closed'
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
-            - uses: actions/setup-node@v4
-              with: { node-version: 22, cache: 'pnpm' }
-            - run: pnpm install --frozen-lockfile
-            - run: pnpm setup:cli
-            # Optional: spin up a fresh Neon branch off main for this PR.
-            - run: rando db branch create $RANDO_PROJECT pr-${{ github.event.number }} --from main
-            - run: rando deploy branch ${{ github.head_ref }} --stable-url --yes
-              env:
-                  NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-                  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  preview:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: "pnpm" }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm setup:cli
+      # Optional: spin up a fresh Neon branch off main for this PR.
+      - run: rando db branch create $RANDO_PROJECT pr-${{ github.event.number }} --from main
+      - run: rando deploy branch ${{ github.head_ref }} --stable-url --yes
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-    teardown:
-        if: github.event.action == 'closed'
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
-            - uses: actions/setup-node@v4
-              with: { node-version: 22, cache: 'pnpm' }
-            - run: pnpm install --frozen-lockfile
-            - run: pnpm setup:cli
-            - run: rando deploy teardown ${{ github.head_ref }} --yes
-              env:
-                  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-            - run: rando db branch delete $RANDO_PROJECT pr-${{ github.event.number }} --yes
-              env:
-                  NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+  teardown:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: "pnpm" }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm setup:cli
+      - run: rando deploy teardown ${{ github.head_ref }} --yes
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: rando db branch delete $RANDO_PROJECT pr-${{ github.event.number }} --yes
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
 ```
 
 Result: each PR gets its own preview URLs at predictable
@@ -532,8 +532,8 @@ Wraps the muscle-memory of "is Docker up? is cloudflared up? did I run
 3. **Apps** — spawns `pnpm --filter @rando/<app> dev` for each
    requested app. `web`, `admin`, and `native` all depend on `api` —
    request any of those and `api` starts automatically.
-4. **Colored log mux** — each child's stdout/stderr is prefixed with
-   `[<name>]` in a distinct color so the multiplexed stream is readable.
+4. **Labelled log mux** — each child's stdout/stderr is prefixed with
+   `[<name>]` in a distinct shade so the multiplexed stream is readable.
 5. **Graceful shutdown** — `Ctrl+C` sends `SIGTERM` to every child and
    waits for them to exit before the supervisor returns.
 
@@ -711,7 +711,7 @@ Two hooks live under `.husky/`, both committed and auto-installed via
   `rando issues pick --from-hook` to prompt. This is the picker step.
   It lives in pre-commit (not prepare-commit-msg) because lint-staged's
   stash/restore dance breaks the TTY for later hooks.
-- **`.husky/prepare-commit-msg`** is a 10-line script that just reads
+- **`.husky/prepare-commit-msg`** is a 10-line script that only reads
   `git config branch.<name>.jira-key` and appends `Refs: <KEY>` to the
   commit message. No prompts, no network, no TTY interaction.
 
@@ -820,7 +820,7 @@ Convention (set in `rando.config.json`'s `secrets` block):
 
 So `NEON_API_KEY` in local resolves to
 `op://<local-vault-uuid>/NEON_API_KEY/credential`. Zero per-secret
-config — adding a new env var just means adding the item with that
+config — adding a new env var means adding the item with that
 name to whichever environment vaults need it.
 
 `rando init` also tries 1Password (local vault) before each prompt:
@@ -839,8 +839,8 @@ rando doctor [--skip-tracker]             # full read-only health check
 or any time you set up the project on a new machine. It:
 
 1. Copies `.env.example` → `.env` if it isn't there yet.
-2. Runs the env-var checks to find what's missing or invalid.
-3. For each unset or invalid token, prompts interactively, validates
+2. Runs the env-var checks to find what's missing or not accepted.
+3. For each unset or rejected token, prompts interactively, validates
    the value by calling the vendor API, then writes it to `.env`.
 4. Finishes with a full doctor sweep so you see what's still on the
    table (e.g. local tools like `pg_dump` you might want to install).
@@ -939,27 +939,27 @@ shared metadata, not per-contributor. Schema (zod-validated):
 
 ```jsonc
 {
-    "$schema": "./rando.config.schema.json",
-    "project": "rando",
-    "repo": "your-github-handle/rando",
-    "codeowners": ["your-github-handle"],
-    // Each vendor-backed adapter carries a `kind` discriminator so a future
-    // swap (e.g. GitLab in place of GitHub for `vc`) is a one-enum change.
-    "tunnel": { "kind": "cloudflare", "name": "rando-dev" },
-    "dns": { "kind": "cloudflare" },
-    "deploy": { "kind": "vercel" },
-    "vc": { "kind": "github" },
-    "domains": { "nonProd": "rando-id.dev", "production": "rando.id" },
-    "apps": [
-        { "name": "api", "rootDirectory": "apps/api", "port": 4000 },
-        { "name": "web", "rootDirectory": "apps/web", "port": 3000, "prodApex": true },
-        { "name": "admin", "rootDirectory": "apps/admin", "port": 3100 },
-    ],
-    // Optional — issue-tracker integration (GitHub Issues). The `github`
-    // sub-block names the lifecycle labels.
-    "tracker": {
-        "kind": "github",
-    },
+  "$schema": "./rando.config.schema.json",
+  "project": "rando",
+  "repo": "your-github-handle/rando",
+  "codeowners": ["your-github-handle"],
+  // Each vendor-backed adapter carries a `kind` discriminator so a future
+  // swap (e.g. GitLab in place of GitHub for `vc`) is a one-enum change.
+  "tunnel": { "kind": "cloudflare", "name": "rando-dev" },
+  "dns": { "kind": "cloudflare" },
+  "deploy": { "kind": "vercel" },
+  "vc": { "kind": "github" },
+  "domains": { "nonProd": "rando-id.dev", "production": "rando.id" },
+  "apps": [
+    { "name": "api", "rootDirectory": "apps/api", "port": 4000 },
+    { "name": "web", "rootDirectory": "apps/web", "port": 3000, "prodApex": true },
+    { "name": "admin", "rootDirectory": "apps/admin", "port": 3100 },
+  ],
+  // Optional — issue-tracker integration (GitHub Issues). The `github`
+  // sub-block names the lifecycle labels.
+  "tracker": {
+    "kind": "github",
+  },
 }
 ```
 
@@ -977,7 +977,7 @@ work for ad-hoc lookups but can't auto-transition through the Rando
 lifecycle (PR opened → In Progress, branch deploy → In Review, merge →
 Done) because the matching transition ids aren't predictable per-project.
 
-#### Destroy
+#### Tear down
 
 ```
 rando infra destroy --env <dev|staging> [--apps <names>] [--yes] [--dry-run]

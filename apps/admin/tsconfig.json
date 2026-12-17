@@ -5,6 +5,12 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["next-env.d.ts", "proxy.ts", "src/**/*", "app/**/*", ".next/types/**/*.ts"],
+  "include": [
+    "next-env.d.ts",
+    "proxy.ts",
+    "src/**/*",
+    "app/**/*",
+    ".next/types/**/*.ts"
+  ],
   "exclude": ["node_modules", ".next"]
 }

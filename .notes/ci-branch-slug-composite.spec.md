@@ -58,27 +58,27 @@ name: Branch slug
 description: Convert a branch name to a DNS-safe slug, matching slugifyBranch in packages/cli/src/commands/deploy.ts.
 
 inputs:
-    branch:
-        description: Branch name (typically `github.head_ref`).
-        required: true
+  branch:
+    description: Branch name (typically `github.head_ref`).
+    required: true
 
 outputs:
-    slug:
-        description: DNS-safe slug — lowercase, `[^a-z0-9]+` collapsed to `-`, leading/trailing `-` stripped.
-        value: ${{ steps.compute.outputs.slug }}
+  slug:
+    description: DNS-safe slug — lowercase, `[^a-z0-9]+` collapsed to `-`, leading/trailing `-` stripped.
+    value: ${{ steps.compute.outputs.slug }}
 
 runs:
-    using: composite
-    steps:
-        - id: compute
-          shell: bash
-          env:
-              BRANCH: ${{ inputs.branch }}
-          run: |
-              SLUG=$(printf '%s' "$BRANCH" \
-                | tr '[:upper:]' '[:lower:]' \
-                | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
-              echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
+  using: composite
+  steps:
+    - id: compute
+      shell: bash
+      env:
+        BRANCH: ${{ inputs.branch }}
+      run: |
+        SLUG=$(printf '%s' "$BRANCH" \
+          | tr '[:upper:]' '[:lower:]' \
+          | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
+        echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
 ```
 
 Branch input goes through `env:` (not template interpolation), matching
@@ -124,7 +124,7 @@ exists regardless.
 - **A third bash-side caller** (e.g. a new workflow that needs to
   compute the slug) without a clear "we'd bootstrap the CLI here
   anyway" reason. At that point, the parity-test overhead exceeds
-  the cost of just calling `rando deploy slug` from every site.
+  the cost of calling `rando deploy slug` from every site.
 - **The TS `slugifyBranch` becomes non-trivial** (e.g. handles
   Unicode normalization, length limits matching Vercel's actual
   algorithm). Then keeping a bash mirror in sync is no longer cheap

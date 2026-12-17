@@ -10,7 +10,7 @@ closed: 2026-06-23
 
 Wire the `testing.api.kind` discriminator (added 2026-06-22) into the adapter
 factory so the implementation can be swapped between Postman and an
-alternative (Insomnia, Bruno, Newman-CI-only) without touching CLI commands.
+alternative ((Bruno, Newman-CI-only, other API clients)) without touching CLI commands.
 Today the config has the right shape but the code below it still hard-codes
 Postman.
 
@@ -58,9 +58,9 @@ Postman.
 ## What we accept
 
 - **Some Postman-specific concepts leak.** Workspaces are a Postman idea;
-  Bruno uses local directories with `.bru` files and Insomnia uses workspace
+  Bruno uses local directories with `.bru` files and other clients use workspace
   exports. A generic interface either lowest-common-denominators these
-  (just "where do collections live") or admits vendor-specific config
+  (only "where do collections live") or admits vendor-specific config
   blocks under `testing.api.<kind>` (like `tracker.github.labels` vs
   `tracker.jira.transitions`). The latter is what `tracker` does — follow
   that.
@@ -69,7 +69,7 @@ Postman.
   the probe becoming conditional on `kind === 'postman'`.
 - **One env-var rename if we ever drop Postman.** `POSTMAN_API_KEY` is
   baked into 1Password Environments + `.env.example`. Swap-out is config
-    - secret-store work, not just code.
+  - secret-store work, not only code.
 
 ## What would make us reconsider
 
@@ -78,7 +78,7 @@ Postman.
   In that case: drop the `kind` discriminator, accept vendor lock-in,
   delete this spec.
 - A frontend / consumer joining who has a hard Bruno preference. That's
-  when the swap actually has to happen, not just be possible.
+  when the swap actually has to happen, not only be possible.
 
 ## Touch points (concrete file list)
 

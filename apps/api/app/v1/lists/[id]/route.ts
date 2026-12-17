@@ -1,21 +1,21 @@
 // /v1/lists/:id — get-with-members + rename + delete, one ts-rest handler.
 
-import { contract } from '@rando/api-client'
-import { deleteList, getContactsNearby, getListById, updateListName } from '@rando/db'
-import { createNextHandler } from '@ts-rest/serverless/next'
+import { contract } from "@rando/api-client";
+import { deleteList, getContactsNearby, getListById, updateListName } from "@rando/db";
+import { createNextHandler } from "@ts-rest/serverless/next";
 
-import { requireCurrentUser } from '@/lib/current-user'
-import { getDb } from '@/lib/db'
-import { isUuid } from '@/lib/validate-uuid'
+import { requireCurrentUser } from "@/lib/current-user";
+import { getDb } from "@/lib/db";
+import { isUuid } from "@/lib/validate-uuid";
 
 function parseNear(value: string | undefined): { lat: number; lng: number } | null {
-	if (!value) return null
-	const [latStr, lngStr] = value.split(',')
-	const lat = parseFloat(latStr ?? '')
-	const lng = parseFloat(lngStr ?? '')
-	if (Number.isNaN(lat) || Number.isNaN(lng)) return null
-	if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null
-	return { lat, lng }
+	if (!value) return null;
+	// parseFloat stops at the first comma, so this reads the latitude segment.
+	const lat = parseFloat(value);
+	const lng = parseFloat(value.split(",")[1] ?? "");
+	if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+	if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+	return { lat, lng };
 }
 
 function mapMember(r: Awaited<ReturnType<typeof getContactsNearby>>[number]) {
@@ -37,7 +37,7 @@ function mapMember(r: Awaited<ReturnType<typeof getContactsNearby>>[number]) {
 						meters: r.meters,
 					}
 				: null,
-	}
+	};
 }
 
 const handler = createNextHandler(
@@ -49,15 +49,14 @@ const handler = createNextHandler(
 	{
 		getList: async ({ params, query }) => {
 			try {
-				if (!isUuid(params.id))
-					return { status: 404 as const, body: { error: 'not found' } }
-				const user = await requireCurrentUser()
-				const db = getDb()
-				const list = await getListById(db, user.id, params.id)
-				if (!list) return { status: 404 as const, body: { error: 'not found' } }
+				if (!isUuid(params.id)) return { status: 404 as const, body: { error: "not found" } };
+				const user = await requireCurrentUser();
+				const db = getDb();
+				const list = await getListById(db, user.id, params.id);
+				if (!list) return { status: 404 as const, body: { error: "not found" } };
 
-				const near = parseNear(query.near)
-				const memberRows = await getContactsNearby(db, user.id, near, { listId: params.id })
+				const near = parseNear(query.near);
+				const memberRows = await getContactsNearby(db, user.id, near, { listId: params.id });
 
 				return {
 					status: 200 as const,
@@ -71,27 +70,26 @@ const handler = createNextHandler(
 						memberCount: memberRows.length,
 						members: memberRows.map(mapMember),
 					},
-				}
+				};
 			} catch (e) {
 				if (e instanceof Response) {
-					return { status: 404 as const, body: { error: 'unauthorized' } }
+					return { status: 404 as const, body: { error: "unauthorized" } };
 				}
-				throw e
+				throw e;
 			}
 		},
 
 		updateList: async ({ params, body }) => {
 			try {
-				if (!isUuid(params.id))
-					return { status: 404 as const, body: { error: 'not found' } }
-				const user = await requireCurrentUser()
-				const db = getDb()
-				const affected = await updateListName(db, user.id, params.id, body.name)
+				if (!isUuid(params.id)) return { status: 404 as const, body: { error: "not found" } };
+				const user = await requireCurrentUser();
+				const db = getDb();
+				const affected = await updateListName(db, user.id, params.id, body.name);
 				if (affected === 0) {
-					return { status: 404 as const, body: { error: 'not found' } }
+					return { status: 404 as const, body: { error: "not found" } };
 				}
-				const fresh = await getListById(db, user.id, params.id)
-				if (!fresh) return { status: 404 as const, body: { error: 'not found' } }
+				const fresh = await getListById(db, user.id, params.id);
+				if (!fresh) return { status: 404 as const, body: { error: "not found" } };
 				return {
 					status: 200 as const,
 					body: {
@@ -103,34 +101,33 @@ const handler = createNextHandler(
 						updatedAt: fresh.updatedAt.toISOString(),
 						memberCount: fresh.memberCount ?? 0,
 					},
-				}
+				};
 			} catch (e) {
 				if (e instanceof Response) {
-					return { status: 404 as const, body: { error: 'unauthorized' } }
+					return { status: 404 as const, body: { error: "unauthorized" } };
 				}
-				throw e
+				throw e;
 			}
 		},
 
 		deleteList: async ({ params }) => {
 			try {
-				if (!isUuid(params.id))
-					return { status: 404 as const, body: { error: 'not found' } }
-				const user = await requireCurrentUser()
-				const affected = await deleteList(getDb(), user.id, params.id)
+				if (!isUuid(params.id)) return { status: 404 as const, body: { error: "not found" } };
+				const user = await requireCurrentUser();
+				const affected = await deleteList(getDb(), user.id, params.id);
 				if (affected === 0) {
-					return { status: 404 as const, body: { error: 'not found' } }
+					return { status: 404 as const, body: { error: "not found" } };
 				}
-				return { status: 200 as const, body: { ok: true as const } }
+				return { status: 200 as const, body: { ok: true as const } };
 			} catch (e) {
 				if (e instanceof Response) {
-					return { status: 404 as const, body: { error: 'unauthorized' } }
+					return { status: 404 as const, body: { error: "unauthorized" } };
 				}
-				throw e
+				throw e;
 			}
 		},
 	},
-	{ handlerType: 'app-router' },
-)
+	{ handlerType: "app-router" }
+);
 
-export { handler as DELETE, handler as GET, handler as PATCH }
+export { handler as DELETE, handler as GET, handler as PATCH };

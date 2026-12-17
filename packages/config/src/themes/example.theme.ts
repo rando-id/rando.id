@@ -18,20 +18,20 @@
 // in sync with the `ThemePack` type so it always documents what a real
 // theme has to include — that's the "living document" part.
 
-import type { ThemePack } from './index'
+import type { ThemePack } from "./index";
 
 export const EXAMPLE_THEME: ThemePack = {
 	// Unique slug for storage / URL params / user preferences. Stable
 	// across versions — renaming this breaks every saved preference.
-	id: 'example',
+	id: "example",
 
 	// Human-readable name shown in the theme picker UI.
-	name: 'Example',
+	name: "Example",
 
 	// 'default' — ships with the app, always available.
 	// 'seasonal' — active only during the activeFrom..activeTo window.
 	// 'custom' — user-created or one-off (org-branded packs, etc).
-	kind: 'seasonal',
+	kind: "seasonal",
 
 	// Gates visibility behind the paid tier. Free users see up to
 	// FREE_THEME_LIMIT packs; paid users see up to PAID_THEME_LIMIT.
@@ -47,23 +47,23 @@ export const EXAMPLE_THEME: ThemePack = {
 	// Light palette — used when the user is in light mode (or system
 	// resolves to light). Every field is required by ThemePalette.
 	light: {
-		background: '#FFFFFF', // page background
-		foreground: '#1A1A1A', // primary text
-		primary: '#1A1A1A', // main brand color — buttons, links
-		secondary: '#777777', // secondary actions
-		accent: '#FF6B6B', // selection / focused-state highlight
-		muted: '#F5F5F5', // subtle surfaces — cards, dividers
-		border: '#1A1A1A', // strokes between sections
+		background: "#FFFFFF", // page background
+		foreground: "#1A1A1A", // primary text
+		primary: "#1A1A1A", // main brand color — buttons, links
+		secondary: "#777777", // secondary actions
+		accent: "#FF6B6B", // selection / focused-state highlight
+		muted: "#F5F5F5", // subtle surfaces — cards, dividers
+		border: "#1A1A1A", // strokes between sections
 	},
 
 	// Dark palette — same slots as light, inverted for dark mode.
 	dark: {
-		background: '#1A1A1A',
-		foreground: '#FFFFFF',
-		primary: '#FFFFFF',
-		secondary: '#999999',
-		accent: '#FF6B6B',
-		muted: '#2A2A2A',
-		border: '#FFFFFF',
+		background: "#1A1A1A",
+		foreground: "#FFFFFF",
+		primary: "#FFFFFF",
+		secondary: "#999999",
+		accent: "#FF6B6B",
+		muted: "#2A2A2A",
+		border: "#FFFFFF",
 	},
-}
+};

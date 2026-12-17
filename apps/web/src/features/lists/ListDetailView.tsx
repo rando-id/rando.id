@@ -1,92 +1,92 @@
-'use client'
+"use client";
 
 // One list's detail page. Shows members, lets the user rename or delete
 // the list, and remove members from it. Adding members is done from the
 // contact detail page (the contact is the noun the user is acting on).
 
-import { ApiError } from '@rando/api-client'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { Button, Input, Text, XStack, YStack } from 'tamagui'
+import { ApiError } from "@rando/api-client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Button, Input, Text, XStack, YStack } from "tamagui";
 
-import { displayName } from '../contacts/helpers'
-import { useDeleteList, useList, useRemoveListMember, useUpdateList } from '../contacts/hooks'
+import { displayName } from "../contacts/helpers";
+import { useDeleteList, useList, useRemoveListMember, useUpdateList } from "../contacts/hooks";
 
 export interface ListDetailViewProps {
-	id: string
+	id: string;
 }
 
 export function ListDetailView({ id }: ListDetailViewProps) {
-	const router = useRouter()
-	const { data: list, isLoading, error: loadError } = useList(id)
-	const updateMutation = useUpdateList(id)
-	const deleteMutation = useDeleteList()
-	const removeMember = useRemoveListMember(id)
-	const [editingName, setEditingName] = useState<string | null>(null)
-	const [error, setError] = useState<string | null>(null)
+	const router = useRouter();
+	const { data: list, isLoading, error: loadError } = useList(id);
+	const updateMutation = useUpdateList(id);
+	const deleteMutation = useDeleteList();
+	const removeMember = useRemoveListMember(id);
+	const [editingName, setEditingName] = useState<string | null>(null);
+	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
-		if (list && editingName === null) setEditingName(null)
-	}, [list, editingName])
+		if (list && editingName === null) setEditingName(null);
+	}, [list, editingName]);
 
 	async function saveName() {
 		/* v8 ignore next -- @preserve: unreachable guard, the control that calls this is not rendered without the data; it only narrows the type */
-		if (!list || editingName === null) return
-		const name = editingName.trim()
+		if (!list || editingName === null) return;
+		const name = editingName.trim();
 		if (!name) {
-			setError('Name cannot be empty.')
-			return
+			setError("Name cannot be empty.");
+			return;
 		}
 		if (name === list.name) {
-			setEditingName(null)
-			return
+			setEditingName(null);
+			return;
 		}
-		setError(null)
+		setError(null);
 		try {
-			await updateMutation.mutateAsync({ name })
-			setEditingName(null)
+			await updateMutation.mutateAsync({ name });
+			setEditingName(null);
 		} catch (e) {
-			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e))
+			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e));
 		}
 	}
 
 	async function handleDelete() {
 		/* v8 ignore next -- @preserve: unreachable guard, the control that calls this is not rendered without the data; it only narrows the type */
-		if (!list) return
+		if (!list) return;
 		if (
-			typeof window !== 'undefined' &&
+			typeof window !== "undefined" &&
 			!window.confirm(`Delete list "${list.name}"? Members stay; the list itself is removed.`)
 		) {
-			return
+			return;
 		}
-		setError(null)
+		setError(null);
 		try {
-			await deleteMutation.mutateAsync({ id })
-			router.push('/lists')
+			await deleteMutation.mutateAsync({ id });
+			router.push("/lists");
 		} catch (e) {
-			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e))
+			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e));
 		}
 	}
 
 	async function handleRemove(contactId: string) {
-		setError(null)
+		setError(null);
 		try {
-			await removeMember.mutateAsync({ contactId })
+			await removeMember.mutateAsync({ contactId });
 		} catch (e) {
-			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e))
+			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e));
 		}
 	}
 
 	if (loadError) {
 		return (
 			<YStack p="$4" gap="$3">
-				<Link href="/lists" style={{ textDecoration: 'none' }}>
+				<Link href="/lists" style={{ textDecoration: "none" }}>
 					<Button size="$2">← Back</Button>
 				</Link>
 				<Text color="$red10">Couldn&apos;t load list: {loadError.message}</Text>
 			</YStack>
-		)
+		);
 	}
 
 	if (isLoading || !list) {
@@ -94,15 +94,15 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 			<YStack p="$4">
 				<Text>Loading…</Text>
 			</YStack>
-		)
+		);
 	}
 
-	const busy = updateMutation.isPending || deleteMutation.isPending || removeMember.isPending
+	const busy = updateMutation.isPending || deleteMutation.isPending || removeMember.isPending;
 
 	return (
 		<YStack p="$4" gap="$4" maxW={640}>
 			<XStack items="center" justify="space-between">
-				<Link href="/lists" style={{ textDecoration: 'none' }}>
+				<Link href="/lists" style={{ textDecoration: "none" }}>
 					<Button size="$2">← Back</Button>
 				</Link>
 				<Button size="$2" theme="red" onPress={() => void handleDelete()} disabled={busy}>
@@ -112,12 +112,7 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 
 			{editingName !== null ? (
 				<XStack gap="$2">
-					<Input
-						flex={1}
-						value={editingName}
-						onChangeText={setEditingName}
-						placeholder="List name"
-					/>
+					<Input flex={1} value={editingName} onChangeText={setEditingName} placeholder="List name" />
 					<Button onPress={() => setEditingName(null)} disabled={busy}>
 						Cancel
 					</Button>
@@ -144,7 +139,7 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 
 			<YStack gap="$2">
 				<Text fontSize="$3" color="$colorPress">
-					{list.members.length} contact{list.members.length === 1 ? '' : 's'}
+					{list.members.length} contact{list.members.length === 1 ? "" : "s"}
 				</Text>
 				{list.members.length === 0 ? (
 					<Text fontSize="$3" color="$colorPress">
@@ -164,23 +159,19 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 						>
 							<Link
 								href={`/contacts/${m.id}`}
-								style={{ textDecoration: 'none', color: 'inherit', flex: 1 }}
+								style={{ textDecoration: "none", color: "inherit", flex: 1 }}
 							>
 								<YStack>
 									<Text fontSize="$5" fontWeight="600">
-										{m.favorite ? '★ ' : ''}
+										{m.favorite ? "★ " : ""}
 										{displayName(m)}
 									</Text>
 									<Text fontSize="$2" color="$colorPress">
-										{m.location ? m.location.name : 'No location yet'}
+										{m.location ? m.location.name : "No location yet"}
 									</Text>
 								</YStack>
 							</Link>
-							<Button
-								size="$2"
-								onPress={() => void handleRemove(m.id)}
-								disabled={busy}
-							>
+							<Button size="$2" onPress={() => void handleRemove(m.id)} disabled={busy}>
 								Remove
 							</Button>
 						</XStack>
@@ -188,5 +179,5 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 				)}
 			</YStack>
 		</YStack>
-	)
+	);
 }

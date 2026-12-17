@@ -2,21 +2,21 @@
 // Request/response shapes come from the contract in @rando/api-client;
 // drift between this file and the spec is impossible at the type level.
 
-import { contract } from '@rando/api-client'
-import { createContactWithLocation, getContactsNearby } from '@rando/db'
-import { createNextHandler } from '@ts-rest/serverless/next'
+import { contract } from "@rando/api-client";
+import { createContactWithLocation, getContactsNearby } from "@rando/db";
+import { createNextHandler } from "@ts-rest/serverless/next";
 
-import { requireCurrentUser } from '@/lib/current-user'
-import { getDb } from '@/lib/db'
+import { requireCurrentUser } from "@/lib/current-user";
+import { getDb } from "@/lib/db";
 
 function parseNear(value: string | undefined): { lat: number; lng: number } | null {
-	if (!value) return null
-	const [latStr, lngStr] = value.split(',')
-	const lat = parseFloat(latStr ?? '')
-	const lng = parseFloat(lngStr ?? '')
-	if (Number.isNaN(lat) || Number.isNaN(lng)) return null
-	if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null
-	return { lat, lng }
+	if (!value) return null;
+	// parseFloat stops at the first comma, so this reads the latitude segment.
+	const lat = parseFloat(value);
+	const lng = parseFloat(value.split(",")[1] ?? "");
+	if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+	if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+	return { lat, lng };
 }
 
 const handler = createNextHandler(
@@ -24,14 +24,14 @@ const handler = createNextHandler(
 	{
 		listContacts: async ({ query }) => {
 			try {
-				const user = await requireCurrentUser()
-				const near = parseNear(query.near)
+				const user = await requireCurrentUser();
+				const near = parseNear(query.near);
 				const rows = await getContactsNearby(getDb(), user.id, near, {
-					favorites: query.favorites === 'true',
+					favorites: query.favorites === "true",
 					listId: query.list,
 					q: query.q,
 					sort: query.sort,
-				})
+				});
 				return {
 					status: 200 as const,
 					body: rows.map((r) => ({
@@ -43,11 +43,7 @@ const handler = createNextHandler(
 						favorite: r.favorite,
 						promoted: r.promoted,
 						location:
-							r.location_id &&
-							r.location_name &&
-							r.lat != null &&
-							r.lng != null &&
-							r.meters != null
+							r.location_id && r.location_name && r.lat != null && r.lng != null && r.meters != null
 								? {
 										id: r.location_id,
 										name: r.location_name,
@@ -57,28 +53,28 @@ const handler = createNextHandler(
 									}
 								: null,
 					})),
-				}
+				};
 			} catch (e) {
 				if (e instanceof Response) {
-					return { status: 401 as const, body: { error: 'unauthorized' } }
+					return { status: 401 as const, body: { error: "unauthorized" } };
 				}
-				throw e
+				throw e;
 			}
 		},
 
 		createContact: async ({ body }) => {
 			try {
-				const user = await requireCurrentUser()
+				const user = await requireCurrentUser();
 				// Require at least one of firstName/lastName/company so the
 				// contact has *something* to display in the list.
 				if (!body.firstName && !body.lastName && !body.company) {
 					return {
 						status: 400 as const,
-						body: { error: 'one of firstName, lastName, or company is required' },
-					}
+						body: { error: "one of firstName, lastName, or company is required" },
+					};
 				}
 
-				const db = getDb()
+				const db = getDb();
 				const created = await createContactWithLocation(db, {
 					ownerUserId: user.id,
 					firstName: body.firstName ?? null,
@@ -89,23 +85,21 @@ const handler = createNextHandler(
 					location: body.location,
 					interaction: body.interaction
 						? {
-								metAt: body.interaction.metAt
-									? new Date(body.interaction.metAt)
-									: undefined,
+								metAt: body.interaction.metAt ? new Date(body.interaction.metAt) : undefined,
 								notes: body.interaction.notes ?? null,
 							}
 						: undefined,
-				})
+				});
 
 				// Pull the fresh row back through the same shape the list endpoint
 				// returns so the client can stitch it into its local list.
 				const rows = await getContactsNearby(db, user.id, {
 					lat: body.location.lat,
 					lng: body.location.lng,
-				})
-				const fresh = rows.find((r) => r.id === created.contactId)
+				});
+				const fresh = rows.find((r) => r.id === created.contactId);
 				if (!fresh) {
-					return { status: 500 as const, body: { error: 'created but lookup failed' } }
+					return { status: 500 as const, body: { error: "created but lookup failed" } };
 				}
 
 				return {
@@ -136,16 +130,16 @@ const handler = createNextHandler(
 						},
 						locationReused: created.locationReused,
 					},
-				}
+				};
 			} catch (e) {
 				if (e instanceof Response) {
-					return { status: 401 as const, body: { error: 'unauthorized' } }
+					return { status: 401 as const, body: { error: "unauthorized" } };
 				}
-				throw e
+				throw e;
 			}
 		},
 	},
-	{ handlerType: 'app-router' },
-)
+	{ handlerType: "app-router" }
+);
 
-export { handler as GET, handler as POST }
+export { handler as GET, handler as POST };

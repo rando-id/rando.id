@@ -9,19 +9,19 @@
  *   3_605_000 → "1h00m05s"
  */
 export function formatDuration(ms: number): string {
-	if (ms < 1000) return `${(ms / 1000).toFixed(1)}s`
-	const s = Math.round(ms / 1000)
-	if (s < 60) return `${s}s`
-	const m = Math.floor(s / 60)
-	const rs = s % 60
-	if (m < 60) return `${m}m${rs.toString().padStart(2, '0')}s`
-	const h = Math.floor(m / 60)
-	const rm = m % 60
-	return `${h}h${rm.toString().padStart(2, '0')}m${rs.toString().padStart(2, '0')}s`
+	if (ms < 1000) return `${(ms / 1000).toFixed(1)}s`;
+	const s = Math.round(ms / 1000);
+	if (s < 60) return `${s}s`;
+	const m = Math.floor(s / 60);
+	const rs = s % 60;
+	if (m < 60) return `${m}m${rs.toString().padStart(2, "0")}s`;
+	const h = Math.floor(m / 60);
+	const rm = m % 60;
+	return `${h}h${rm.toString().padStart(2, "0")}m${rs.toString().padStart(2, "0")}s`;
 }
 
 /** Start a timer that returns elapsed-ms when stopped. */
 export function startTimer(): () => number {
-	const t0 = performance.now()
-	return () => performance.now() - t0
+	const t0 = performance.now();
+	return () => performance.now() - t0;
 }

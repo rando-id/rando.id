@@ -92,34 +92,34 @@ and should reference the config value instead.
 
 ```json
 {
-    "project": "rando",
-    "cliName": "rando", // NEW — default = project
-    "cliDescription": "Rando.id infrastructure CLI", // NEW
-    "envPrefix": "RANDO", // NEW — default = upper(project)
-    "packageScope": "@rando", // NEW — default = "@" + project
-    "userAgent": "rando.id", // NEW — product UA for public APIs
-    "domains": {
-        "nonProd": "rando-id.dev",
-        "production": "rando.id",
-        "envSubdomains": {
-            // NEW (optional)
-            "dev": "dev",
-            "staging": "staging"
-        }
-    },
-    "api": {
-        // NEW group (replaces flat testing.api)
-        "openapi": {
-            "title": "Rando API",
-            "productionServer": "https://api.rando.id"
-        },
-        "testing": {
-            "kind": "postman",
-            "workspaceId": "92182519-…",
-            "collectionName": "Rando API",
-            "collectionPath": "postman/rando-api.postman_collection.json"
-        }
+  "project": "rando",
+  "cliName": "rando", // NEW — default = project
+  "cliDescription": "Rando.id infrastructure CLI", // NEW
+  "envPrefix": "RANDO", // NEW — default = upper(project)
+  "packageScope": "@rando", // NEW — default = "@" + project
+  "userAgent": "rando.id", // NEW — product UA for public APIs
+  "domains": {
+    "nonProd": "rando-id.dev",
+    "production": "rando.id",
+    "envSubdomains": {
+      // NEW (optional)
+      "dev": "dev",
+      "staging": "staging"
     }
+  },
+  "api": {
+    // NEW group (replaces flat testing.api)
+    "openapi": {
+      "title": "Rando API",
+      "productionServer": "https://api.rando.id"
+    },
+    "testing": {
+      "kind": "postman",
+      "workspaceId": "92182519-…",
+      "collectionName": "Rando API",
+      "collectionPath": "postman/rando-api.postman_collection.json"
+    }
+  }
 }
 ```
 

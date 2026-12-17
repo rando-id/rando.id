@@ -1,2 +1,2 @@
-export * from './adapter'
-export { GeocodingError, osmAdapter } from './osm'
+export * from "./adapter";
+export { GeocodingError, osmAdapter } from "./osm";

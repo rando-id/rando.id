@@ -38,15 +38,15 @@ Downstream consumers narrow / widen:
 
 ```ts
 // packages/api-client/src/contract.ts
-import type { ContactRow } from '@rando/db/schema'
-export type ContactResponse = Omit<ContactRow, 'userId' | 'deletedAt'>
-export type CreateContactRequest = Pick<NewContact, 'name' | 'lat' | 'lng'>
+import type { ContactRow } from "@rando/db/schema";
+export type ContactResponse = Omit<ContactRow, "userId" | "deletedAt">;
+export type CreateContactRequest = Pick<NewContact, "name" | "lat" | "lng">;
 
 // apps/web/src/features/contacts/types.ts
-import type { ContactResponse } from '@rando/api-client'
+import type { ContactResponse } from "@rando/api-client";
 export interface ContactCardProps {
-    contact: ContactResponse
-    onEdit: () => void
+  contact: ContactResponse;
+  onEdit: () => void;
 }
 ```
 
@@ -61,7 +61,7 @@ export interface ContactCardProps {
 Drizzle's `$inferSelect` is the right anchor because:
 
 - The DB is the only thing that has to exist for the app to work
-- Drizzle types are stable across drizzle minor version bumps (we just did
+- Drizzle types are stable across drizzle minor version bumps (we recently did
   0.38 → 0.45 in #159 with zero type-surface change)
 - Zod validation can still happen at the API boundary using
   `drizzle-zod` to derive zod schemas FROM drizzle — single source

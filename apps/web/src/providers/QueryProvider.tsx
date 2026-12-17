@@ -1,4 +1,4 @@
-'use client'
+"use client";
 
 // TanStack Query provider — single shared cache across the app. Defaults
 // are tuned for the rando.id use case:
@@ -7,8 +7,8 @@
 // - retry: 1 so transient network blips get one bite, but persistent
 //   failures surface fast
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { type ReactNode, useState } from 'react'
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { type ReactNode, useState } from "react";
 
 export function QueryProvider({ children }: { children: ReactNode }) {
 	// Build the client once per provider mount. Lazy via useState so SSR
@@ -27,7 +27,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
 						retry: 0,
 					},
 				},
-			}),
-	)
-	return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+			})
+	);
+	return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }

@@ -1,12 +1,12 @@
-import { ClerkProvider, Show, SignInButton, UserButton } from '@clerk/nextjs'
-import { lightColors } from '@rando/brand'
-import logo from '@rando/brand/assets/v0/logo/logo-transparent.png'
-import Image from 'next/image'
-import Link from 'next/link'
+import { ClerkProvider, Show, SignInButton, UserButton } from "@clerk/nextjs";
+import { lightColors } from "@rando/brand";
+import logo from "@rando/brand/assets/v0/logo/logo-transparent.png";
+import Image from "next/image";
+import Link from "next/link";
 
 export const metadata = {
-	title: 'Rando Admin',
-}
+	title: "Rando Admin",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
 	return (
@@ -14,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 			<html lang="en">
 				<body
 					style={{
-						fontFamily: 'system-ui',
+						fontFamily: "system-ui",
 						margin: 0,
 						backgroundColor: lightColors.surface.base,
 						color: lightColors.ink.primary,
@@ -22,10 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 				>
 					<header
 						style={{
-							display: 'flex',
-							justifyContent: 'space-between',
-							alignItems: 'center',
-							padding: '12px 24px',
+							display: "flex",
+							justifyContent: "space-between",
+							alignItems: "center",
+							padding: "12px 24px",
 							borderBottom: `1px solid ${lightColors.ink.primary}1A`,
 							gap: 12,
 						}}
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 						<Link
 							href="/"
 							aria-label="Rando Admin home"
-							style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+							style={{ display: "inline-flex", alignItems: "center", gap: 8 }}
 						>
 							<Image
 								src={logo}
@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 								Admin
 							</span>
 						</Link>
-						<div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+						<div style={{ display: "flex", alignItems: "center", gap: 12 }}>
 							<Show when="signed-out">
 								<SignInButton mode="modal" />
 							</Show>
@@ -65,5 +65,5 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 				</body>
 			</html>
 		</ClerkProvider>
-	)
+	);
 }

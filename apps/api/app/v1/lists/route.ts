@@ -1,11 +1,11 @@
 // /v1/lists — list + create, served from one ts-rest handler.
 
-import { contract } from '@rando/api-client'
-import { createList, listLists, type ListRow } from '@rando/db'
-import { createNextHandler } from '@ts-rest/serverless/next'
+import { contract } from "@rando/api-client";
+import { createList, listLists, type ListRow } from "@rando/db";
+import { createNextHandler } from "@ts-rest/serverless/next";
 
-import { requireCurrentUser } from '@/lib/current-user'
-import { getDb } from '@/lib/db'
+import { requireCurrentUser } from "@/lib/current-user";
+import { getDb } from "@/lib/db";
 
 function mapList(r: ListRow) {
 	return {
@@ -16,7 +16,7 @@ function mapList(r: ListRow) {
 		createdAt: r.createdAt.toISOString(),
 		updatedAt: r.updatedAt.toISOString(),
 		memberCount: r.memberCount ?? 0,
-	}
+	};
 }
 
 const handler = createNextHandler(
@@ -24,31 +24,31 @@ const handler = createNextHandler(
 	{
 		listLists: async () => {
 			try {
-				const user = await requireCurrentUser()
-				const rows = await listLists(getDb(), user.id)
-				return { status: 200 as const, body: rows.map(mapList) }
+				const user = await requireCurrentUser();
+				const rows = await listLists(getDb(), user.id);
+				return { status: 200 as const, body: rows.map(mapList) };
 			} catch (e) {
 				if (e instanceof Response) {
-					return { status: 200 as const, body: [] }
+					return { status: 200 as const, body: [] };
 				}
-				throw e
+				throw e;
 			}
 		},
 
 		createList: async ({ body }) => {
 			try {
-				const user = await requireCurrentUser()
-				const list = await createList(getDb(), user.id, body.name)
-				return { status: 201 as const, body: mapList(list) }
+				const user = await requireCurrentUser();
+				const list = await createList(getDb(), user.id, body.name);
+				return { status: 201 as const, body: mapList(list) };
 			} catch (e) {
 				if (e instanceof Response) {
-					return { status: 400 as const, body: { error: 'unauthorized' } }
+					return { status: 400 as const, body: { error: "unauthorized" } };
 				}
-				throw e
+				throw e;
 			}
 		},
 	},
-	{ handlerType: 'app-router' },
-)
+	{ handlerType: "app-router" }
+);
 
-export { handler as GET, handler as POST }
+export { handler as GET, handler as POST };

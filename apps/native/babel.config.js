@@ -1,16 +1,16 @@
 module.exports = function (api) {
-	api.cache(true)
+	api.cache(true);
 	return {
-		presets: [['babel-preset-expo', { jsxImportSource: 'react' }]],
+		presets: [["babel-preset-expo", { jsxImportSource: "react" }]],
 		plugins: [
 			[
-				'@tamagui/babel-plugin',
+				"@tamagui/babel-plugin",
 				{
-					components: ['tamagui'],
-					config: '../../packages/ui/src/tamagui.config.ts',
+					components: ["tamagui"],
+					config: "../../packages/ui/src/tamagui.config.ts",
 					logTimings: true,
 				},
 			],
 		],
-	}
-}
+	};
+};
