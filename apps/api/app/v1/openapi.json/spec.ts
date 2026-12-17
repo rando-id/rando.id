@@ -238,7 +238,8 @@ export function buildSpec(): unknown {
 				// accidental ErrorBody match in happy-path responses (unlikely
 				// but possible).
 				const withRefs = refifySchemas(operation) as Record<string, unknown>;
-				const responses = refifyErrorResponses((withRefs.responses ?? {}) as Record<string, unknown>);
+				// ts-rest's generator always writes `responses` for an operation.
+				const responses = refifyErrorResponses(withRefs.responses as Record<string, unknown>);
 
 				return {
 					...(withRefs as object),
@@ -320,11 +321,10 @@ function refifyErrorResponses(responses: Record<string, unknown>): Record<string
 }
 
 function isErrorBodyResponse(response: unknown): boolean {
-	if (!response || typeof response !== "object") return false;
+	// The generator writes every response as an object; one without a JSON body has no `content`.
 	const r = response as { content?: Record<string, { schema?: unknown }> };
 	const schema = r.content?.["application/json"]?.schema;
-	if (!schema) return false;
-	return canonicalize(schema) === ERROR_BODY_FINGERPRINT;
+	return schema !== undefined && canonicalize(schema) === ERROR_BODY_FINGERPRINT;
 }
 
 /**
