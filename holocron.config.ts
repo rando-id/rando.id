@@ -73,6 +73,11 @@ export default defineConfig({
 				ruleset: ".spectral.yaml",
 			},
 		},
+		// `release` (#572): semantic-release on `main` from the Conventional Commit PR titles, like Holocron: a `vX.Y.Z` tag, a root
+		// CHANGELOG.md and a GitHub Release, nothing published to npm (the apps are deployed, not versioned). No build: nothing is
+		// published. The config is `release.config.js`; the job needs `HOLOCRON_RELEASE_TOKEN` (an admin-role token that can bypass
+		// the ruleset to push the release commit) and a `v0.1.0` baseline tag on `main` before the first run.
+		{ name: "release", with: { "run-build": false } },
 		{ name: "lint:commits", required: true, sentinel: true },
 		{ name: "lint:editorconfig", required: true, sentinel: true },
 		{ name: "lint:markdown", required: true, sentinel: true },
@@ -97,7 +102,6 @@ export default defineConfig({
 			HOLOCRON_SECRETS_TOKEN: {
 				reason: "Rando writes repository secrets with the admin token, not organization ones",
 			},
-			HOLOCRON_RELEASE_TOKEN: { reason: "Rando has no release workflow" },
 			HOLOCRON_DEPLOY_TOKEN: { reason: "Rando has no GitHub Pages site" },
 			HOLOCRON_USER_SYNC_TOKEN: { reason: "no organization user sync in Rando" },
 			HOLOCRON_ORG_TOKEN: { reason: "no organization-level setup in Rando" },
