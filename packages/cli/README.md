@@ -90,7 +90,7 @@ rando db sync --from main            # only prompts for --to
 
 Resource selectors (project IDs, branch names, app names, tunnel names,
 DNS record IDs) show a typed list from the provider — no opaque IDs to
-remember. Free-text args (new resource names) use a simple input prompt.
+remember. Free-text args (new resource names) use a plain input prompt.
 Non-TTY contexts (CI, pipes) fail loudly with `Missing required argument
 <name>` instead of hanging.
 
@@ -130,7 +130,7 @@ in the bin shebang — no `source .env` needed. Shell-exported vars still
 win when both are set.
 
 Each command only requires the env vars its subsystem touches — so partial
-configs work. You can run `rando db ...` with just `NEON_API_KEY` set.
+configs work. You can run `rando db ...` with only `NEON_API_KEY` set.
 
 ### How to get each token
 
@@ -167,7 +167,7 @@ You want a **scoped token**, not the global API key.
 
 5. **Account Resources**: limit to your account.
 6. **Zone Resources**: select **Include → Specific zone**, then add both
-   `rando-id.dev` and `rando.id`. (Or just "All zones" if the token is
+   `rando-id.dev` and `rando.id`. (Or "All zones" if the token is
    single-purpose — slightly broader but simpler.)
 7. **Continue to summary → Create Token → Copy** the value into your
    `.env` immediately — Cloudflare only displays it once.
@@ -295,7 +295,7 @@ before any provider call. If the config is malformed, you'll see a
 
 ### 4. Real run — start narrow
 
-Do **dev** first. Lowest blast radius: just creates the Cloudflare Tunnel +
+Do **dev** first. Lowest blast radius: only creates the Cloudflare Tunnel +
 routes. No DB, no domains, no Vercel projects.
 
 ```bash
@@ -532,8 +532,8 @@ Wraps the muscle-memory of "is Docker up? is cloudflared up? did I run
 3. **Apps** — spawns `pnpm --filter @rando/<app> dev` for each
    requested app. `web`, `admin`, and `native` all depend on `api` —
    request any of those and `api` starts automatically.
-4. **Colored log mux** — each child's stdout/stderr is prefixed with
-   `[<name>]` in a distinct color so the multiplexed stream is readable.
+4. **Labelled log mux** — each child's stdout/stderr is prefixed with
+   `[<name>]` in a distinct shade so the multiplexed stream is readable.
 5. **Graceful shutdown** — `Ctrl+C` sends `SIGTERM` to every child and
    waits for them to exit before the supervisor returns.
 
@@ -711,7 +711,7 @@ Two hooks live under `.husky/`, both committed and auto-installed via
   `rando issues pick --from-hook` to prompt. This is the picker step.
   It lives in pre-commit (not prepare-commit-msg) because lint-staged's
   stash/restore dance breaks the TTY for later hooks.
-- **`.husky/prepare-commit-msg`** is a 10-line script that just reads
+- **`.husky/prepare-commit-msg`** is a 10-line script that only reads
   `git config branch.<name>.jira-key` and appends `Refs: <KEY>` to the
   commit message. No prompts, no network, no TTY interaction.
 
@@ -820,7 +820,7 @@ Convention (set in `rando.config.json`'s `secrets` block):
 
 So `NEON_API_KEY` in local resolves to
 `op://<local-vault-uuid>/NEON_API_KEY/credential`. Zero per-secret
-config — adding a new env var just means adding the item with that
+config — adding a new env var means adding the item with that
 name to whichever environment vaults need it.
 
 `rando init` also tries 1Password (local vault) before each prompt:
@@ -839,8 +839,8 @@ rando doctor [--skip-tracker]             # full read-only health check
 or any time you set up the project on a new machine. It:
 
 1. Copies `.env.example` → `.env` if it isn't there yet.
-2. Runs the env-var checks to find what's missing or invalid.
-3. For each unset or invalid token, prompts interactively, validates
+2. Runs the env-var checks to find what's missing or not accepted.
+3. For each unset or rejected token, prompts interactively, validates
    the value by calling the vendor API, then writes it to `.env`.
 4. Finishes with a full doctor sweep so you see what's still on the
    table (e.g. local tools like `pg_dump` you might want to install).
@@ -977,7 +977,7 @@ work for ad-hoc lookups but can't auto-transition through the Rando
 lifecycle (PR opened → In Progress, branch deploy → In Review, merge →
 Done) because the matching transition ids aren't predictable per-project.
 
-#### Destroy
+#### Tear down
 
 ```
 rando infra destroy --env <dev|staging> [--apps <names>] [--yes] [--dry-run]

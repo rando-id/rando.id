@@ -15,7 +15,7 @@ publicly browseable), but it breaks `integration-tests.yml`'s
 staging.
 
 Discovered while debugging PR #187's CI: 30 consecutive 302s
-in the 5-minute poll, then a staging-fallback that also failed
+in the 5-minute poll, then a staging-fallback that also errored
 because staging is dead ([[#190]]). Surfaced because PR #189's
 smart-target replaced the previously-silent soft-skip with a
 real run.
@@ -139,7 +139,7 @@ grows.
    host allowlist (`*.rando-id.dev`, `*.rando.id`,
    `localhost`); strip `VERCEL_AUTOMATION_BYPASS_SECRET`
    from `GITHUB_ENV` when the dispatch target is outside the
-   allowlist so the bypass can't leak to third-party hosts.
+   allowlist so the bypass can't leak to third-party servers.
 2. `postman/rando-api.postman_collection.json` — add a
    collection-level `prerequest` event with a script that
    sets the `x-vercel-protection-bypass` header from the
@@ -177,7 +177,7 @@ grows.
   host), passes the allowlist, and downstream curl/Postman/spec-lint
   connect to `evil.example` with the bypass header. node's URL
   parser puts the real host in `u.hostname` regardless of
-  userinfo. The parser step ALSO explicitly rejects any URL
+  userinfo. The parser step ALSO explicitly refuses any URL
   with userinfo (`u.username || u.password`) and any non-http(s)
   scheme, failing the workflow before downstream steps see the
   secret — defense in depth against future bypass tricks (e.g.
@@ -190,10 +190,10 @@ grows.
   algorithm). That means `https://a.rando-id.dev\n.evil.example`
   parses to hostname `a.rando-id.dev.evil.example` — the
   newline disappears and the segments merge. Our suffix
-  allowlist would still correctly reject that specific example
+  allowlist would still correctly refuse that specific example
   (it ends in `evil.example`, not `rando-id.dev`), but we never
   want the parser's strip-and-parse behavior masking what the
-  dispatcher actually typed. The parser step rejects any input
+  dispatcher actually typed. The parser step refuses any input
   containing `[\t\n\r]` before constructing the URL. This also
   closes the door on output-file injection into `GITHUB_OUTPUT`
   via a newline-embedded URL.
@@ -203,17 +203,17 @@ grows.
   — that hostname matches the allowlist, so the bypass secret
   would be retained, and the `/v1/health` poll + Postman runs
   - spec-lint fetch would all send `x-vercel-protection-bypass`
-    in plaintext over the network. The parser step rejects
+    in plaintext over the network. The parser step refuses
     `http:` URLs unless the hostname is `localhost` or `127.0.0.1`
     (where loopback HTTP is the actual local debug case). Remote
-    hosts MUST use HTTPS.
+    servers MUST use HTTPS.
 
 - **Fork PRs don't have access to the secret.** GitHub
   Actions withholds secrets from `pull_request` runs
   originating in forks (`OP_SERVICE_ACCOUNT_TOKEN` is
   unset, so `op-env` produces no values), so a malicious
   PR can't exfiltrate the bypass even before our trust
-  check fires. The allowlist is defense-in-depth, not the
+  check runs. The allowlist is defense-in-depth, not the
   primary control.
 - **Bypass secret never echoed.** Workflow steps reference
   the value via `$VAR` expansion or env-var injection, never
@@ -281,7 +281,7 @@ grows.
   file-scoped `paths-ignore: scripts/spec-lint.mjs` in
   `.github/codeql/codeql-config.yml` (narrower than excluding
   `js/network-data-written-to-file` repo-wide — the rule still
-  fires on `apps/` and `packages/` where untrusted-data-to-FS
+  runs on `apps/` and `packages/` where untrusted-data-to-FS
   flows would be real concerns).
 
 Related: [[ci-integration-tests-smart-target]] (#188 —

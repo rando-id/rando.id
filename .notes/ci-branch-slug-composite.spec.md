@@ -124,7 +124,7 @@ exists regardless.
 - **A third bash-side caller** (e.g. a new workflow that needs to
   compute the slug) without a clear "we'd bootstrap the CLI here
   anyway" reason. At that point, the parity-test overhead exceeds
-  the cost of just calling `rando deploy slug` from every site.
+  the cost of calling `rando deploy slug` from every site.
 - **The TS `slugifyBranch` becomes non-trivial** (e.g. handles
   Unicode normalization, length limits matching Vercel's actual
   algorithm). Then keeping a bash mirror in sync is no longer cheap

@@ -4,13 +4,13 @@ issue: 169
 closed: 2026-06-22
 ---
 
-# Postman OpenAPI spec sync — push the spec, not just the collection
+# Postman OpenAPI spec sync — push the spec, not only the collection
 
 ## Decision
 
 Extend the existing Postman adapter (`packages/cli/src/adapters/postman.ts`)
 to push the OpenAPI spec itself into Postman as an **API entity** —
-not just the derived collection. Expose it as
+not only the derived collection. Expose it as
 `rando api postman push-spec`, wired into the same `pnpm rando api postman sync`
 flow that already mirrors the collection. CI on spec changes pushes both
 artifacts; Postman's API workspace becomes a faithful mirror of the contract
