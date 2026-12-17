@@ -146,11 +146,11 @@ export default defineConfig({
 		},
 		// The deployment Environments `holocron setup` makes (#577). `production` holds the production deploy until its reviewer
 		// approves; the reviewer is GitHub's numeric user id (`gh api users/<login> --jq .id`), and the one maintainer may approve
-		// a deploy they started. `preview` (the preview of `main`) has no reviewer. `pr-preview` is for per-pull-request previews.
+		// a deploy they started. `preview` (the preview of `main`) has no reviewer. The per-pull-request preview needs no entry: its
+		// deployment record names an Environment, and GitHub makes that Environment the first time a deployment uses it.
 		environments: [
 			{ name: "production", reviewers: [{ type: "User", id: 5769156 }], preventSelfReview: false },
 			{ name: "preview" },
-			{ name: "pr-preview" },
 		],
 	},
 	providers: {
