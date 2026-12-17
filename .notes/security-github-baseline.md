@@ -140,9 +140,8 @@ prints the cleanup link on its way out).
    SHA-pinned (good — Dependabot bumps them weekly). Worth a sweep
    to confirm there's no `actions/checkout@v6` style version-tag
    pin remaining.
-5. ~~**No stale-issue/PR automation.**~~ Closed via #262 / #264 —
-   `.github/workflows/stale.yml` runs daily; tunings documented in
-   `.notes/ci-stale-automation.md`.
+5. ~~**No stale-issue/PR automation.**~~ Added in #262 / #264 and removed in #552: stale automation is no longer wanted,
+   so nothing marks or closes quiet issues and pull requests.
 6. **PR template doesn't require security-impact line.** For a
    solo repo this is fine; for any open-source contribution surface
    it's a gap (a PR touching auth code should self-flag).
