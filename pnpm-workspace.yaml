@@ -119,14 +119,14 @@ catalogs:
   # Holocron — the CLI and the plugins `holocron.config.ts` names. They publish
   # in lockstep, so bump them together. 6.5.0 adds the `deployment` option `project`.
   holocron:
-    '@theholocron/astromech': ^6.10.0
-    '@theholocron/cli': ^6.10.0
-    '@theholocron/holocron-plugin-1password': ^6.10.0
-    '@theholocron/holocron-plugin-bruno': ^6.10.0
-    '@theholocron/holocron-plugin-clerk': ^6.10.0
-    '@theholocron/holocron-plugin-cloudflare': ^6.10.0
-    '@theholocron/holocron-plugin-codecov': ^6.10.0
-    '@theholocron/holocron-plugin-github': ^6.10.0
-    '@theholocron/holocron-plugin-neon': ^6.10.0
-    '@theholocron/holocron-plugin-vercel': ^6.10.0
+    '@theholocron/astromech': ^6.10.3
+    '@theholocron/cli': ^6.10.3
+    '@theholocron/holocron-plugin-1password': ^6.10.3
+    '@theholocron/holocron-plugin-bruno': ^6.10.3
+    '@theholocron/holocron-plugin-clerk': ^6.10.3
+    '@theholocron/holocron-plugin-cloudflare': ^6.10.3
+    '@theholocron/holocron-plugin-codecov': ^6.10.3
+    '@theholocron/holocron-plugin-github': ^6.10.3
+    '@theholocron/holocron-plugin-neon': ^6.10.3
+    '@theholocron/holocron-plugin-vercel': ^6.10.3
     '@theholocron/lint-staged-config': ^9.1.3

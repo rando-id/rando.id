@@ -120,7 +120,7 @@ export default defineConfig({
 		vault: ['1password', { layer: 'ci' }],
 		secrets: 'github',
 		// Coverage goes to Codecov (not GitHub Code Quality): `codecov.yml` and the `test:unit` upload read this.
-		coverage: 'codecov',
+		coverage: ['codecov', { requiredStatuses: ['codecov/patch'] }],
 		// `rando.config.json`: `dns.kind` and `tunnel.kind` are `cloudflare`, the tunnel is named `rando-dev`.
 		dns: 'cloudflare',
 		tunnels: 'cloudflare',
