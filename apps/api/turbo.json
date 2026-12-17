@@ -23,16 +23,7 @@
       "persistent": true
     },
     "test:unit": {
-      "dependsOn": ["^build"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/vitest.config.ts",
-        "$TURBO_ROOT$/vitest.config.js",
-        "$TURBO_ROOT$/vitest.config.mjs"
-      ]
-    },
-    "typecheck": {
-      "inputs": ["$TURBO_DEFAULT$"]
+      "dependsOn": ["^build"]
     }
   }
 }

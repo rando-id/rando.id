@@ -1,0 +1,31 @@
+# AUTO-GENERATED — do not edit directly.
+# Source:  theholocron/holocron · cli/astromech/src/generators/github-action-thin-callers/github-action-thin-callers.ts
+# Tool:    holocron sync
+# Changes: edit source in theholocron/holocron
+# Source package: .
+
+name: lint:openapi
+
+run-name: "${{ (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && format('Lint Openapi: {0}', github.event.pull_request.title) || 'Lint Openapi' }}"
+
+on: # yamllint disable-line rule:truthy
+  push:
+    branches: [main, alpha]
+  pull_request:
+
+concurrency:
+  group: source-quality-openapi-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-openapi:
+    name: lint:openapi
+    uses: theholocron/holocron/.github/workflows/lint-openapi.yml@ci-v1
+    with:
+      prepare: pnpm exec tsx scripts/render-spec.ts
+      spec: apps/api/.openapi-rendered.json
+      ruleset: .spectral.yaml
+    secrets: inherit
