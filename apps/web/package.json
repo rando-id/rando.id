@@ -48,6 +48,7 @@
     "@vitest/ui": "catalog:vitest",
     "eslint": "catalog:eslint",
     "eslint-plugin-react": "catalog:eslint",
+    "eslint-plugin-react-hooks": "catalog:eslint",
     "eslint-plugin-simple-import-sort": "catalog:eslint",
     "globals": "catalog:eslint",
     "jsdom": "^31.3.0",

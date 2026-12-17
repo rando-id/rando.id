@@ -49,6 +49,7 @@
     "babel-preset-expo": "~56.0.21",
     "eslint": "catalog:eslint",
     "eslint-plugin-react": "catalog:eslint",
+    "eslint-plugin-react-hooks": "catalog:eslint",
     "eslint-plugin-simple-import-sort": "catalog:eslint",
     "globals": "catalog:eslint",
     "jsdom": "^31.3.0",

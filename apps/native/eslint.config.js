@@ -17,8 +17,6 @@ export default [
 			parserOptions: { tsconfigRootDir: fileURLToPath(new URL(".", import.meta.url)) },
 		},
 	},
-	// Holocron's react() does not set the version, and the plugin warns on every run without it.
-	{ settings: { react: { version: "detect" } } },
 	// Expo reads Metro's config as CommonJS (`require`), whatever the package's `type` says.
 	{ files: ["metro.config.js"], rules: { "@typescript-eslint/no-require-imports": "off" } },
 	// Expo starts the app from `main`; an `exports` map would not replace it.
