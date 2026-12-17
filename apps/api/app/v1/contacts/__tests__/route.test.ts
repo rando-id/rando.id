@@ -208,6 +208,36 @@ describe("POST /v1/contacts", () => {
 		);
 	});
 
+	it("passes the first interaction through, defaulting a missing date and note", async () => {
+		createMock.mockResolvedValue({
+			contactId: "c_new",
+			locationId: "l_new",
+			locationReused: false,
+		});
+		listMock.mockResolvedValue([{ ...NEARBY_ROW, id: "c_new" }]);
+		const location = { lat: 33.94, lng: -118.41, name: "Wilson Park" };
+
+		await POST(postReq({ firstName: "Jane", location, interaction: {} }));
+		expect(createMock).toHaveBeenLastCalledWith(
+			expect.anything(),
+			expect.objectContaining({ interaction: { metAt: undefined, notes: null } })
+		);
+
+		await POST(
+			postReq({
+				firstName: "Jane",
+				location,
+				interaction: { metAt: "2026-01-02T03:04:05.000Z", notes: "Met at the park" },
+			})
+		);
+		expect(createMock).toHaveBeenLastCalledWith(
+			expect.anything(),
+			expect.objectContaining({
+				interaction: { metAt: new Date("2026-01-02T03:04:05.000Z"), notes: "Met at the park" },
+			})
+		);
+	});
+
 	it("400s when zod validation fails (e.g. out-of-range lat)", async () => {
 		const res = await POST(
 			postReq({

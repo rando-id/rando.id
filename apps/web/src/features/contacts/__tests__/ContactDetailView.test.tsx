@@ -109,6 +109,15 @@ describe("ContactDetailView", () => {
 		expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
 	});
 
+	it("shows Saving… on a disabled Save button while the update is pending", async () => {
+		const user = userEvent.setup();
+		renderWithTamagui(<ContactDetailView id="c1" />);
+		await user.click(screen.getByRole("button", { name: "Edit" }));
+		updatePending = true;
+		await user.type(screen.getByLabelText("First name"), "x");
+		expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
+	});
+
 	it("leaves edit mode after saving an untouched draft without writing", async () => {
 		const user = userEvent.setup();
 		renderWithTamagui(<ContactDetailView id="c1" />);
