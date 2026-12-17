@@ -21,6 +21,4 @@ export default [
 			parserOptions: { tsconfigRootDir: fileURLToPath(new URL(".", import.meta.url)) },
 		},
 	},
-	// Holocron's react() does not set the version, and the plugin warns on every run without it.
-	{ settings: { react: { version: "detect" } } },
 ];

@@ -40,6 +40,7 @@
     "@vitest/eslint-plugin": "catalog:eslint",
     "eslint": "catalog:eslint",
     "eslint-plugin-react": "catalog:eslint",
+    "eslint-plugin-react-hooks": "catalog:eslint",
     "eslint-plugin-simple-import-sort": "catalog:eslint",
     "globals": "catalog:eslint",
     "typescript": "catalog:",
