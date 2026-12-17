@@ -3,40 +3,40 @@
 // "routes" are the public-hostname → local-service mappings on it.
 
 export interface Tunnel {
-	id: string
-	name: string
+	id: string;
+	name: string;
 }
 
 export interface TunnelRoute {
-	id: string
+	id: string;
 	/** Public hostname (e.g. "dev-api.rando-id.dev"). */
-	hostname: string
+	hostname: string;
 	/** Service target the tunnel forwards to (e.g. "http://host.docker.internal:4000"). */
-	service: string
+	service: string;
 }
 
 export interface TunnelProvider {
 	/** Create a new tunnel. */
-	createTunnel(input: { name: string }): Promise<Tunnel>
+	createTunnel(input: { name: string }): Promise<Tunnel>;
 
 	/** List tunnels visible to this account. */
-	listTunnels(): Promise<Tunnel[]>
+	listTunnels(): Promise<Tunnel[]>;
 
 	/** Fetch the connector token for a tunnel (used by cloudflared / equivalent). */
-	getTunnelToken(input: { tunnelId: string }): Promise<string>
+	getTunnelToken(input: { tunnelId: string }): Promise<string>;
 
 	/** Resolve a tunnel by its human-readable name. */
-	getTunnelByName(input: { name: string }): Promise<Tunnel | null>
+	getTunnelByName(input: { name: string }): Promise<Tunnel | null>;
 
 	/** Add a public-hostname → service route. */
-	addRoute(input: { tunnelId: string; hostname: string; service: string }): Promise<TunnelRoute>
+	addRoute(input: { tunnelId: string; hostname: string; service: string }): Promise<TunnelRoute>;
 
 	/** List routes on a tunnel. */
-	listRoutes(input: { tunnelId: string }): Promise<TunnelRoute[]>
+	listRoutes(input: { tunnelId: string }): Promise<TunnelRoute[]>;
 
 	/** Remove a route by id. */
-	removeRoute(input: { tunnelId: string; routeId: string }): Promise<void>
+	removeRoute(input: { tunnelId: string; routeId: string }): Promise<void>;
 
 	/** Delete a tunnel entirely. */
-	deleteTunnel(input: { tunnelId: string }): Promise<void>
+	deleteTunnel(input: { tunnelId: string }): Promise<void>;
 }

@@ -24,12 +24,7 @@
     "test:unit": "turbo run test:unit",
     "typecheck": "turbo run typecheck"
   },
-  "prettier": {
-    "printWidth": 100,
-    "semi": false,
-    "singleQuote": true,
-    "trailingComma": "all"
-  },
+  "prettier": "@theholocron/prettier-config",
   "devDependencies": {
     "@eslint/js": "catalog:eslint",
     "@stoplight/spectral-cli": "^6.17.1",
@@ -45,6 +40,7 @@
     "@theholocron/holocron-plugin-neon": "catalog:holocron",
     "@theholocron/holocron-plugin-vercel": "catalog:holocron",
     "@theholocron/lint-staged-config": "catalog:holocron",
+    "@theholocron/prettier-config": "catalog:holocron",
     "@types/node": "catalog:",
     "@vitest/eslint-plugin": "catalog:eslint",
     "eslint": "catalog:eslint",

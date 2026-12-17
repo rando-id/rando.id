@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest";
 
 import {
 	clerkUserCreatedSchema,
@@ -7,239 +7,239 @@ import {
 	clerkWebhookSchema,
 	displayNameFromClerk,
 	primaryEmailFromClerk,
-} from '../webhooks'
+} from "../webhooks";
 
 // ---------------------------------------------------------------------------
 // Schema validation
 // ---------------------------------------------------------------------------
 
-describe('clerkUserCreatedSchema', () => {
-	it('accepts a valid user.created payload', () => {
+describe("clerkUserCreatedSchema", () => {
+	it("accepts a valid user.created payload", () => {
 		const result = clerkUserCreatedSchema.safeParse({
-			type: 'user.created',
+			type: "user.created",
 			data: {
-				id: 'user_abc',
-				first_name: 'Jane',
-				last_name: 'Doe',
-				image_url: 'https://img.clerk.com/abc',
-				email_addresses: [{ id: 'ea_1', email_address: 'jane@example.com' }],
-				primary_email_address_id: 'ea_1',
+				id: "user_abc",
+				first_name: "Jane",
+				last_name: "Doe",
+				image_url: "https://img.clerk.com/abc",
+				email_addresses: [{ id: "ea_1", email_address: "jane@example.com" }],
+				primary_email_address_id: "ea_1",
 			},
-		})
-		expect(result.success).toBe(true)
-	})
+		});
+		expect(result.success).toBe(true);
+	});
 
-	it('rejects a payload with wrong type literal', () => {
+	it("rejects a payload with wrong type literal", () => {
 		const result = clerkUserCreatedSchema.safeParse({
-			type: 'user.updated',
-			data: { id: 'user_abc' },
-		})
-		expect(result.success).toBe(false)
-	})
+			type: "user.updated",
+			data: { id: "user_abc" },
+		});
+		expect(result.success).toBe(false);
+	});
 
-	it('defaults email_addresses to empty array when missing', () => {
+	it("defaults email_addresses to empty array when missing", () => {
 		const result = clerkUserCreatedSchema.parse({
-			type: 'user.created',
-			data: { id: 'user_abc' },
-		})
-		expect(result.data.email_addresses).toEqual([])
-	})
-})
+			type: "user.created",
+			data: { id: "user_abc" },
+		});
+		expect(result.data.email_addresses).toEqual([]);
+	});
+});
 
-describe('clerkUserUpdatedSchema', () => {
-	it('accepts a valid user.updated payload', () => {
+describe("clerkUserUpdatedSchema", () => {
+	it("accepts a valid user.updated payload", () => {
 		const result = clerkUserUpdatedSchema.safeParse({
-			type: 'user.updated',
+			type: "user.updated",
 			data: {
-				id: 'user_abc',
-				first_name: 'Jane',
+				id: "user_abc",
+				first_name: "Jane",
 				last_name: null,
 				email_addresses: [],
 			},
-		})
-		expect(result.success).toBe(true)
-	})
-})
+		});
+		expect(result.success).toBe(true);
+	});
+});
 
-describe('clerkUserDeletedSchema', () => {
-	it('accepts a valid user.deleted payload', () => {
+describe("clerkUserDeletedSchema", () => {
+	it("accepts a valid user.deleted payload", () => {
 		const result = clerkUserDeletedSchema.safeParse({
-			type: 'user.deleted',
-			data: { id: 'user_abc', deleted: true },
-		})
-		expect(result.success).toBe(true)
-	})
+			type: "user.deleted",
+			data: { id: "user_abc", deleted: true },
+		});
+		expect(result.success).toBe(true);
+	});
 
-	it('accepts user.deleted without the deleted flag', () => {
+	it("accepts user.deleted without the deleted flag", () => {
 		const result = clerkUserDeletedSchema.safeParse({
-			type: 'user.deleted',
-			data: { id: 'user_abc' },
-		})
-		expect(result.success).toBe(true)
-	})
-})
+			type: "user.deleted",
+			data: { id: "user_abc" },
+		});
+		expect(result.success).toBe(true);
+	});
+});
 
-describe('clerkWebhookSchema (discriminated union)', () => {
-	it('routes user.created to the correct branch', () => {
+describe("clerkWebhookSchema (discriminated union)", () => {
+	it("routes user.created to the correct branch", () => {
 		const result = clerkWebhookSchema.parse({
-			type: 'user.created',
-			data: { id: 'user_abc' },
-		})
-		expect(result.type).toBe('user.created')
-	})
+			type: "user.created",
+			data: { id: "user_abc" },
+		});
+		expect(result.type).toBe("user.created");
+	});
 
-	it('routes user.updated to the correct branch', () => {
+	it("routes user.updated to the correct branch", () => {
 		const result = clerkWebhookSchema.parse({
-			type: 'user.updated',
-			data: { id: 'user_abc' },
-		})
-		expect(result.type).toBe('user.updated')
-	})
+			type: "user.updated",
+			data: { id: "user_abc" },
+		});
+		expect(result.type).toBe("user.updated");
+	});
 
-	it('routes user.deleted to the correct branch', () => {
+	it("routes user.deleted to the correct branch", () => {
 		const result = clerkWebhookSchema.parse({
-			type: 'user.deleted',
-			data: { id: 'user_abc' },
-		})
-		expect(result.type).toBe('user.deleted')
-	})
+			type: "user.deleted",
+			data: { id: "user_abc" },
+		});
+		expect(result.type).toBe("user.deleted");
+	});
 
-	it('rejects an unknown event type', () => {
+	it("rejects an unknown event type", () => {
 		const result = clerkWebhookSchema.safeParse({
-			type: 'session.ended',
-			data: { id: 'sess_abc' },
-		})
-		expect(result.success).toBe(false)
-	})
-})
+			type: "session.ended",
+			data: { id: "sess_abc" },
+		});
+		expect(result.success).toBe(false);
+	});
+});
 
 // ---------------------------------------------------------------------------
 // displayNameFromClerk
 // ---------------------------------------------------------------------------
 
-describe('displayNameFromClerk', () => {
+describe("displayNameFromClerk", () => {
 	it('returns "First Last" when both names exist', () => {
 		expect(
 			displayNameFromClerk({
-				id: 'u',
-				first_name: 'Jane',
-				last_name: 'Doe',
+				id: "u",
+				first_name: "Jane",
+				last_name: "Doe",
 				email_addresses: [],
-			}),
-		).toBe('Jane Doe')
-	})
+			})
+		).toBe("Jane Doe");
+	});
 
-	it('returns first name only when last name is null', () => {
+	it("returns first name only when last name is null", () => {
 		expect(
 			displayNameFromClerk({
-				id: 'u',
-				first_name: 'Jane',
+				id: "u",
+				first_name: "Jane",
 				last_name: null,
 				email_addresses: [],
-			}),
-		).toBe('Jane')
-	})
+			})
+		).toBe("Jane");
+	});
 
-	it('returns last name only when first name is null', () => {
+	it("returns last name only when first name is null", () => {
 		expect(
 			displayNameFromClerk({
-				id: 'u',
+				id: "u",
 				first_name: null,
-				last_name: 'Doe',
+				last_name: "Doe",
 				email_addresses: [],
-			}),
-		).toBe('Doe')
-	})
+			})
+		).toBe("Doe");
+	});
 
-	it('falls back to email when both names are null', () => {
+	it("falls back to email when both names are null", () => {
 		expect(
 			displayNameFromClerk({
-				id: 'u',
+				id: "u",
 				first_name: null,
 				last_name: null,
-				email_addresses: [{ id: 'ea_1', email_address: 'jane@example.com' }],
-			}),
-		).toBe('jane@example.com')
-	})
+				email_addresses: [{ id: "ea_1", email_address: "jane@example.com" }],
+			})
+		).toBe("jane@example.com");
+	});
 
 	it('returns "Unnamed" when names are null and no emails exist', () => {
 		expect(
 			displayNameFromClerk({
-				id: 'u',
+				id: "u",
 				first_name: null,
 				last_name: null,
 				email_addresses: [],
-			}),
-		).toBe('Unnamed')
-	})
+			})
+		).toBe("Unnamed");
+	});
 
-	it('trims whitespace from names', () => {
+	it("trims whitespace from names", () => {
 		expect(
 			displayNameFromClerk({
-				id: 'u',
-				first_name: '  Jane  ',
-				last_name: '  Doe  ',
+				id: "u",
+				first_name: "  Jane  ",
+				last_name: "  Doe  ",
 				email_addresses: [],
-			}),
-		).toBe('Jane Doe')
-	})
+			})
+		).toBe("Jane Doe");
+	});
 
-	it('treats whitespace-only names as empty', () => {
+	it("treats whitespace-only names as empty", () => {
 		expect(
 			displayNameFromClerk({
-				id: 'u',
-				first_name: '   ',
-				last_name: '   ',
-				email_addresses: [{ id: 'ea_1', email_address: 'a@b.com' }],
-			}),
-		).toBe('a@b.com')
-	})
-})
+				id: "u",
+				first_name: "   ",
+				last_name: "   ",
+				email_addresses: [{ id: "ea_1", email_address: "a@b.com" }],
+			})
+		).toBe("a@b.com");
+	});
+});
 
 // ---------------------------------------------------------------------------
 // primaryEmailFromClerk
 // ---------------------------------------------------------------------------
 
-describe('primaryEmailFromClerk', () => {
-	it('returns the email matching primary_email_address_id', () => {
+describe("primaryEmailFromClerk", () => {
+	it("returns the email matching primary_email_address_id", () => {
 		expect(
 			primaryEmailFromClerk({
-				id: 'u',
-				primary_email_address_id: 'ea_2',
+				id: "u",
+				primary_email_address_id: "ea_2",
 				email_addresses: [
-					{ id: 'ea_1', email_address: 'a@a.com' },
-					{ id: 'ea_2', email_address: 'b@b.com' },
+					{ id: "ea_1", email_address: "a@a.com" },
+					{ id: "ea_2", email_address: "b@b.com" },
 				],
-			}),
-		).toBe('b@b.com')
-	})
+			})
+		).toBe("b@b.com");
+	});
 
-	it('falls back to the first email when primary id does not match', () => {
+	it("falls back to the first email when primary id does not match", () => {
 		expect(
 			primaryEmailFromClerk({
-				id: 'u',
-				primary_email_address_id: 'ea_missing',
-				email_addresses: [{ id: 'ea_1', email_address: 'a@a.com' }],
-			}),
-		).toBe('a@a.com')
-	})
+				id: "u",
+				primary_email_address_id: "ea_missing",
+				email_addresses: [{ id: "ea_1", email_address: "a@a.com" }],
+			})
+		).toBe("a@a.com");
+	});
 
-	it('falls back to the first email when primary id is null', () => {
+	it("falls back to the first email when primary id is null", () => {
 		expect(
 			primaryEmailFromClerk({
-				id: 'u',
+				id: "u",
 				primary_email_address_id: null,
-				email_addresses: [{ id: 'ea_1', email_address: 'a@a.com' }],
-			}),
-		).toBe('a@a.com')
-	})
+				email_addresses: [{ id: "ea_1", email_address: "a@a.com" }],
+			})
+		).toBe("a@a.com");
+	});
 
-	it('returns null when there are no emails and no primary id', () => {
+	it("returns null when there are no emails and no primary id", () => {
 		expect(
 			primaryEmailFromClerk({
-				id: 'u',
+				id: "u",
 				email_addresses: [],
-			}),
-		).toBeNull()
-	})
-})
+			})
+		).toBeNull();
+	});
+});

@@ -6,7 +6,7 @@
 //   const projectId = await pickOr(io, rawProjectId, listProjects, 'Pick a project', 'projectId')
 //   const name = await askOr(io, rawName, 'New project name?')
 
-import type { Io, SelectChoice } from '../output'
+import type { Io, SelectChoice } from "../output";
 
 /**
  * Either return the given value, or prompt the user to select from a
@@ -18,21 +18,19 @@ export async function pickOr<T>(
 	given: T | undefined,
 	loader: () => Promise<SelectChoice<T>[]>,
 	message: string,
-	argName: string,
+	argName: string
 ): Promise<T> {
-	if (given !== undefined && given !== '') return given
+	if (given !== undefined && given !== "") return given;
 	if (!process.stdout.isTTY) {
 		throw new Error(
-			`Missing required argument <${argName}>. Pass it on the command line, or run \`rando\` in an interactive terminal.`,
-		)
+			`Missing required argument <${argName}>. Pass it on the command line, or run \`rando\` in an interactive terminal.`
+		);
 	}
-	const choices = await loader()
+	const choices = await loader();
 	if (choices.length === 0) {
-		throw new Error(
-			`${message} — nothing to pick from. Create one first or pass <${argName}> explicitly.`,
-		)
+		throw new Error(`${message} — nothing to pick from. Create one first or pass <${argName}> explicitly.`);
 	}
-	return io.select(message, choices)
+	return io.select(message, choices);
 }
 
 /**
@@ -44,13 +42,13 @@ export async function askOr(
 	given: string | undefined,
 	message: string,
 	argName: string,
-	defaultValue?: string,
+	defaultValue?: string
 ): Promise<string> {
-	if (given !== undefined && given !== '') return given
+	if (given !== undefined && given !== "") return given;
 	if (!process.stdout.isTTY) {
 		throw new Error(
-			`Missing required argument <${argName}>. Pass it on the command line, or run \`rando\` in an interactive terminal.`,
-		)
+			`Missing required argument <${argName}>. Pass it on the command line, or run \`rando\` in an interactive terminal.`
+		);
 	}
-	return io.input(message, { default: defaultValue })
+	return io.input(message, { default: defaultValue });
 }

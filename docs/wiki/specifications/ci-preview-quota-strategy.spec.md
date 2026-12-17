@@ -92,8 +92,8 @@ Label wins on simplicity + persistence.
   it exceeds the dollar cost. Not today.
 - **Group multiple Dependabot PRs into one preview.** Theoretically
   saves the most quota but requires a custom batching workflow
-    - the merge orchestration to manage which PRs share a preview.
-      Massive overengineering for current scale.
+  - the merge orchestration to manage which PRs share a preview.
+    Massive overengineering for current scale.
 
 ## What we accept
 

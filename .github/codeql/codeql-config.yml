@@ -1,4 +1,4 @@
-name: 'Rando CodeQL config'
+name: "Rando CodeQL config"
 
 # Custom CodeQL configuration. Wired into the `scan:code` task (`.github/workflows/ci.scan-code.yml`)
 # via its `config-file` input, which the reusable workflow passes to `github/codeql-action/init`.

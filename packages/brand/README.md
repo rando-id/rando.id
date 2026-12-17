@@ -34,8 +34,8 @@ Two patterns, both already wired:
 Each app's bundler resolves the file through its own asset pipeline:
 
 ```tsx
-import logo from '@rando/brand/assets/v0/logo/logo.svg'
-;<Image src={logo} alt="Rando" />
+import logo from "@rando/brand/assets/v0/logo/logo.svg";
+<Image src={logo} alt="Rando" />;
 ```
 
 PNG works out of the box on Next.js (`apps/web`, `apps/admin`) and
@@ -47,9 +47,9 @@ When you need the raw relative-path string (runtime URL composition,
 manifest files, etc.):
 
 ```ts
-import { assets } from '@rando/brand'
+import { assets } from "@rando/brand";
 
-assets.v0.logo.svg // → 'v0/logo/logo.svg'
+assets.v0.logo.svg; // → 'v0/logo/logo.svg'
 ```
 
 ## SVG on native (one-time config)
@@ -66,14 +66,14 @@ pnpm --filter @rando/native add -D react-native-svg-transformer
 
 ```js
 // apps/native/metro.config.js
-const { getDefaultConfig } = require('expo/metro-config')
+const { getDefaultConfig } = require("expo/metro-config");
 
-const config = getDefaultConfig(__dirname)
-config.transformer.babelTransformerPath = require.resolve('react-native-svg-transformer')
-config.resolver.assetExts = config.resolver.assetExts.filter((ext) => ext !== 'svg')
-config.resolver.sourceExts.push('svg')
+const config = getDefaultConfig(__dirname);
+config.transformer.babelTransformerPath = require.resolve("react-native-svg-transformer");
+config.resolver.assetExts = config.resolver.assetExts.filter((ext) => ext !== "svg");
+config.resolver.sourceExts.push("svg");
 
-module.exports = config
+module.exports = config;
 ```
 
 The PNG variants work on native without any config — reach for those

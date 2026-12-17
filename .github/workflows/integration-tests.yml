@@ -35,11 +35,11 @@ on:
     types: [opened, synchronize, reopened]
   schedule:
     # 07:00 UTC = midnight Pacific. Cron is GitHub-side, no DST handling.
-    - cron: '0 7 * * *'
+    - cron: "0 7 * * *"
   workflow_dispatch:
     inputs:
       baseUrl:
-        description: 'Override target URL (defaults to staging)'
+        description: "Override target URL (defaults to staging)"
         required: false
         type: string
 
@@ -314,14 +314,14 @@ jobs:
         if: steps.gate.outputs.skip != 'true'
         env:
           BASE_URL: ${{ steps.target.outputs.url }}
-          FORCE_COLOR: '1'
+          FORCE_COLOR: "1"
         run: pnpm api:test
 
       - name: Lint OpenAPI spec
         if: steps.gate.outputs.skip != 'true'
         env:
           SPEC_URL: ${{ steps.target.outputs.url }}/v1/openapi.json
-          FORCE_COLOR: '1'
+          FORCE_COLOR: "1"
         run: pnpm spec:lint
 
       - name: Upload JUnit report

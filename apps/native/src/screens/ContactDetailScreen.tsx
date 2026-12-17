@@ -2,105 +2,103 @@
 // Goes through the same TanStack Query hooks so updates here reflect
 // instantly back in the list. No map in detail v1 (matches web).
 
-import { ApiError } from '@rando/api-client'
-import { useEffect, useState } from 'react'
-import { Button, Input, Label, Paragraph, ScrollView, Text, XStack, YStack } from 'tamagui'
+import { ApiError } from "@rando/api-client";
+import { useEffect, useState } from "react";
+import { Button, Input, Label, Paragraph, ScrollView, Text, XStack, YStack } from "tamagui";
 
-import { useContact, useUpdateContact } from '../lib/hooks'
+import { useContact, useUpdateContact } from "../lib/hooks";
 
 export interface ContactDetailScreenProps {
-	id: string
+	id: string;
 	/** Called when the user taps Back. */
-	onDone: () => void
+	onDone: () => void;
 }
 
 interface EditDraft {
-	firstName: string
-	lastName: string
-	notes: string
+	firstName: string;
+	lastName: string;
+	notes: string;
 }
 
 function validate(draft: EditDraft): string | null {
 	if (!draft.firstName.trim() && !draft.lastName.trim()) {
-		return 'Add at least a first or last name.'
+		return "Add at least a first or last name.";
 	}
-	return null
+	return null;
 }
 
 export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
-	const { data: contact, isLoading, error: loadError } = useContact(id)
-	const updateMutation = useUpdateContact(id)
-	const [notes, setNotes] = useState<string>('')
-	const [editing, setEditing] = useState(false)
+	const { data: contact, isLoading, error: loadError } = useContact(id);
+	const updateMutation = useUpdateContact(id);
+	const [notes, setNotes] = useState<string>("");
+	const [editing, setEditing] = useState(false);
 	const [draft, setDraft] = useState<EditDraft>({
-		firstName: '',
-		lastName: '',
-		notes: '',
-	})
-	const [error, setError] = useState<string | null>(null)
-	const busy = updateMutation.isPending
+		firstName: "",
+		lastName: "",
+		notes: "",
+	});
+	const [error, setError] = useState<string | null>(null);
+	const busy = updateMutation.isPending;
 
 	// The single-contact endpoint returns the stored notes; keep them in step with it.
 	useEffect(() => {
-		if (contact) setNotes(contact.notes ?? '')
-	}, [contact])
+		if (contact) setNotes(contact.notes ?? "");
+	}, [contact]);
 
 	useEffect(() => {
-		if (!contact) return
+		if (!contact) return;
 		setDraft({
-			firstName: contact.firstName ?? '',
-			lastName: contact.lastName ?? '',
+			firstName: contact.firstName ?? "",
+			lastName: contact.lastName ?? "",
 			notes,
-		})
-	}, [contact, notes])
+		});
+	}, [contact, notes]);
 
 	async function toggleFavorite() {
-		if (!contact || busy) return
-		setError(null)
+		if (!contact || busy) return;
+		setError(null);
 		try {
-			await updateMutation.mutateAsync({ favorite: !contact.favorite })
+			await updateMutation.mutateAsync({ favorite: !contact.favorite });
 		} catch (e) {
-			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e))
+			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e));
 		}
 	}
 
 	async function saveEdit() {
-		if (!contact) return
-		const v = validate(draft)
+		if (!contact) return;
+		const v = validate(draft);
 		if (v) {
-			setError(v)
-			return
+			setError(v);
+			return;
 		}
-		setError(null)
+		setError(null);
 		const patch: {
-			firstName?: string | null
-			lastName?: string | null
-			notes?: string | null
-		} = {}
-		const trim = (s: string) => (s.trim() ? s.trim() : null)
-		if (trim(draft.firstName) !== (contact.firstName ?? null))
-			patch.firstName = trim(draft.firstName)
-		if (trim(draft.lastName) !== (contact.lastName ?? null))
-			patch.lastName = trim(draft.lastName)
-		if (trim(draft.notes) !== (notes || null)) patch.notes = trim(draft.notes)
+			firstName?: string | null;
+			lastName?: string | null;
+			notes?: string | null;
+		} = {};
+		const trim = (s: string) => (s.trim() ? s.trim() : null);
+		if (trim(draft.firstName) !== (contact.firstName ?? null)) patch.firstName = trim(draft.firstName);
+		if (trim(draft.lastName) !== (contact.lastName ?? null)) patch.lastName = trim(draft.lastName);
+		if (trim(draft.notes) !== (notes || null)) patch.notes = trim(draft.notes);
 		try {
-			if (Object.keys(patch).length > 0) await updateMutation.mutateAsync(patch)
-			setNotes(draft.notes)
-			setEditing(false)
+			if (Object.keys(patch).length > 0) await updateMutation.mutateAsync(patch);
+			setNotes(draft.notes);
+			setEditing(false);
 		} catch (e) {
-			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e))
+			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e));
 		}
 	}
 
 	function cancelEdit() {
-		if (!contact) return
+		if (!contact) return;
 		setDraft({
-			firstName: contact.firstName ?? '',
-			lastName: contact.lastName ?? '',
+			firstName: contact.firstName ?? "",
+			lastName: contact.lastName ?? "",
 			notes,
-		})
-		setEditing(false)
-		setError(null)
+		});
+		setEditing(false);
+		setError(null);
 	}
 
 	if (loadError) {
@@ -111,7 +109,7 @@ export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
 				</Button>
 				<Text color="$red10">Couldn&apos;t load contact: {loadError.message}</Text>
 			</YStack>
-		)
+		);
 	}
 
 	if (isLoading || !contact) {
@@ -119,11 +117,10 @@ export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
 			<YStack p="$4">
 				<Text>Loading…</Text>
 			</YStack>
-		)
+		);
 	}
 
-	const displayName =
-		[contact.firstName, contact.lastName].filter((s) => s?.trim()).join(' ') || 'Unnamed'
+	const displayName = [contact.firstName, contact.lastName].filter((s) => s?.trim()).join(" ") || "Unnamed";
 
 	return (
 		<ScrollView flex={1}>
@@ -135,14 +132,9 @@ export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
 					{!editing ? (
 						<XStack gap="$2">
 							<Button size="$2" onPress={() => void toggleFavorite()} disabled={busy}>
-								{contact.favorite ? '★ Unfavorite' : '☆ Favorite'}
+								{contact.favorite ? "★ Unfavorite" : "☆ Favorite"}
 							</Button>
-							<Button
-								size="$2"
-								theme="accent"
-								onPress={() => setEditing(true)}
-								disabled={busy}
-							>
+							<Button size="$2" theme="accent" onPress={() => setEditing(true)} disabled={busy}>
 								Edit
 							</Button>
 						</XStack>
@@ -185,13 +177,8 @@ export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
 							<Button onPress={cancelEdit} disabled={busy} flex={1}>
 								Cancel
 							</Button>
-							<Button
-								theme="accent"
-								onPress={() => void saveEdit()}
-								disabled={busy}
-								flex={1}
-							>
-								{busy ? 'Saving…' : 'Save'}
+							<Button theme="accent" onPress={() => void saveEdit()} disabled={busy} flex={1}>
+								{busy ? "Saving…" : "Save"}
 							</Button>
 						</XStack>
 					</YStack>
@@ -217,5 +204,5 @@ export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
 				)}
 			</YStack>
 		</ScrollView>
-	)
+	);
 }

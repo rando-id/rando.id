@@ -158,12 +158,12 @@ You want a **scoped token**, not the global API key.
    using **+ Add more**. The category dropdown has a search box — type the
    values below verbatim to avoid the lookalike entries.
 
-    | Scope   | Category (search this) | Level | Notes                                                                                                                                                                                                                                                                                             |
-    | ------- | ---------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | Account | `Cloudflare Tunnel`    | Edit  | If only `Argo Tunnel (legacy)` shows up, pick that — same API, old name.                                                                                                                                                                                                                          |
-    | Account | `Access: Apps`         | Edit  | Tunnel routes are modeled as Access self-hosted apps. Do **not** pick the standalone `Access` row.                                                                                                                                                                                                |
-    | Account | `Access: Policies`     | Edit  | Needed to attach the `Bypass` policy to tunnel routes.                                                                                                                                                                                                                                            |
-    | Zone    | `DNS`                  | Edit  | This is a **Zone**-level permission, not Account. At Account scope the `DNS & Zones` group is all wrong (`Account DNS settings`, `DNS firewall`, `DNS view`, `Registrar domains` — none manage zone records). Switch the scope dropdown to **Zone** first, then you'll see the right `DNS` entry. |
+   | Scope   | Category (search this) | Level | Notes                                                                                                                                                                                                                                                                                             |
+   | ------- | ---------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Account | `Cloudflare Tunnel`    | Edit  | If only `Argo Tunnel (legacy)` shows up, pick that — same API, old name.                                                                                                                                                                                                                          |
+   | Account | `Access: Apps`         | Edit  | Tunnel routes are modeled as Access self-hosted apps. Do **not** pick the standalone `Access` row.                                                                                                                                                                                                |
+   | Account | `Access: Policies`     | Edit  | Needed to attach the `Bypass` policy to tunnel routes.                                                                                                                                                                                                                                            |
+   | Zone    | `DNS`                  | Edit  | This is a **Zone**-level permission, not Account. At Account scope the `DNS & Zones` group is all wrong (`Account DNS settings`, `DNS firewall`, `DNS view`, `Registrar domains` — none manage zone records). Switch the scope dropdown to **Zone** first, then you'll see the right `DNS` entry. |
 
 5. **Account Resources**: limit to your account.
 6. **Zone Resources**: select **Include → Specific zone**, then add both
@@ -194,10 +194,10 @@ curl -X GET "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_
 2. Avatar (top right) → **Account Settings** → **Tokens**, or go to
    <https://vercel.com/account/tokens>.
 3. **Create Token**:
-    - Token name: `rando-cli`
-    - Scope: pick the team or personal account where the projects will live
-    - Expiration: pick what you're comfortable with (recommend 1 year and
-      rotate, not "no expiration")
+   - Token name: `rando-cli`
+   - Scope: pick the team or personal account where the projects will live
+   - Expiration: pick what you're comfortable with (recommend 1 year and
+     rotate, not "no expiration")
 4. **Create**, then copy the token.
 
 Reference: <https://vercel.com/docs/rest-api#authentication>
@@ -269,9 +269,9 @@ resources. Failure modes:
 
 - `MissingConfigError: NEON_API_KEY…` — the var didn't get loaded from `.env`.
   The CLI reads from `process.env` — make sure the shell exported it:
-    ```bash
-    set -a; source .env; set +a
-    ```
+  ```bash
+  set -a; source .env; set +a
+  ```
 - `401` / `403` — the token's permissions are wrong; revisit the
   ["How to get each token"](#how-to-get-each-token) section.
 
@@ -331,14 +331,14 @@ The orchestrator intentionally skips secrets and migrations. Once the
 projects exist:
 
 1. Set secret env vars on each Vercel project (`CLERK_SECRET_KEY`, etc.):
-    ```bash
-    pnpm rando deploy env set rando-api CLERK_SECRET_KEY sk_live_... --scope production
-    ```
+   ```bash
+   pnpm rando deploy env set rando-api CLERK_SECRET_KEY sk_live_... --scope production
+   ```
 2. Apply DB migrations against each Neon branch:
-    ```bash
-    DATABASE_URL="$(pnpm rando db connection-string <proj> <branch> --pooled --json | jq -r .url)" \
-      pnpm --filter @rando/db db:migrate
-    ```
+   ```bash
+   DATABASE_URL="$(pnpm rando db connection-string <proj> <branch> --pooled --json | jq -r .url)" \
+     pnpm --filter @rando/db db:migrate
+   ```
 3. Wire the Clerk webhooks via `rando clerk webhook setup --env <env>` (see
    [MAINTAINING.md → Clerk](../../.github/MAINTAINING.md#clerk)).
 
@@ -457,47 +457,47 @@ schedule.
 # .github/workflows/deploy-preview.yml
 name: PR preview
 on:
-    pull_request:
-        types: [opened, synchronize, reopened, closed]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 jobs:
-    preview:
-        if: github.event.action != 'closed'
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
-            - uses: actions/setup-node@v4
-              with: { node-version: 22, cache: 'pnpm' }
-            - run: pnpm install --frozen-lockfile
-            - run: pnpm setup:cli
-            # Optional: spin up a fresh Neon branch off main for this PR.
-            - run: rando db branch create $RANDO_PROJECT pr-${{ github.event.number }} --from main
-            - run: rando deploy branch ${{ github.head_ref }} --stable-url --yes
-              env:
-                  NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
-                  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  preview:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: "pnpm" }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm setup:cli
+      # Optional: spin up a fresh Neon branch off main for this PR.
+      - run: rando db branch create $RANDO_PROJECT pr-${{ github.event.number }} --from main
+      - run: rando deploy branch ${{ github.head_ref }} --stable-url --yes
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-    teardown:
-        if: github.event.action == 'closed'
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
-            - uses: actions/setup-node@v4
-              with: { node-version: 22, cache: 'pnpm' }
-            - run: pnpm install --frozen-lockfile
-            - run: pnpm setup:cli
-            - run: rando deploy teardown ${{ github.head_ref }} --yes
-              env:
-                  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-            - run: rando db branch delete $RANDO_PROJECT pr-${{ github.event.number }} --yes
-              env:
-                  NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+  teardown:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: "pnpm" }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm setup:cli
+      - run: rando deploy teardown ${{ github.head_ref }} --yes
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: rando db branch delete $RANDO_PROJECT pr-${{ github.event.number }} --yes
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
 ```
 
 Result: each PR gets its own preview URLs at predictable
@@ -939,27 +939,27 @@ shared metadata, not per-contributor. Schema (zod-validated):
 
 ```jsonc
 {
-    "$schema": "./rando.config.schema.json",
-    "project": "rando",
-    "repo": "your-github-handle/rando",
-    "codeowners": ["your-github-handle"],
-    // Each vendor-backed adapter carries a `kind` discriminator so a future
-    // swap (e.g. GitLab in place of GitHub for `vc`) is a one-enum change.
-    "tunnel": { "kind": "cloudflare", "name": "rando-dev" },
-    "dns": { "kind": "cloudflare" },
-    "deploy": { "kind": "vercel" },
-    "vc": { "kind": "github" },
-    "domains": { "nonProd": "rando-id.dev", "production": "rando.id" },
-    "apps": [
-        { "name": "api", "rootDirectory": "apps/api", "port": 4000 },
-        { "name": "web", "rootDirectory": "apps/web", "port": 3000, "prodApex": true },
-        { "name": "admin", "rootDirectory": "apps/admin", "port": 3100 },
-    ],
-    // Optional — issue-tracker integration (GitHub Issues). The `github`
-    // sub-block names the lifecycle labels.
-    "tracker": {
-        "kind": "github",
-    },
+  "$schema": "./rando.config.schema.json",
+  "project": "rando",
+  "repo": "your-github-handle/rando",
+  "codeowners": ["your-github-handle"],
+  // Each vendor-backed adapter carries a `kind` discriminator so a future
+  // swap (e.g. GitLab in place of GitHub for `vc`) is a one-enum change.
+  "tunnel": { "kind": "cloudflare", "name": "rando-dev" },
+  "dns": { "kind": "cloudflare" },
+  "deploy": { "kind": "vercel" },
+  "vc": { "kind": "github" },
+  "domains": { "nonProd": "rando-id.dev", "production": "rando.id" },
+  "apps": [
+    { "name": "api", "rootDirectory": "apps/api", "port": 4000 },
+    { "name": "web", "rootDirectory": "apps/web", "port": 3000, "prodApex": true },
+    { "name": "admin", "rootDirectory": "apps/admin", "port": 3100 },
+  ],
+  // Optional — issue-tracker integration (GitHub Issues). The `github`
+  // sub-block names the lifecycle labels.
+  "tracker": {
+    "kind": "github",
+  },
 }
 ```
 

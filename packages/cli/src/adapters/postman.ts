@@ -36,8 +36,8 @@ import type {
 	ApiTestingIdentity,
 	SyncCollectionInput,
 	SyncCollectionResult,
-} from '../domain/api-testing'
-import { PostmanPlanLimitError, ProviderApiError } from '../domain/errors'
+} from "../domain/api-testing";
+import { PostmanPlanLimitError, ProviderApiError } from "../domain/errors";
 import type {
 	PostmanApi,
 	PostmanCollection,
@@ -46,32 +46,32 @@ import type {
 	PostmanSpec,
 	PostmanUser,
 	PostmanWorkspace,
-} from '../domain/postman'
+} from "../domain/postman";
 
-const BASE_URL = 'https://api.getpostman.com'
+const BASE_URL = "https://api.getpostman.com";
 
 export interface PostmanAdapterOptions {
-	apiKey: string
+	apiKey: string;
 	/** Override for tests. Defaults to global fetch. */
-	fetch?: typeof fetch
+	fetch?: typeof fetch;
 	/** Override base URL for tests. */
-	baseUrl?: string
+	baseUrl?: string;
 }
 
 export class PostmanRestProvider implements PostmanProvider, ApiCollectionProvider {
-	private readonly fetch: typeof fetch
-	private readonly baseUrl: string
-	private readonly apiKey: string
+	private readonly fetch: typeof fetch;
+	private readonly baseUrl: string;
+	private readonly apiKey: string;
 
 	constructor(opts: PostmanAdapterOptions) {
-		this.fetch = opts.fetch ?? globalThis.fetch
-		this.baseUrl = (opts.baseUrl ?? BASE_URL).replace(/\/+$/, '')
-		this.apiKey = opts.apiKey
+		this.fetch = opts.fetch ?? globalThis.fetch;
+		this.baseUrl = (opts.baseUrl ?? BASE_URL).replace(/\/+$/, "");
+		this.apiKey = opts.apiKey;
 	}
 
 	async getMyself(): Promise<PostmanUser> {
-		const raw = await this.request<{ user: RawUser }>('GET', '/me')
-		return mapUser(raw.user)
+		const raw = await this.request<{ user: RawUser }>("GET", "/me");
+		return mapUser(raw.user);
 	}
 
 	// ── ApiCollectionProvider (vendor-neutral surface) ──────────────────
@@ -81,8 +81,8 @@ export class PostmanRestProvider implements PostmanProvider, ApiCollectionProvid
 	// Spec Hub, API Builder) consume these via `Adapters.apiTesting()`.
 
 	async verifyAuth(): Promise<ApiTestingIdentity> {
-		const me = await this.getMyself()
-		return { display: `${me.fullName} (@${me.username})` }
+		const me = await this.getMyself();
+		return { display: `${me.fullName} (@${me.username})` };
 	}
 
 	async syncCollectionFromSpec(input: SyncCollectionInput): Promise<SyncCollectionResult> {
@@ -90,12 +90,12 @@ export class PostmanRestProvider implements PostmanProvider, ApiCollectionProvid
 		// ApiCollectionProvider contract). The orchestration mirrors the
 		// previous logic in `commands/api.ts`: find→delete→import. Moving
 		// it here keeps the command vendor-agnostic.
-		const workspaceId = input.target
-		const existing = await this.findCollectionByName({ workspaceId, name: input.name })
+		const workspaceId = input.target;
+		const existing = await this.findCollectionByName({ workspaceId, name: input.name });
 		if (existing) {
-			await this.deleteCollection(existing.id)
+			await this.deleteCollection(existing.id);
 		}
-		const created = await this.importOpenApi({ workspaceId, spec: input.spec })
+		const created = await this.importOpenApi({ workspaceId, spec: input.spec });
 		return {
 			replaced: existing !== null,
 			// Surface the name Postman actually assigned, NOT input.name —
@@ -105,96 +105,78 @@ export class PostmanRestProvider implements PostmanProvider, ApiCollectionProvid
 			name: created.name,
 			url: `https://web.postman.co/workspace/${workspaceId}/collection/${created.uid}`,
 			ref: created.uid,
-		}
+		};
 	}
 
 	// ── PostmanProvider (vendor-specific surface) ───────────────────────
 
 	async listWorkspaces(): Promise<PostmanWorkspace[]> {
-		const raw = await this.request<{ workspaces: RawWorkspace[] }>('GET', '/workspaces')
-		return raw.workspaces.map(mapWorkspace)
+		const raw = await this.request<{ workspaces: RawWorkspace[] }>("GET", "/workspaces");
+		return raw.workspaces.map(mapWorkspace);
 	}
 
-	async findCollectionByName(input: {
-		workspaceId: string
-		name: string
-	}): Promise<PostmanCollection | null> {
+	async findCollectionByName(input: { workspaceId: string; name: string }): Promise<PostmanCollection | null> {
 		const raw = await this.request<{ collections: RawCollection[] }>(
-			'GET',
-			`/collections?workspace=${encodeURIComponent(input.workspaceId)}`,
-		)
-		const match = raw.collections.find((c) => c.name === input.name)
-		return match ? mapCollection(match) : null
+			"GET",
+			`/collections?workspace=${encodeURIComponent(input.workspaceId)}`
+		);
+		const match = raw.collections.find((c) => c.name === input.name);
+		return match ? mapCollection(match) : null;
 	}
 
 	async deleteCollection(collectionId: string): Promise<void> {
-		await this.request('DELETE', `/collections/${encodeURIComponent(collectionId)}`)
+		await this.request("DELETE", `/collections/${encodeURIComponent(collectionId)}`);
 	}
 
-	async createCollection(input: {
-		workspaceId: string
-		collection: unknown
-	}): Promise<PostmanCollection> {
+	async createCollection(input: { workspaceId: string; collection: unknown }): Promise<PostmanCollection> {
 		// POST /collections with `?workspace=<id>` puts the new collection
 		// into the right workspace. Body shape is `{ collection: <v2.1 json> }`.
 		const raw = await this.request<{ collection: RawCollection }>(
-			'POST',
+			"POST",
 			`/collections?workspace=${encodeURIComponent(input.workspaceId)}`,
-			{ collection: input.collection },
-		)
-		return mapCollection(raw.collection)
+			{ collection: input.collection }
+		);
+		return mapCollection(raw.collection);
 	}
 
-	async updateCollection(input: {
-		uid: string
-		collection: unknown
-	}): Promise<PostmanCollection> {
+	async updateCollection(input: { uid: string; collection: unknown }): Promise<PostmanCollection> {
 		const raw = await this.request<{ collection: RawCollection }>(
-			'PUT',
+			"PUT",
 			`/collections/${encodeURIComponent(input.uid)}`,
-			{ collection: input.collection },
-		)
-		return mapCollection(raw.collection)
+			{ collection: input.collection }
+		);
+		return mapCollection(raw.collection);
 	}
 
 	async listEnvironments(input: { workspaceId: string }): Promise<PostmanEnvironment[]> {
 		const raw = await this.request<{ environments: RawEnvironment[] }>(
-			'GET',
-			`/environments?workspace=${encodeURIComponent(input.workspaceId)}`,
-		)
-		return raw.environments.map(mapEnvironment)
+			"GET",
+			`/environments?workspace=${encodeURIComponent(input.workspaceId)}`
+		);
+		return raw.environments.map(mapEnvironment);
 	}
 
-	async findEnvironmentByName(input: {
-		workspaceId: string
-		name: string
-	}): Promise<PostmanEnvironment | null> {
-		const envs = await this.listEnvironments(input)
-		return envs.find((e) => e.name === input.name) ?? null
+	async findEnvironmentByName(input: { workspaceId: string; name: string }): Promise<PostmanEnvironment | null> {
+		const envs = await this.listEnvironments(input);
+		return envs.find((e) => e.name === input.name) ?? null;
 	}
 
-	async createEnvironment(input: {
-		workspaceId: string
-		environment: unknown
-	}): Promise<PostmanEnvironment> {
+	async createEnvironment(input: { workspaceId: string; environment: unknown }): Promise<PostmanEnvironment> {
 		const raw = await this.request<{ environment: RawEnvironment }>(
-			'POST',
+			"POST",
 			`/environments?workspace=${encodeURIComponent(input.workspaceId)}`,
-			{ environment: input.environment },
-		)
-		return mapEnvironment(raw.environment)
+			{ environment: input.environment }
+		);
+		return mapEnvironment(raw.environment);
 	}
 
-	async updateEnvironment(input: {
-		uid: string
-		environment: unknown
-	}): Promise<PostmanEnvironment> {
+	async updateEnvironment(input: { uid: string; environment: unknown }): Promise<PostmanEnvironment> {
 		const raw = await this.request<{ environment: RawEnvironment }>(
-			'PUT',
+			"PUT",
 			`/environments/${encodeURIComponent(input.uid)}`,
-			{ environment: input.environment },
-		)
-		return mapEnvironment(raw.environment)
+			{ environment: input.environment }
+		);
+		return mapEnvironment(raw.environment);
 	}
 
 	async findApiByName(input: { workspaceId: string; name: string }): Promise<PostmanApi | null> {
@@ -202,26 +184,22 @@ export class PostmanRestProvider implements PostmanProvider, ApiCollectionProvid
 		// like /collections does. Postman's naming is inconsistent across
 		// surfaces — verified against their public docs.
 		const raw = await this.request<{ apis: RawApi[] }>(
-			'GET',
-			`/apis?workspaceId=${encodeURIComponent(input.workspaceId)}`,
-		)
-		const match = raw.apis.find((a) => a.name === input.name)
-		return match ? mapApi(match) : null
+			"GET",
+			`/apis?workspaceId=${encodeURIComponent(input.workspaceId)}`
+		);
+		const match = raw.apis.find((a) => a.name === input.name);
+		return match ? mapApi(match) : null;
 	}
 
-	async createApi(input: {
-		workspaceId: string
-		name: string
-		summary?: string
-	}): Promise<PostmanApi> {
-		const raw = await this.request<{ api: RawApi }>('POST', '/apis', {
+	async createApi(input: { workspaceId: string; name: string; summary?: string }): Promise<PostmanApi> {
+		const raw = await this.request<{ api: RawApi }>("POST", "/apis", {
 			api: {
 				name: input.name,
 				summary: input.summary,
 				workspaceId: input.workspaceId,
 			},
-		})
-		return mapApi(raw.api)
+		});
+		return mapApi(raw.api);
 	}
 
 	async upsertApiSchema(input: { apiId: string; version: string; spec: unknown }): Promise<void> {
@@ -230,67 +208,64 @@ export class PostmanRestProvider implements PostmanProvider, ApiCollectionProvid
 		//   2. find-or-create the schema on that version (one schema per version)
 		// Postman returns the new IDs on creation, so the second call doesn't
 		// need to re-list on the create path.
-		const versionId = await this.findOrCreateVersion(input.apiId, input.version)
+		const versionId = await this.findOrCreateVersion(input.apiId, input.version);
 		const schemas = await this.request<{ schemas: RawSchema[] }>(
-			'GET',
-			`/apis/${encodeURIComponent(input.apiId)}/versions/${encodeURIComponent(versionId)}/schemas`,
-		)
+			"GET",
+			`/apis/${encodeURIComponent(input.apiId)}/versions/${encodeURIComponent(versionId)}/schemas`
+		);
 		const body = {
 			schema: {
-				type: 'openapi3',
-				language: 'json',
-				schema: typeof input.spec === 'string' ? input.spec : JSON.stringify(input.spec),
+				type: "openapi3",
+				language: "json",
+				schema: typeof input.spec === "string" ? input.spec : JSON.stringify(input.spec),
 			},
-		}
-		const existing = schemas.schemas[0]
+		};
+		const existing = schemas.schemas[0];
 		if (existing) {
 			await this.request(
-				'PUT',
+				"PUT",
 				`/apis/${encodeURIComponent(input.apiId)}/versions/${encodeURIComponent(versionId)}/schemas/${encodeURIComponent(existing.id)}`,
-				body,
-			)
-			return
+				body
+			);
+			return;
 		}
 		await this.request(
-			'POST',
+			"POST",
 			`/apis/${encodeURIComponent(input.apiId)}/versions/${encodeURIComponent(versionId)}/schemas`,
-			body,
-		)
+			body
+		);
 	}
 
 	private async findOrCreateVersion(apiId: string, name: string): Promise<string> {
 		const list = await this.request<{ versions: RawVersion[] }>(
-			'GET',
-			`/apis/${encodeURIComponent(apiId)}/versions`,
-		)
-		const match = list.versions.find((v) => v.name === name)
-		if (match) return match.id
+			"GET",
+			`/apis/${encodeURIComponent(apiId)}/versions`
+		);
+		const match = list.versions.find((v) => v.name === name);
+		if (match) return match.id;
 		const created = await this.request<{ version: RawVersion }>(
-			'POST',
+			"POST",
 			`/apis/${encodeURIComponent(apiId)}/versions`,
-			{ version: { name } },
-		)
-		return created.version.id
+			{ version: { name } }
+		);
+		return created.version.id;
 	}
 
-	async findSpecByName(input: {
-		workspaceId: string
-		name: string
-	}): Promise<PostmanSpec | null> {
+	async findSpecByName(input: { workspaceId: string; name: string }): Promise<PostmanSpec | null> {
 		const raw = await this.request<{ specs: RawSpec[] }>(
-			'GET',
-			`/specs?workspaceId=${encodeURIComponent(input.workspaceId)}`,
-		)
-		const match = raw.specs.find((s) => s.name === input.name)
-		return match ? mapSpec(match) : null
+			"GET",
+			`/specs?workspaceId=${encodeURIComponent(input.workspaceId)}`
+		);
+		const match = raw.specs.find((s) => s.name === input.name);
+		return match ? mapSpec(match) : null;
 	}
 
 	async createSpec(input: {
-		workspaceId: string
-		name: string
-		type?: string
-		filePath?: string
-		fileContent: string
+		workspaceId: string;
+		name: string;
+		type?: string;
+		filePath?: string;
+		fileContent: string;
 	}): Promise<PostmanSpec> {
 		// Endpoint shape verified empirically (Postman's public docs don't
 		// currently cover this path):
@@ -299,37 +274,29 @@ export class PostmanRestProvider implements PostmanProvider, ApiCollectionProvid
 		//   response 201: { id, name, type, ... }
 		// Required fields are flat — name and type are NOT wrapped under
 		// a `spec` key (unlike POST /apis which DOES wrap under `api`).
-		const raw = await this.request<RawSpec>(
-			'POST',
-			`/specs?workspaceId=${encodeURIComponent(input.workspaceId)}`,
-			{
-				name: input.name,
-				type: input.type ?? 'OPENAPI:3.0',
-				files: [
-					{
-						path: input.filePath ?? 'index.json',
-						content: input.fileContent,
-					},
-				],
-			},
-		)
-		return mapSpec(raw)
+		const raw = await this.request<RawSpec>("POST", `/specs?workspaceId=${encodeURIComponent(input.workspaceId)}`, {
+			name: input.name,
+			type: input.type ?? "OPENAPI:3.0",
+			files: [
+				{
+					path: input.filePath ?? "index.json",
+					content: input.fileContent,
+				},
+			],
+		});
+		return mapSpec(raw);
 	}
 
-	async upsertSpecFile(input: {
-		specId: string
-		filePath: string
-		content: string
-	}): Promise<void> {
+	async upsertSpecFile(input: { specId: string; filePath: string; content: string }): Promise<void> {
 		// PATCH (not PUT — PUT returns 404 on this surface, verified
 		// empirically). Body holds only the new content; path identifies
 		// the file. Postman returns the file metadata; we discard it
 		// since callers only need the side-effect.
 		await this.request(
-			'PATCH',
+			"PATCH",
 			`/specs/${encodeURIComponent(input.specId)}/files/${encodeURIComponent(input.filePath)}`,
-			{ content: input.content },
-		)
+			{ content: input.content }
+		);
 	}
 
 	async importOpenApi(input: { workspaceId: string; spec: unknown }): Promise<PostmanCollection> {
@@ -337,120 +304,120 @@ export class PostmanRestProvider implements PostmanProvider, ApiCollectionProvid
 		// body under the `input` field. The workspace is selected via the
 		// query string, not the request body.
 		const raw = await this.request<{ collections: RawCollection[] }>(
-			'POST',
+			"POST",
 			`/import/openapi?workspace=${encodeURIComponent(input.workspaceId)}`,
 			{
-				type: 'string',
+				type: "string",
 				input: JSON.stringify(input.spec),
-			},
-		)
-		const created = raw.collections[0]
+			}
+		);
+		const created = raw.collections[0];
 		if (!created) {
 			throw new ProviderApiError(
-				'postman',
+				"postman",
 				500,
-				'postman returned no collection on import — check the OpenAPI spec is well-formed',
-			)
+				"postman returned no collection on import — check the OpenAPI spec is well-formed"
+			);
 		}
-		return mapCollection(created)
+		return mapCollection(created);
 	}
 
 	private async request<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
 		const response = await this.fetch(`${this.baseUrl}${path}`, {
 			method,
 			headers: {
-				'X-Api-Key': this.apiKey,
-				'Content-Type': 'application/json',
-				Accept: 'application/json',
+				"X-Api-Key": this.apiKey,
+				"Content-Type": "application/json",
+				Accept: "application/json",
 			},
 			...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-		})
+		});
 		if (!response.ok) {
-			const text = await response.text()
+			const text = await response.text();
 			// Plan-limit responses come back as 4xx with a specific JSON
 			// shape — tag them so commands can render "upgrade required"
 			// instead of dumping the raw body. Free-tier "0 APIs" is the
 			// first instance; any future paid-feature gate should land here
 			// too as long as Postman keeps the `limitReachedError` name.
-			const limit = detectPlanLimit(text)
-			if (limit) throw new PostmanPlanLimitError(limit, text)
-			throw new ProviderApiError('postman', response.status, text)
+			const limit = detectPlanLimit(text);
+			if (limit) throw new PostmanPlanLimitError(limit, text);
+			throw new ProviderApiError("postman", response.status, text);
 		}
-		if (response.status === 204) return undefined as T
-		const text = await response.text()
-		if (!text) return undefined as T
-		return JSON.parse(text) as T
+		if (response.status === 204) return undefined as T;
+		const text = await response.text();
+		if (!text) return undefined as T;
+		return JSON.parse(text) as T;
 	}
 }
 
 // ─── raw response shapes ─────────────────────────────────────────────
 
 interface RawUser {
-	id: number
-	username: string
-	fullName: string
+	id: number;
+	username: string;
+	fullName: string;
 }
 
 interface RawWorkspace {
-	id: string
-	name: string
-	type: string
+	id: string;
+	name: string;
+	type: string;
 }
 
 interface RawCollection {
-	id: string
-	uid: string
-	name: string
+	id: string;
+	uid: string;
+	name: string;
 }
 
 interface RawEnvironment {
-	id: string
-	uid: string
-	name: string
+	id: string;
+	uid: string;
+	name: string;
 }
 
 interface RawApi {
-	id: string
-	name: string
+	id: string;
+	name: string;
 }
 
 interface RawVersion {
-	id: string
-	name: string
+	id: string;
+	name: string;
 }
 
 interface RawSchema {
-	id: string
+	id: string;
 }
 
 interface RawSpec {
-	id: string
-	name: string
-	type: string
+	id: string;
+	name: string;
+	type: string;
 }
 
 function mapUser(raw: RawUser): PostmanUser {
-	return { id: raw.id, username: raw.username, fullName: raw.fullName }
+	return { id: raw.id, username: raw.username, fullName: raw.fullName };
 }
 
 function mapWorkspace(raw: RawWorkspace): PostmanWorkspace {
-	return { id: raw.id, name: raw.name, type: raw.type }
+	return { id: raw.id, name: raw.name, type: raw.type };
 }
 
 function mapCollection(raw: RawCollection): PostmanCollection {
-	return { id: raw.id, uid: raw.uid, name: raw.name }
+	return { id: raw.id, uid: raw.uid, name: raw.name };
 }
 
 function mapEnvironment(raw: RawEnvironment): PostmanEnvironment {
-	return { id: raw.id, uid: raw.uid, name: raw.name }
+	return { id: raw.id, uid: raw.uid, name: raw.name };
 }
 
 function mapApi(raw: RawApi): PostmanApi {
-	return { id: raw.id, name: raw.name }
+	return { id: raw.id, name: raw.name };
 }
 
 function mapSpec(raw: RawSpec): PostmanSpec {
-	return { id: raw.id, name: raw.name, type: raw.type }
+	return { id: raw.id, name: raw.name, type: raw.type };
 }
 
 /**
@@ -462,12 +429,12 @@ function mapSpec(raw: RawSpec): PostmanSpec {
  */
 function detectPlanLimit(body: string): string | null {
 	try {
-		const parsed = JSON.parse(body) as { error?: { name?: string; message?: string } }
-		if (parsed.error?.name === 'limitReachedError' && parsed.error.message) {
-			return parsed.error.message
+		const parsed = JSON.parse(body) as { error?: { name?: string; message?: string } };
+		if (parsed.error?.name === "limitReachedError" && parsed.error.message) {
+			return parsed.error.message;
 		}
 	} catch {
 		// not JSON or unexpected shape — fall through
 	}
-	return null
+	return null;
 }

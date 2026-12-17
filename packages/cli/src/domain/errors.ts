@@ -6,18 +6,18 @@ export class ProviderApiError extends Error {
 		public readonly provider: string,
 		public readonly status: number,
 		public readonly body: string,
-		message?: string,
+		message?: string
 	) {
-		super(message ?? `${provider} API error ${status}: ${body}`)
-		this.name = 'ProviderApiError'
+		super(message ?? `${provider} API error ${status}: ${body}`);
+		this.name = "ProviderApiError";
 	}
 }
 
 /** Raised when a requested resource doesn't exist. */
 export class NotFoundError extends Error {
 	constructor(resource: string, identifier: string) {
-		super(`${resource} not found: ${identifier}`)
-		this.name = 'NotFoundError'
+		super(`${resource} not found: ${identifier}`);
+		this.name = "NotFoundError";
 	}
 }
 
@@ -25,10 +25,10 @@ export class NotFoundError extends Error {
 export class MissingConfigError extends Error {
 	constructor(
 		public readonly variable: string,
-		public readonly forAdapter: string,
+		public readonly forAdapter: string
 	) {
-		super(`Missing required env var "${variable}" for ${forAdapter} adapter`)
-		this.name = 'MissingConfigError'
+		super(`Missing required env var "${variable}" for ${forAdapter} adapter`);
+		this.name = "MissingConfigError";
 	}
 }
 
@@ -42,14 +42,14 @@ export class MissingConfigError extends Error {
 export class PostmanPlanLimitError extends ProviderApiError {
 	constructor(
 		public readonly limit: string,
-		body: string,
+		body: string
 	) {
 		super(
-			'postman',
+			"postman",
 			400,
 			body,
-			`Postman plan limit reached: ${limit}. Upgrade your Postman plan to enable this feature.`,
-		)
-		this.name = 'PostmanPlanLimitError'
+			`Postman plan limit reached: ${limit}. Upgrade your Postman plan to enable this feature.`
+		);
+		this.name = "PostmanPlanLimitError";
 	}
 }

@@ -1,9 +1,9 @@
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath } from "node:url";
 
-import { base, packageJson, typescript } from '@theholocron/eslint-config'
-import { next } from '@theholocron/eslint-config/next'
-import { react } from '@theholocron/eslint-config/react'
-import { vitest } from '@theholocron/eslint-config/vitest'
+import { base, packageJson, typescript } from "@theholocron/eslint-config";
+import { next } from "@theholocron/eslint-config/next";
+import { react } from "@theholocron/eslint-config/react";
+import { vitest } from "@theholocron/eslint-config/vitest";
 
 // Holocron's `nextApp()` bundle without its Storybook and Cypress parts: this app has neither.
 export default [
@@ -17,13 +17,13 @@ export default [
 	// pre-commit hook lints from the repository root, where several configs apply and the parser cannot choose.
 	{
 		languageOptions: {
-			parserOptions: { tsconfigRootDir: fileURLToPath(new URL('.', import.meta.url)) },
+			parserOptions: { tsconfigRootDir: fileURLToPath(new URL(".", import.meta.url)) },
 		},
 	},
 	// Holocron's react() does not set the version, and the plugin warns on every run without it.
-	{ settings: { react: { version: 'detect' } } },
+	{ settings: { react: { version: "detect" } } },
 	// The Next.js rules look for the app (`app/`) next to where `eslint` was started; from the repository root that is the wrong folder.
-	{ settings: { next: { rootDir: fileURLToPath(new URL('.', import.meta.url)) } } },
+	{ settings: { next: { rootDir: fileURLToPath(new URL(".", import.meta.url)) } } },
 	// Next.js writes `next-env.d.ts` itself (with a triple-slash reference) on every `next dev` and `next build`.
-	{ ignores: ['next-env.d.ts'] },
-]
+	{ ignores: ["next-env.d.ts"] },
+];

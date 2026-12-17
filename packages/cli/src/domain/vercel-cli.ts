@@ -16,8 +16,8 @@ export interface VercelCliProvisioner {
 	 * Neon API for downstream operations (branches, queries, etc.).
 	 */
 	installNeon(input: {
-		name: string
-		plan: string
-		envs: ReadonlyArray<'production' | 'preview' | 'development'>
-	}): Promise<void>
+		name: string;
+		plan: string;
+		envs: ReadonlyArray<"production" | "preview" | "development">;
+	}): Promise<void>;
 }

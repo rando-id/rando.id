@@ -38,15 +38,15 @@ Downstream consumers narrow / widen:
 
 ```ts
 // packages/api-client/src/contract.ts
-import type { ContactRow } from '@rando/db/schema'
-export type ContactResponse = Omit<ContactRow, 'userId' | 'deletedAt'>
-export type CreateContactRequest = Pick<NewContact, 'name' | 'lat' | 'lng'>
+import type { ContactRow } from "@rando/db/schema";
+export type ContactResponse = Omit<ContactRow, "userId" | "deletedAt">;
+export type CreateContactRequest = Pick<NewContact, "name" | "lat" | "lng">;
 
 // apps/web/src/features/contacts/types.ts
-import type { ContactResponse } from '@rando/api-client'
+import type { ContactResponse } from "@rando/api-client";
 export interface ContactCardProps {
-    contact: ContactResponse
-    onEdit: () => void
+  contact: ContactResponse;
+  onEdit: () => void;
 }
 ```
 

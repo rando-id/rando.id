@@ -2,11 +2,11 @@
 // is converted, /v1/openapi.json will generate from the same contract
 // the client + handlers share — no drift possible at the type level.
 
-import { contract } from '@rando/api-client'
-import { createNextHandler } from '@ts-rest/serverless/next'
+import { contract } from "@rando/api-client";
+import { createNextHandler } from "@ts-rest/serverless/next";
 
 // Edge runtime: cold-start is meaningfully faster for a health probe.
-export const runtime = 'edge'
+export const runtime = "edge";
 
 const handler = createNextHandler(
 	{ health: contract.health },
@@ -15,13 +15,13 @@ const handler = createNextHandler(
 			status: 200,
 			body: {
 				ok: true,
-				service: 'rando-api',
-				version: '0.0.0',
+				service: "rando-api",
+				version: "0.0.0",
 				timestamp: new Date().toISOString(),
 			},
 		}),
 	},
-	{ handlerType: 'app-router' },
-)
+	{ handlerType: "app-router" }
+);
 
-export { handler as GET }
+export { handler as GET };

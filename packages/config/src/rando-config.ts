@@ -18,7 +18,7 @@
 // type without dragging in the CLI's runtime dependencies. The CLI's
 // `loadSetupConfig` (file I/O) imports from here.
 
-import { z } from 'zod'
+import { z } from "zod";
 
 export const SetupConfigSchema = z.object({
 	/** JSON Schema reference for IDE autocomplete. Ignored at parse time. */
@@ -36,11 +36,11 @@ export const SetupConfigSchema = z.object({
 	 */
 	tunnel: z
 		.object({
-			kind: z.enum(['cloudflare']).default('cloudflare'),
+			kind: z.enum(["cloudflare"]).default("cloudflare"),
 			/** Tunnel name (created if absent). */
-			name: z.string().min(1).default('rando-dev'),
+			name: z.string().min(1).default("rando-dev"),
 		})
-		.default({ kind: 'cloudflare', name: 'rando-dev' }),
+		.default({ kind: "cloudflare", name: "rando-dev" }),
 
 	/**
 	 * GitHub logins that `rando vc codeowners` writes into the `*` rule of
@@ -58,16 +58,16 @@ export const SetupConfigSchema = z.object({
 	 */
 	dns: z
 		.object({
-			kind: z.enum(['cloudflare']).default('cloudflare'),
+			kind: z.enum(["cloudflare"]).default("cloudflare"),
 		})
-		.default({ kind: 'cloudflare' }),
+		.default({ kind: "cloudflare" }),
 
 	/** Deploy / hosting vendor. */
 	deploy: z
 		.object({
-			kind: z.enum(['vercel']).default('vercel'),
+			kind: z.enum(["vercel"]).default("vercel"),
 		})
-		.default({ kind: 'vercel' }),
+		.default({ kind: "vercel" }),
 
 	/**
 	 * Version-control hosting vendor. Used by `rando vc setup` to know which
@@ -77,9 +77,9 @@ export const SetupConfigSchema = z.object({
 	 */
 	vc: z
 		.object({
-			kind: z.enum(['github']).default('github'),
+			kind: z.enum(["github"]).default("github"),
 		})
-		.default({ kind: 'github' }),
+		.default({ kind: "github" }),
 
 	/** Apex domains for each domain group. */
 	domains: z.object({
@@ -105,7 +105,7 @@ export const SetupConfigSchema = z.object({
 				 * this. Staging always uses the `staging-<name>` subdomain pattern.
 				 */
 				prodApex: z.boolean().default(false),
-			}),
+			})
 		)
 		.min(1),
 
@@ -121,7 +121,7 @@ export const SetupConfigSchema = z.object({
 	 */
 	tracker: z
 		.object({
-			kind: z.enum(['github']).default('github'),
+			kind: z.enum(["github"]).default("github"),
 			/**
 			 * Branches where the picker always prompts, ignoring any cached
 			 * key. Feature-branch caching makes sense (one ticket per
@@ -130,7 +130,7 @@ export const SetupConfigSchema = z.object({
 			 * these as "always reset" so a stale cache from weeks ago
 			 * doesn't silently get re-applied.
 			 */
-			protectedBranches: z.array(z.string().min(1)).default(['main', 'master']),
+			protectedBranches: z.array(z.string().min(1)).default(["main", "master"]),
 			/** Required when kind is "github". Defaults give sensible label names. */
 			github: z
 				.object({
@@ -141,18 +141,18 @@ export const SetupConfigSchema = z.object({
 					 */
 					labels: z
 						.object({
-							inProgress: z.string().min(1).default('status:in-progress'),
-							inReview: z.string().min(1).default('status:in-review'),
+							inProgress: z.string().min(1).default("status:in-progress"),
+							inReview: z.string().min(1).default("status:in-review"),
 						})
 						.default({
-							inProgress: 'status:in-progress',
-							inReview: 'status:in-review',
+							inProgress: "status:in-progress",
+							inReview: "status:in-review",
 						}),
 				})
 				.default({
 					labels: {
-						inProgress: 'status:in-progress',
-						inReview: 'status:in-review',
+						inProgress: "status:in-progress",
+						inReview: "status:in-review",
 					},
 				}),
 		})
@@ -170,14 +170,14 @@ export const SetupConfigSchema = z.object({
 	 */
 	db: z
 		.object({
-			kind: z.enum(['neon']).default('neon'),
-			managedBy: z.enum(['standalone', 'vercel']).default('standalone'),
+			kind: z.enum(["neon"]).default("neon"),
+			managedBy: z.enum(["standalone", "vercel"]).default("standalone"),
 			/**
 			 * Vercel marketplace plan for `vercel install neon`. Vercel
 			 * versioned these (`free` → `free_v3` etc.) — keep this in sync
 			 * with the upstream marketplace.
 			 */
-			plan: z.string().min(1).default('free_v3'),
+			plan: z.string().min(1).default("free_v3"),
 		})
 		.optional(),
 
@@ -193,7 +193,7 @@ export const SetupConfigSchema = z.object({
 		.object({
 			api: z
 				.object({
-					kind: z.enum(['postman']).default('postman'),
+					kind: z.enum(["postman"]).default("postman"),
 					workspaceId: z.string().min(1).optional(),
 					/** Collection name shown in Postman. Defaults to "Rando API". */
 					collectionName: z.string().min(1).optional(),
@@ -225,7 +225,7 @@ export const SetupConfigSchema = z.object({
 	 */
 	secrets: z
 		.object({
-			kind: z.enum(['1password']).default('1password'),
+			kind: z.enum(["1password"]).default("1password"),
 			/**
 			 * 1Password account UUID — passed as --account on every `op`
 			 * call so commands always target the right account, even when
@@ -239,7 +239,7 @@ export const SetupConfigSchema = z.object({
 			 * references against a Vault (not an Environment — those
 			 * don't have fields).
 			 */
-			field: z.string().min(1).default('credential'),
+			field: z.string().min(1).default("credential"),
 			/**
 			 * 1Password Environment IDs per deploy environment. `local` is
 			 * required since it's the default for everyday dev work;
@@ -253,10 +253,10 @@ export const SetupConfigSchema = z.object({
 			}),
 		})
 		.optional(),
-})
+});
 
 /** Valid env names for the `secrets.environments` block. */
-export type SecretsEnv = 'local' | 'staging' | 'prod'
-export const ALL_SECRETS_ENVS: SecretsEnv[] = ['local', 'staging', 'prod']
+export type SecretsEnv = "local" | "staging" | "prod";
+export const ALL_SECRETS_ENVS: SecretsEnv[] = ["local", "staging", "prod"];
 
-export type SetupConfig = z.infer<typeof SetupConfigSchema>
+export type SetupConfig = z.infer<typeof SetupConfigSchema>;

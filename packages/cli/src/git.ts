@@ -6,7 +6,7 @@
 // HEAD, not a git repo, missing config) and return null. Callers decide
 // whether absence is a real problem.
 
-import { execFileSync } from 'node:child_process'
+import { execFileSync } from "node:child_process";
 
 export interface GitRunner {
 	/**
@@ -15,27 +15,27 @@ export interface GitRunner {
 	 * or "detached HEAD" — all of which are recoverable from the CLI's
 	 * point of view).
 	 */
-	run(args: string[]): string | null
+	run(args: string[]): string | null;
 }
 
 export const defaultGitRunner: GitRunner = {
 	run(args) {
 		try {
-			return execFileSync('git', args, {
-				encoding: 'utf-8',
-				stdio: ['ignore', 'pipe', 'ignore'],
-			}).trim()
+			return execFileSync("git", args, {
+				encoding: "utf-8",
+				stdio: ["ignore", "pipe", "ignore"],
+			}).trim();
 		} catch {
-			return null
+			return null;
 		}
 	},
-}
+};
 
 /** Current branch name, or null if detached / not in a repo. */
 export function getCurrentBranch(git: GitRunner = defaultGitRunner): string | null {
-	const out = git.run(['rev-parse', '--abbrev-ref', 'HEAD'])
-	if (!out || out === 'HEAD') return null
-	return out
+	const out = git.run(["rev-parse", "--abbrev-ref", "HEAD"]);
+	if (!out || out === "HEAD") return null;
+	return out;
 }
 
 /**
@@ -45,36 +45,32 @@ export function getCurrentBranch(git: GitRunner = defaultGitRunner): string | nu
  * if nothing is set.
  */
 export function getCachedJiraKey(branch: string, git: GitRunner = defaultGitRunner): string | null {
-	return git.run(['config', `branch.${branch}.jira-key`])
+	return git.run(["config", `branch.${branch}.jira-key`]);
 }
 
 /** Persist a ticket key (or the "skip" sentinel) for a branch. */
-export function setCachedJiraKey(
-	branch: string,
-	key: string,
-	git: GitRunner = defaultGitRunner,
-): void {
+export function setCachedJiraKey(branch: string, key: string, git: GitRunner = defaultGitRunner): void {
 	// Use --replace-all so a second call overwrites instead of appending a
 	// second value (which `git config` would otherwise complain about).
-	git.run(['config', '--replace-all', `branch.${branch}.jira-key`, key])
+	git.run(["config", "--replace-all", `branch.${branch}.jira-key`, key]);
 }
 
 /** Remove the cached ticket key for a branch. */
 export function unsetCachedJiraKey(branch: string, git: GitRunner = defaultGitRunner): void {
-	git.run(['config', '--unset', `branch.${branch}.jira-key`])
+	git.run(["config", "--unset", `branch.${branch}.jira-key`]);
 }
 
 /** Sentinel value stored in git config when the user opts out for a branch. */
-export const JIRA_SKIP_SENTINEL = 'skip'
+export const JIRA_SKIP_SENTINEL = "skip";
 
 export interface GitCommit {
-	sha: string
+	sha: string;
 	/** ISO 8601 author date. */
-	date: string
+	date: string;
 	/** First line of the message. */
-	subject: string
+	subject: string;
 	/** Everything after the subject; '' if the commit has no body. */
-	body: string
+	body: string;
 }
 
 /**
@@ -87,28 +83,28 @@ export interface GitCommit {
  */
 export function listCommits(
 	input: { branch?: string; since?: string; limit?: number; range?: string },
-	git: GitRunner = defaultGitRunner,
+	git: GitRunner = defaultGitRunner
 ): GitCommit[] {
 	// ASCII record separators so commit subjects with newlines or pipes
 	// can't break the parser.
-	const FIELD = '\x1f' // unit separator
-	const RECORD = '\x1e' // record separator
-	const format = `%H${FIELD}%aI${FIELD}%s${FIELD}%b${RECORD}`
-	const args = ['log', '--first-parent', `--pretty=format:${format}`]
-	if (input.limit) args.push(`-n`, String(input.limit))
-	if (input.range) args.push(input.range)
-	else if (input.since) args.push(`${input.since}..HEAD`)
-	else if (input.branch) args.push(input.branch)
-	const raw = git.run(args)
-	if (!raw) return []
+	const FIELD = "\x1f"; // unit separator
+	const RECORD = "\x1e"; // record separator
+	const format = `%H${FIELD}%aI${FIELD}%s${FIELD}%b${RECORD}`;
+	const args = ["log", "--first-parent", `--pretty=format:${format}`];
+	if (input.limit) args.push(`-n`, String(input.limit));
+	if (input.range) args.push(input.range);
+	else if (input.since) args.push(`${input.since}..HEAD`);
+	else if (input.branch) args.push(input.branch);
+	const raw = git.run(args);
+	if (!raw) return [];
 	return raw
 		.split(RECORD)
 		.map((r) => r.trim())
 		.filter((r) => r.length > 0)
 		.map((record): GitCommit => {
-			const [sha = '', date = '', subject = '', body = ''] = record.split(FIELD)
-			return { sha, date, subject, body: body.trim() }
-		})
+			const [sha = "", date = "", subject = "", body = ""] = record.split(FIELD);
+			return { sha, date, subject, body: body.trim() };
+		});
 }
 
 /**
@@ -126,18 +122,18 @@ export function listCommits(
  * kept as a back-compat alias for any existing history.
  */
 export function parseJiraRefs(message: string): string[] {
-	const keys: string[] = []
-	for (const line of message.split('\n')) {
-		const m = line.match(/^\s*(?:Fixes|Closes|Resolves|Refs):\s*(.+?)\s*$/i)
-		if (!m) continue
-		for (const part of (m[1] ?? '').split(/[,\s]+/)) {
-			const trimmed = part.trim()
+	const keys: string[] = [];
+	for (const line of message.split("\n")) {
+		const m = line.match(/^\s*(?:Fixes|Closes|Resolves|Refs):\s*(.+?)\s*$/i);
+		if (!m) continue;
+		for (const part of (m[1] ?? "").split(/[,\s]+/)) {
+			const trimmed = part.trim();
 			if (/^#\d+$/.test(trimmed) || /^[A-Z][A-Z0-9_]*-\d+$/.test(trimmed)) {
-				keys.push(trimmed)
+				keys.push(trimmed);
 			}
 		}
 	}
-	return keys
+	return keys;
 }
 
 /**
@@ -161,23 +157,23 @@ export function lintCommitMessage(message: string): { ok: true } | { ok: false; 
 	// injects helpers into the editor file that aren't part of the
 	// final commit.
 	const stripped = message
-		.split('\n')
-		.filter((l) => !l.startsWith('#'))
-		.join('\n')
-		.trim()
+		.split("\n")
+		.filter((l) => !l.startsWith("#"))
+		.join("\n")
+		.trim();
 	if (!stripped) {
-		return { ok: false, reason: 'commit message is empty' }
+		return { ok: false, reason: "commit message is empty" };
 	}
-	const subject = stripped.split('\n')[0] ?? ''
+	const subject = stripped.split("\n")[0] ?? "";
 	// Merge / revert auto-messages: pass.
-	if (/^Merge (branch|pull request|remote-tracking)/i.test(subject)) return { ok: true }
-	if (/^Revert "/.test(subject)) return { ok: true }
+	if (/^Merge (branch|pull request|remote-tracking)/i.test(subject)) return { ok: true };
+	if (/^Revert "/.test(subject)) return { ok: true };
 	// GitHub squash-merge default: subject ends with `(#N)`.
-	if (/\(#\d+\)\s*$/.test(subject)) return { ok: true }
+	if (/\(#\d+\)\s*$/.test(subject)) return { ok: true };
 	// Explicit Fixes/Closes/Resolves/Refs footer.
-	if (parseJiraRefs(stripped).length > 0) return { ok: true }
+	if (parseJiraRefs(stripped).length > 0) return { ok: true };
 	return {
 		ok: false,
-		reason: 'commit message has no issue reference. Add a `Fixes: #N` / `Closes: #N` footer (preferred — auto-closes the issue on merge), or run `rando issues pick` to cache a key for this branch and re-commit.',
-	}
+		reason: "commit message has no issue reference. Add a `Fixes: #N` / `Closes: #N` footer (preferred — auto-closes the issue on merge), or run `rando issues pick` to cache a key for this branch and re-commit.",
+	};
 }
