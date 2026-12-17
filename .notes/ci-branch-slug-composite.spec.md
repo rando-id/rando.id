@@ -58,27 +58,27 @@ name: Branch slug
 description: Convert a branch name to a DNS-safe slug, matching slugifyBranch in packages/cli/src/commands/deploy.ts.
 
 inputs:
-    branch:
-        description: Branch name (typically `github.head_ref`).
-        required: true
+  branch:
+    description: Branch name (typically `github.head_ref`).
+    required: true
 
 outputs:
-    slug:
-        description: DNS-safe slug — lowercase, `[^a-z0-9]+` collapsed to `-`, leading/trailing `-` stripped.
-        value: ${{ steps.compute.outputs.slug }}
+  slug:
+    description: DNS-safe slug — lowercase, `[^a-z0-9]+` collapsed to `-`, leading/trailing `-` stripped.
+    value: ${{ steps.compute.outputs.slug }}
 
 runs:
-    using: composite
-    steps:
-        - id: compute
-          shell: bash
-          env:
-              BRANCH: ${{ inputs.branch }}
-          run: |
-              SLUG=$(printf '%s' "$BRANCH" \
-                | tr '[:upper:]' '[:lower:]' \
-                | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
-              echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
+  using: composite
+  steps:
+    - id: compute
+      shell: bash
+      env:
+        BRANCH: ${{ inputs.branch }}
+      run: |
+        SLUG=$(printf '%s' "$BRANCH" \
+          | tr '[:upper:]' '[:lower:]' \
+          | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
+        echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
 ```
 
 Branch input goes through `env:` (not template interpolation), matching

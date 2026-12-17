@@ -69,7 +69,7 @@ Postman.
   the probe becoming conditional on `kind === 'postman'`.
 - **One env-var rename if we ever drop Postman.** `POSTMAN_API_KEY` is
   baked into 1Password Environments + `.env.example`. Swap-out is config
-    - secret-store work, not just code.
+  - secret-store work, not just code.
 
 ## What would make us reconsider
 

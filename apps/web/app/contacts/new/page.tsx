@@ -1,5 +1,5 @@
-import { NewContactForm } from '../../../src/features/contacts/NewContactForm'
+import { NewContactForm } from "../../../src/features/contacts/NewContactForm";
 
 export default function Page() {
-	return <NewContactForm />
+	return <NewContactForm />;
 }

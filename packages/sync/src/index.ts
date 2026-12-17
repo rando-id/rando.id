@@ -2,4 +2,4 @@
 // (@powersync/web) and native (@powersync/react-native); platform-specific
 // glue lives in apps/{web,native}, while this package owns the schema mirror
 // and shared types.
-export * from './schema'
+export * from "./schema";

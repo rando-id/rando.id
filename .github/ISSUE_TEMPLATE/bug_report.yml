@@ -1,7 +1,7 @@
 name: Bug report
 description: Something's broken or behaving unexpectedly.
-title: '[bug]: '
-labels: ['bug']
+title: "[bug]: "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
@@ -37,7 +37,7 @@ body:
     id: expected
     attributes:
       label: Expected behavior
-      placeholder: 'rando should write the value from 1P verbatim.'
+      placeholder: "rando should write the value from 1P verbatim."
     validations:
       required: true
 
@@ -53,8 +53,8 @@ body:
     id: area
     attributes:
       label: Area
-      description: 'Which surface? CLI / web / admin / api / native / infra.'
-      placeholder: 'cli'
+      description: "Which surface? CLI / web / admin / api / native / infra."
+      placeholder: "cli"
     validations:
       required: true
 
@@ -63,7 +63,7 @@ body:
     attributes:
       label: Commit / branch
       description: Output of `git rev-parse HEAD` or the branch you're on.
-      placeholder: 'main @ abc1234'
+      placeholder: "main @ abc1234"
 
   - type: textarea
     id: environment

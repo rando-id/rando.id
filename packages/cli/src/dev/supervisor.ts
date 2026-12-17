@@ -6,22 +6,22 @@
 // The `Spawner` interface is injected so tests can drive the supervisor
 // with fake processes — no real `child_process.spawn` calls in unit tests.
 
-import { spawn as nodeSpawn } from 'node:child_process'
-import type { Readable } from 'node:stream'
-import type { Io, IoColors } from '../output'
-import { assignColors, makeLineBuffer, type ColorKey } from './log-mux'
+import { spawn as nodeSpawn } from "node:child_process";
+import type { Readable } from "node:stream";
+import type { Io, IoColors } from "../output";
+import { assignColors, makeLineBuffer, type ColorKey } from "./log-mux";
 
 export interface ChildSpec {
 	/** Display name used as the log prefix. */
-	name: string
+	name: string;
 	/** Executable to run. */
-	command: string
+	command: string;
 	/** Argv passed to `command`. */
-	args: string[]
+	args: string[];
 	/** Working directory; defaults to current cwd. */
-	cwd?: string
+	cwd?: string;
 	/** Env overrides; merged onto process.env. */
-	env?: Record<string, string>
+	env?: Record<string, string>;
 }
 
 /**
@@ -29,27 +29,27 @@ export interface ChildSpec {
  * so tests can implement it without dragging in the full Node API.
  */
 export interface SupervisedProcess {
-	pid?: number
-	stdout: Readable | null
-	stderr: Readable | null
-	kill(signal?: NodeJS.Signals): boolean
-	on(event: 'exit', listener: (code: number | null, signal: NodeJS.Signals | null) => void): this
+	pid?: number;
+	stdout: Readable | null;
+	stderr: Readable | null;
+	kill(signal?: NodeJS.Signals): boolean;
+	on(event: "exit", listener: (code: number | null, signal: NodeJS.Signals | null) => void): this;
 }
 
-export type Spawner = (spec: ChildSpec) => SupervisedProcess
+export type Spawner = (spec: ChildSpec) => SupervisedProcess;
 
 export const defaultSpawner: Spawner = (spec) =>
 	nodeSpawn(spec.command, spec.args, {
 		cwd: spec.cwd,
 		env: { ...process.env, ...(spec.env ?? {}) },
-		stdio: ['ignore', 'pipe', 'pipe'],
-	}) as unknown as SupervisedProcess
+		stdio: ["ignore", "pipe", "pipe"],
+	}) as unknown as SupervisedProcess;
 
 /** Result of running the supervisor — caller exits with this code. */
 export interface SupervisorExit {
-	code: number
+	code: number;
 	/** Map of child name → its exit code (null if killed by signal). */
-	exits: Record<string, number | null>
+	exits: Record<string, number | null>;
 }
 
 /**
@@ -60,79 +60,77 @@ export interface SupervisorExit {
 export async function runSupervisor(
 	io: Io,
 	children: ChildSpec[],
-	options: { spawner?: Spawner } = {},
+	options: { spawner?: Spawner } = {}
 ): Promise<SupervisorExit> {
-	const spawner = options.spawner ?? defaultSpawner
-	const colors = io.colors
-	const prefixWidth = Math.max(...children.map((c) => c.name.length))
-	const colorMap = assignColors(children.map((c) => c.name))
+	const spawner = options.spawner ?? defaultSpawner;
+	const colors = io.colors;
+	const prefixWidth = Math.max(...children.map((c) => c.name.length));
+	const colorMap = assignColors(children.map((c) => c.name));
 
-	const procs: Array<{ spec: ChildSpec; child: SupervisedProcess }> = []
-	const exits: Record<string, number | null> = {}
-	let tearingDown = false
+	const procs: Array<{ spec: ChildSpec; child: SupervisedProcess }> = [];
+	const exits: Record<string, number | null> = {};
+	let tearingDown = false;
 
 	const teardown = () => {
-		if (tearingDown) return
-		tearingDown = true
+		if (tearingDown) return;
+		tearingDown = true;
 		for (const { child, spec } of procs) {
 			if (!(spec.name in exits)) {
 				try {
-					child.kill('SIGTERM')
+					child.kill("SIGTERM");
 				} catch {
 					// child may already be gone — ignore
 				}
 			}
 		}
-	}
+	};
 
 	const sigintHandler = () => {
-		io.stdout(colors.hint('\n^C — shutting down…'))
-		teardown()
-	}
-	const sigtermHandler = () => teardown()
-	process.on('SIGINT', sigintHandler)
-	process.on('SIGTERM', sigtermHandler)
+		io.stdout(colors.hint("\n^C — shutting down…"));
+		teardown();
+	};
+	const sigtermHandler = () => teardown();
+	process.on("SIGINT", sigintHandler);
+	process.on("SIGTERM", sigtermHandler);
 
 	try {
 		for (const spec of children) {
-			const child = spawner(spec)
-			procs.push({ spec, child })
-			wireLogStream(child.stdout, spec.name, colors, colorMap, prefixWidth, io)
-			wireLogStream(child.stderr, spec.name, colors, colorMap, prefixWidth, io)
+			const child = spawner(spec);
+			procs.push({ spec, child });
+			wireLogStream(child.stdout, spec.name, colors, colorMap, prefixWidth, io);
+			wireLogStream(child.stderr, spec.name, colors, colorMap, prefixWidth, io);
 			io.stdout(
-				`${colors.hint(`[${spec.name.padEnd(prefixWidth)}]`)} ${colors.hint(`spawned (pid ${child.pid ?? '?'})`)}`,
-			)
+				`${colors.hint(`[${spec.name.padEnd(prefixWidth)}]`)} ${colors.hint(`spawned (pid ${child.pid ?? "?"})`)}`
+			);
 		}
 
 		await Promise.all(
 			procs.map(
 				({ spec, child }) =>
 					new Promise<void>((resolve) => {
-						child.on('exit', (code, signal) => {
-							exits[spec.name] = code
+						child.on("exit", (code, signal) => {
+							exits[spec.name] = code;
 							const summary = signal
 								? colors.warn(`exited (${signal})`)
 								: code === 0
-									? colors.success('exited (0)')
-									: colors.error(`exited (${code})`)
-							io.stdout(
-								`${colors.hint(`[${spec.name.padEnd(prefixWidth)}]`)} ${summary}`,
-							)
+									? colors.success("exited (0)")
+									: colors.error(`exited (${code})`);
+							io.stdout(`${colors.hint(`[${spec.name.padEnd(prefixWidth)}]`)} ${summary}`);
 							// First unexpected exit triggers teardown of the rest so we
 							// don't leave orphaned processes running.
-							if (!tearingDown && code !== 0) teardown()
-							resolve()
-						})
-					}),
-			),
-		)
+							if (!tearingDown && code !== 0) teardown();
+							resolve();
+						});
+					})
+			)
+		);
 	} finally {
-		process.off('SIGINT', sigintHandler)
-		process.off('SIGTERM', sigtermHandler)
+		process.off("SIGINT", sigintHandler);
+		process.off("SIGTERM", sigtermHandler);
 	}
 
-	const anyFailed = Object.values(exits).some((c) => c !== 0)
-	return { code: anyFailed ? 1 : 0, exits }
+	const anyFailed = Object.values(exits).some((c) => c !== 0);
+	return { code: anyFailed ? 1 : 0, exits };
 }
 
 function wireLogStream(
@@ -141,11 +139,11 @@ function wireLogStream(
 	colors: IoColors,
 	colorMap: Map<string, ColorKey>,
 	prefixWidth: number,
-	io: Io,
+	io: Io
 ): void {
-	if (!stream) return
-	const colorKey = colorMap.get(name) ?? 'hint'
-	const buffer = makeLineBuffer(name, colors, colorKey, prefixWidth, (line) => io.stdout(line))
-	stream.on('data', (chunk: Buffer) => buffer.write(chunk))
-	stream.on('end', () => buffer.flush())
+	if (!stream) return;
+	const colorKey = colorMap.get(name) ?? "hint";
+	const buffer = makeLineBuffer(name, colors, colorKey, prefixWidth, (line) => io.stdout(line));
+	stream.on("data", (chunk: Buffer) => buffer.write(chunk));
+	stream.on("end", () => buffer.flush());
 }

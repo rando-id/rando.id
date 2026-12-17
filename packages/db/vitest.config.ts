@@ -1,36 +1,36 @@
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	test: {
-		environment: 'node',
+		environment: "node",
 		globals: false,
 		// PostGIS-dependent tests are slow (real Postgres + migrations) so
 		// we keep them serialized and give them a generous timeout.
-		pool: 'forks',
+		pool: "forks",
 		maxWorkers: 1,
 		testTimeout: 30_000,
 		hookTimeout: 60_000,
 		coverage: {
-			provider: 'v8',
-			reporter: ['text', 'lcov', 'html', 'json-summary', 'cobertura'],
-			include: ['src/**/*.ts'],
+			provider: "v8",
+			reporter: ["text", "lcov", "html", "json-summary", "cobertura"],
+			include: ["src/**/*.ts"],
 			exclude: [
-				'src/**/__tests__/**',
-				'src/**/*.test.ts',
-				'src/**/*.d.ts',
+				"src/**/__tests__/**",
+				"src/**/*.test.ts",
+				"src/**/*.d.ts",
 				// Standalone scripts run via tsx, not imported by tests.
-				'src/migrate.ts',
-				'src/seed.ts',
-				'src/reset.ts',
-				'src/load-env.ts',
+				"src/migrate.ts",
+				"src/seed.ts",
+				"src/reset.ts",
+				"src/load-env.ts",
 				// Type-only / barrel.
-				'src/index.ts',
-				'src/types.ts',
+				"src/index.ts",
+				"src/types.ts",
 				// Vitest 4+ counts the branches of a file no test loads (v3 counted
 				// none), so without a database, where queries.test.ts is skipped,
 				// queries.ts would drag the 95% branch floor down. Leave it out of
 				// the report exactly then; with a database it is measured in full.
-				...(process.env.DATABASE_URL_TEST ? [] : ['src/queries.ts']),
+				...(process.env.DATABASE_URL_TEST ? [] : ["src/queries.ts"]),
 			],
 			// queries.test.ts skips entirely without DATABASE_URL_TEST, so the
 			// floor depends on whether the integration run is active.
@@ -46,4 +46,4 @@ export default defineConfig({
 				: { lines: 40, functions: 5, branches: 95, statements: 40 },
 		},
 	},
-})
+});

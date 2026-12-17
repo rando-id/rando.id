@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: 'Force-push main onto staging (overwrites divergent commits)'
+        description: "Force-push main onto staging (overwrites divergent commits)"
         required: false
         type: boolean
         default: false

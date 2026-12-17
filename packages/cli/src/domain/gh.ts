@@ -16,7 +16,7 @@ export interface GhProvider {
 	 * clear "run `gh auth login`" hint instead of a cryptic process-
 	 * exit code.
 	 */
-	whoami(): Promise<{ login: string }>
+	whoami(): Promise<{ login: string }>;
 
 	/**
 	 * Set a GitHub Actions repo secret. Idempotent — `gh` creates the
@@ -24,5 +24,5 @@ export interface GhProvider {
 	 * Returns the action taken so the CLI can print "created" vs
 	 * "updated" — `gh` itself only prints "Set Actions secret X".
 	 */
-	setRepoSecret(input: { repo: string; name: string; value: string }): Promise<void>
+	setRepoSecret(input: { repo: string; name: string; value: string }): Promise<void>;
 }

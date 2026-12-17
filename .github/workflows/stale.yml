@@ -15,7 +15,7 @@ name: Stale automation
 on:
   schedule:
     # Daily at 06:30 UTC — staggered from CodeQL + Scorecard slots.
-    - cron: '30 6 * * *'
+    - cron: "30 6 * * *"
   workflow_dispatch:
 
 permissions:

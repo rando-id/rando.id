@@ -52,42 +52,42 @@ catalog'd versions:
 
 ```yaml
 packages:
-    - 'apps/*'
-    - 'packages/*'
+  - "apps/*"
+  - "packages/*"
 
 catalog:
-    # Type checker — shared across every TS/TSX workspace.
-    typescript: ^5.7.2
+  # Type checker — shared across every TS/TSX workspace.
+  typescript: ^5.7.2
 
-    # Test runner + coverage — must move in lockstep.
-    vitest: ^2.1.9
-    '@vitest/coverage-v8': ^2.1.9
+  # Test runner + coverage — must move in lockstep.
+  vitest: ^2.1.9
+  "@vitest/coverage-v8": ^2.1.9
 
-    # Lint + Node typings.
-    eslint: ^9.39.4
-    '@types/node': ^22.19.19
+  # Lint + Node typings.
+  eslint: ^9.39.4
+  "@types/node": ^22.19.19
 
-    # TypeScript script runner.
-    tsx: ^4.20.6
+  # TypeScript script runner.
+  tsx: ^4.20.6
 
-    # React typings — kept in catalog because every React-using
-    # workspace needs them in lockstep with the runtime React version.
-    '@types/react': ^19.2.3
-    '@types/react-dom': ^19.2.3
+  # React typings — kept in catalog because every React-using
+  # workspace needs them in lockstep with the runtime React version.
+  "@types/react": ^19.2.3
+  "@types/react-dom": ^19.2.3
 
-    # Runtime: shared schema validation. Version drift would mean
-    # workspaces can't trade zod schemas typesafely.
-    zod: ^3.25.76
+  # Runtime: shared schema validation. Version drift would mean
+  # workspaces can't trade zod schemas typesafely.
+  zod: ^3.25.76
 
 # Named catalogs group deps that MUST move together. Bumping any
 # member of the group requires bumping the rest — making the
 # lockstep relationship structural, not convention.
 catalogs:
-    # Tamagui's runtime + config package version-lock together; a
-    # tamagui v2 can't load a @tamagui/config v1.
-    tamagui:
-        tamagui: ^1.144.0
-        '@tamagui/config': ^1.144.0
+  # Tamagui's runtime + config package version-lock together; a
+  # tamagui v2 can't load a @tamagui/config v1.
+  tamagui:
+    tamagui: ^1.144.0
+    "@tamagui/config": ^1.144.0
 ```
 
 Each `package.json` references the catalog via the `catalog:`
@@ -95,11 +95,11 @@ keyword:
 
 ```json
 {
-    "devDependencies": {
-        "typescript": "catalog:",
-        "vitest": "catalog:",
-        "@vitest/coverage-v8": "catalog:"
-    }
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@vitest/coverage-v8": "catalog:"
+  }
 }
 ```
 

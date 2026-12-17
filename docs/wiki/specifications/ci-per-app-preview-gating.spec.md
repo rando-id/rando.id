@@ -40,12 +40,12 @@ Concretely, `branch-deploy`'s deploy step becomes:
 - name: Compute affected apps
   id: apps
   run: |
-      APPS=""
-      [ "${{ steps.changes.outputs.api }}"   = "true" ] && APPS="${APPS},api"
-      [ "${{ steps.changes.outputs.web }}"   = "true" ] && APPS="${APPS},web"
-      [ "${{ steps.changes.outputs.admin }}" = "true" ] && APPS="${APPS},admin"
-      APPS="${APPS#,}"
-      echo "list=${APPS}" >> "$GITHUB_OUTPUT"
+    APPS=""
+    [ "${{ steps.changes.outputs.api }}"   = "true" ] && APPS="${APPS},api"
+    [ "${{ steps.changes.outputs.web }}"   = "true" ] && APPS="${APPS},web"
+    [ "${{ steps.changes.outputs.admin }}" = "true" ] && APPS="${APPS},admin"
+    APPS="${APPS#,}"
+    echo "list=${APPS}" >> "$GITHUB_OUTPUT"
 
 - name: Trigger preview deploys
   if: steps.apps.outputs.list != ''

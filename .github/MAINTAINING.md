@@ -114,25 +114,25 @@ not changing scripts.
 1. Create the repo at `github.com/<owner>/rando.id`
 2. From this directory:
 
-    ```bash
-    git remote add origin git@github.com:<owner>/rando.id.git
-    git push -u origin main
-    ```
+   ```bash
+   git remote add origin git@github.com:<owner>/rando.id.git
+   git push -u origin main
+   ```
 
 3. Create the `staging` branch (Vercel needs it to exist before wiring the staging domain):
 
-    ```bash
-    git checkout -b staging && git push -u origin staging && git checkout main
-    ```
+   ```bash
+   git checkout -b staging && git push -u origin staging && git checkout main
+   ```
 
 ### Branch protection
 
 After the first CI run passes:
 
 - **Settings → Branches → Add rule** for `main` ONLY:
-    - Require a pull request before merging
-    - Require status checks to pass — pick `Lint`, `Typecheck`, and `Unit tests`
-    - Require branches to be up to date before merging
+  - Require a pull request before merging
+  - Require status checks to pass — pick `Lint`, `Typecheck`, and `Unit tests`
+  - Require branches to be up to date before merging
 
 **Do NOT add a protection rule for `staging`.** The `sync-staging.yml` workflow needs to push directly to `staging` via the default `GITHUB_TOKEN`, and PR-required rules block that path (`GITHUB_TOKEN` cannot satisfy "require a pull request before merging" — it can't open a PR to itself). Staging is a deploy trigger, NOT a review boundary. If it ever needs protection (e.g. to lock down direct human pushes), the rule must explicitly bypass for `github-actions[bot]` or use a deploy key with the protection-bypass list — but until then, leave `staging` unprotected. See [`docs/wiki/specifications/ci-staging-auto-sync.spec.md`](../docs/wiki/specifications/ci-staging-auto-sync.spec.md) for the design rationale.
 
@@ -253,15 +253,15 @@ Four file edits + one orchestrator run, no Vercel dashboard work:
 1. Add the workspace to `rando.config.json`'s `apps` array.
 2. Create `apps/<name>/vercel.json` with the standard shape:
 
-    ```json
-    {
-        "$schema": "https://openapi.vercel.sh/vercel.json",
-        "ignoreCommand": "npx -y turbo-ignore@<pinned> @rando/<name>",
-        "git": {
-            "deploymentEnabled": { "main": false, "staging": false }
-        }
-    }
-    ```
+   ```json
+   {
+     "$schema": "https://openapi.vercel.sh/vercel.json",
+     "ignoreCommand": "npx -y turbo-ignore@<pinned> @rando/<name>",
+     "git": {
+       "deploymentEnabled": { "main": false, "staging": false }
+     }
+   }
+   ```
 
 3. Update `.github/actions/changes/action.yml` so the composite emits a
    per-workspace boolean for the new app (see
@@ -270,7 +270,7 @@ Four file edits + one orchestrator run, no Vercel dashboard work:
 4. Extend `deploy-preview.yml`'s "Compute affected apps" step to
    include the new app.
 5. Run `pnpm rando infra setup` to provision Vercel project + domains
-    - 1P env-var push + native-deploy disable.
+   - 1P env-var push + native-deploy disable.
 
 ### Reading the deploy / integration-tests interaction
 
@@ -309,11 +309,11 @@ Two seams filter out PRs / pushes that don't change deployable code:
   always tears down its Vercel custom domains + Cloudflare CNAMEs,
   even if it never had a preview.
 
-    Examples of the per-app dep graph:
-    - `packages/db` change → only `api` (admin/web don't depend on db)
-    - `packages/maps` or `packages/ui` change → only `web`
-    - `packages/api-client` / `auth` / `config` change → all three
-    - `apps/admin/...` change → only `admin`
+  Examples of the per-app dep graph:
+  - `packages/db` change → only `api` (admin/web don't depend on db)
+  - `packages/maps` or `packages/ui` change → only `web`
+  - `packages/api-client` / `auth` / `config` change → all three
+  - `apps/admin/...` change → only `admin`
 
 - **Prod / staging push deploys** — each app's `vercel.json` sets
   `ignoreCommand: "npx -y turbo-ignore@<version> @rando/<app>"`. Turbo
@@ -323,14 +323,14 @@ Two seams filter out PRs / pushes that don't change deployable code:
   `packages/ui` still triggers `web` + `admin` (both depend on it);
   a change inside `.notes/**` triggers none of them.
 
-    The `turbo-ignore` version is **pinned to match the installed
-    `turbo` version** in `pnpm-lock.yaml` so the dep-graph schema
-    stays in sync. When you bump `turbo`, bump all three
-    `apps/*/vercel.json` files in the same PR. Pinning also limits
-    the supply-chain surface — `npx` runs before Vercel installs
-    `node_modules` (that's the whole point), so we can't use
-    `pnpm exec`. See `docs/wiki/specifications/ci-deploy-skip.spec.md` → "Bump policy
-    for `turbo-ignore`".
+  The `turbo-ignore` version is **pinned to match the installed
+  `turbo` version** in `pnpm-lock.yaml` so the dep-graph schema
+  stays in sync. When you bump `turbo`, bump all three
+  `apps/*/vercel.json` files in the same PR. Pinning also limits
+  the supply-chain surface — `npx` runs before Vercel installs
+  `node_modules` (that's the whole point), so we can't use
+  `pnpm exec`. See `docs/wiki/specifications/ci-deploy-skip.spec.md` → "Bump policy
+  for `turbo-ignore`".
 
 **Adding a new app workspace?** Two edits keep gating coherent:
 
@@ -464,15 +464,15 @@ staging can diverge from prod without affecting it.
 end-to-end. Manual equivalent:
 
 1. neon.tech → **Create project**
-    - Project name: `rando`
-    - Region: closest to your Vercel region (default: `us-east-2 (AWS)`)
-    - Postgres version: 16
+   - Project name: `rando`
+   - Region: closest to your Vercel region (default: `us-east-2 (AWS)`)
+   - Postgres version: 16
 2. After creation, the project comes with one branch (`main`). In the **Branches** tab, create a second branch named `staging` (source: `main`).
 3. **Enable PostGIS on both branches.** In the SQL Editor on each branch:
 
-    ```sql
-    CREATE EXTENSION IF NOT EXISTS postgis;
-    ```
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS postgis;
+   ```
 
 4. Copy each branch's **pooled** connection string from Connection Details — plug into Vercel via 1Password + `rando infrastructure setup`.
 

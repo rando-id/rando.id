@@ -4,7 +4,7 @@ services:
     container_name: rando-postgres
     restart: unless-stopped
     ports:
-      - '5432:5432'
+      - "5432:5432"
     environment:
       POSTGRES_USER: rando
       POSTGRES_PASSWORD: rando
@@ -21,9 +21,9 @@ services:
     container_name: rando-cloudflared
     restart: unless-stopped
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
-    profiles: ['tunnel']
+    profiles: ["tunnel"]
     extra_hosts:
-      - 'host.docker.internal:host-gateway'
+      - "host.docker.internal:host-gateway"
 
 volumes:
   rando-postgres-data:

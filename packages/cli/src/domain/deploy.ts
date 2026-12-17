@@ -3,34 +3,34 @@
 // the repo; env vars are scoped to environments; domains can be assigned to
 // a specific branch.
 
-export type DeployEnvScope = 'production' | 'preview' | 'development'
+export type DeployEnvScope = "production" | "preview" | "development";
 
 export interface DeployProject {
-	id: string
-	name: string
-	rootDirectory: string | null
+	id: string;
+	name: string;
+	rootDirectory: string | null;
 }
 
 export interface DeployEnvVar {
-	id: string
-	key: string
-	scopes: DeployEnvScope[]
+	id: string;
+	key: string;
+	scopes: DeployEnvScope[];
 }
 
 export interface DeployDomain {
-	name: string
-	branch: string | null
+	name: string;
+	branch: string | null;
 }
 
 /** A single deployment for a project (one per build/commit). */
 export interface Deployment {
-	id: string
+	id: string;
 	/** Vendor-assigned URL — e.g. `<project>-git-<branch>-<scope>.vercel.app`. */
-	url: string
+	url: string;
 	/** Git branch / ref this deployment was built from, if known. */
-	branch: string | null
+	branch: string | null;
 	/** Lifecycle state — provider strings normalized to a small set. */
-	state: 'queued' | 'building' | 'ready' | 'error' | 'canceled'
+	state: "queued" | "building" | "ready" | "error" | "canceled";
 }
 
 /**
@@ -45,7 +45,7 @@ export interface DeployProjectSettings {
 	 * branch). For Vercel this maps to `previewDeploymentsDisabled`.
 	 * Documented in Vercel's REST API.
 	 */
-	previewDeploymentsDisabled?: boolean
+	previewDeploymentsDisabled?: boolean;
 	/**
 	 * Master switch for git-triggered deploys (preview AND production
 	 * push). For Vercel this maps to
@@ -54,16 +54,16 @@ export interface DeployProjectSettings {
 	 * also catch production-branch pushes; if Vercel renames the
 	 * field the documented one still covers previews.
 	 */
-	gitProviderCreateDeployments?: 'enabled' | 'disabled'
+	gitProviderCreateDeployments?: "enabled" | "disabled";
 }
 
 export interface DeployProvider {
 	/** Create a new project, linking it to a GitHub repo and root directory. */
 	createProject(input: {
-		name: string
-		repo: string // "owner/name"
-		rootDirectory: string // repo-relative path, e.g. "apps/api"
-	}): Promise<DeployProject>
+		name: string;
+		repo: string; // "owner/name"
+		rootDirectory: string; // repo-relative path, e.g. "apps/api"
+	}): Promise<DeployProject>;
 
 	/**
 	 * Update vendor-native git-deploy settings on an existing project.
@@ -71,40 +71,28 @@ export interface DeployProvider {
 	 * no-op there. Returns the project as the vendor sees it after
 	 * the update.
 	 */
-	updateProjectSettings(input: {
-		projectId: string
-		settings: DeployProjectSettings
-	}): Promise<DeployProject>
+	updateProjectSettings(input: { projectId: string; settings: DeployProjectSettings }): Promise<DeployProject>;
 
 	/** List projects on this account/team. */
-	listProjects(): Promise<DeployProject[]>
+	listProjects(): Promise<DeployProject[]>;
 
 	/** Resolve a project by its human-readable name. */
-	getProjectByName(input: { name: string }): Promise<DeployProject | null>
+	getProjectByName(input: { name: string }): Promise<DeployProject | null>;
 
 	/** Set (create or overwrite) an env var on a project, scoped to environments. */
-	setEnv(input: {
-		projectId: string
-		key: string
-		value: string
-		scopes: DeployEnvScope[]
-	}): Promise<DeployEnvVar>
+	setEnv(input: { projectId: string; key: string; value: string; scopes: DeployEnvScope[] }): Promise<DeployEnvVar>;
 
 	/** List env vars on a project (values are never returned by adapters). */
-	listEnv(input: { projectId: string }): Promise<DeployEnvVar[]>
+	listEnv(input: { projectId: string }): Promise<DeployEnvVar[]>;
 
 	/** Add a custom domain to a project, optionally pinned to a specific branch. */
-	addDomain(input: {
-		projectId: string
-		hostname: string
-		branch?: string
-	}): Promise<DeployDomain>
+	addDomain(input: { projectId: string; hostname: string; branch?: string }): Promise<DeployDomain>;
 
 	/** Remove a custom domain from a project. */
-	removeDomain(input: { projectId: string; hostname: string }): Promise<void>
+	removeDomain(input: { projectId: string; hostname: string }): Promise<void>;
 
 	/** Delete an entire deploy project (deployments + env vars + domains). */
-	deleteProject(input: { projectId: string }): Promise<void>
+	deleteProject(input: { projectId: string }): Promise<void>;
 
 	/**
 	 * Trigger a new deployment for a project from a git branch. Returns
@@ -117,11 +105,11 @@ export interface DeployProvider {
 	 *   - `'production'` → the production vendor environment.
 	 */
 	triggerDeployment(input: {
-		projectId: string
-		branch: string
-		target?: 'staging' | 'production'
-	}): Promise<Deployment>
+		projectId: string;
+		branch: string;
+		target?: "staging" | "production";
+	}): Promise<Deployment>;
 
 	/** Fetch the current state of a deployment. */
-	getDeployment(input: { deploymentId: string }): Promise<Deployment>
+	getDeployment(input: { deploymentId: string }): Promise<Deployment>;
 }

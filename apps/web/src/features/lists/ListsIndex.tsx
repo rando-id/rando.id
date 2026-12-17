@@ -1,34 +1,34 @@
-'use client'
+"use client";
 
 // Lists index page. Shows a fixed "Favorites" tile (favorite=true filter
 // on contacts — not a row in the lists table) at the top, then the
 // user's custom lists, then a "+ New" button.
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { Button, Input, Text, XStack, YStack } from 'tamagui'
-import { ApiError } from '@rando/api-client'
-import { useCreateList, useFavorites, useLists } from '../contacts/hooks'
+import { useState } from "react";
+import Link from "next/link";
+import { Button, Input, Text, XStack, YStack } from "tamagui";
+import { ApiError } from "@rando/api-client";
+import { useCreateList, useFavorites, useLists } from "../contacts/hooks";
 
 export function ListsIndex() {
-	const lists = useLists()
-	const favorites = useFavorites()
-	const createMutation = useCreateList()
-	const [newName, setNewName] = useState('')
-	const [error, setError] = useState<string | null>(null)
+	const lists = useLists();
+	const favorites = useFavorites();
+	const createMutation = useCreateList();
+	const [newName, setNewName] = useState("");
+	const [error, setError] = useState<string | null>(null);
 
 	async function handleCreate() {
-		setError(null)
-		const name = newName.trim()
+		setError(null);
+		const name = newName.trim();
 		if (!name) {
-			setError('Give the list a name.')
-			return
+			setError("Give the list a name.");
+			return;
 		}
 		try {
-			await createMutation.mutateAsync({ name })
-			setNewName('')
+			await createMutation.mutateAsync({ name });
+			setNewName("");
 		} catch (e) {
-			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e))
+			setError(e instanceof ApiError ? `API ${e.status}: ${e.message}` : String(e));
 		}
 	}
 
@@ -40,7 +40,7 @@ export function ListsIndex() {
 				</Text>
 			</XStack>
 
-			<Link href="/favorites" style={{ textDecoration: 'none', color: 'inherit' }}>
+			<Link href="/favorites" style={{ textDecoration: "none", color: "inherit" }}>
 				<XStack
 					py="$3"
 					px="$4"
@@ -49,7 +49,7 @@ export function ListsIndex() {
 					borderWidth={1}
 					borderColor="$borderColor"
 					rounded="$3"
-					hoverStyle={{ bg: '$backgroundHover' }}
+					hoverStyle={{ bg: "$backgroundHover" }}
 					cursor="pointer"
 				>
 					<Text fontSize="$5">★</Text>
@@ -59,8 +59,8 @@ export function ListsIndex() {
 						</Text>
 						<Text fontSize="$2" color="$colorPress">
 							{favorites.data
-								? `${favorites.data.length} contact${favorites.data.length === 1 ? '' : 's'}`
-								: 'Loading…'}
+								? `${favorites.data.length} contact${favorites.data.length === 1 ? "" : "s"}`
+								: "Loading…"}
 						</Text>
 					</YStack>
 				</XStack>
@@ -83,7 +83,7 @@ export function ListsIndex() {
 						<Link
 							key={list.id}
 							href={`/lists/${list.id}`}
-							style={{ textDecoration: 'none', color: 'inherit' }}
+							style={{ textDecoration: "none", color: "inherit" }}
 						>
 							<XStack
 								py="$3"
@@ -93,7 +93,7 @@ export function ListsIndex() {
 								rounded="$3"
 								items="center"
 								gap="$3"
-								hoverStyle={{ bg: '$backgroundHover' }}
+								hoverStyle={{ bg: "$backgroundHover" }}
 								cursor="pointer"
 							>
 								<YStack flex={1}>
@@ -102,7 +102,7 @@ export function ListsIndex() {
 									</Text>
 									<Text fontSize="$2" color="$colorPress">
 										{list.memberCount} contact
-										{list.memberCount === 1 ? '' : 's'}
+										{list.memberCount === 1 ? "" : "s"}
 									</Text>
 								</YStack>
 							</XStack>
@@ -116,18 +116,9 @@ export function ListsIndex() {
 					New list
 				</Text>
 				<XStack gap="$2">
-					<Input
-						flex={1}
-						value={newName}
-						onChangeText={setNewName}
-						placeholder="e.g. School pickup"
-					/>
-					<Button
-						theme="accent"
-						onPress={handleCreate}
-						disabled={createMutation.isPending}
-					>
-						{createMutation.isPending ? 'Creating…' : 'Create'}
+					<Input flex={1} value={newName} onChangeText={setNewName} placeholder="e.g. School pickup" />
+					<Button theme="accent" onPress={handleCreate} disabled={createMutation.isPending}>
+						{createMutation.isPending ? "Creating…" : "Create"}
 					</Button>
 				</XStack>
 				{error ? (
@@ -137,5 +128,5 @@ export function ListsIndex() {
 				) : null}
 			</YStack>
 		</YStack>
-	)
+	);
 }
