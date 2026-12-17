@@ -7,29 +7,31 @@
 // one's env vars. GitHub Issues is the only tracker.
 
 import { resolve } from 'node:path'
+
 import { z } from 'zod'
+
+import { CloudflareDnsProvider } from './adapters/cloudflare-dns'
+import { CloudflareTunnelProvider } from './adapters/cloudflare-tunnel'
+import { GhCliProvider } from './adapters/gh-cli'
+import { GhRestProvider } from './adapters/gh-rest'
+import { GitHubIssuesProvider } from './adapters/github-issues'
+import { NeonDbProvider } from './adapters/neon'
+import { OpCliProvider } from './adapters/op-cli'
+import { PostmanRestProvider } from './adapters/postman'
+import { VercelDeployProvider } from './adapters/vercel'
+import { VercelCliAdapter } from './adapters/vercel-cli'
 import type { ApiCollectionProvider } from './domain/api-testing'
 import type { DbProvider } from './domain/db'
 import type { DeployProvider } from './domain/deploy'
 import type { DnsProvider } from './domain/dns'
+import { MissingConfigError } from './domain/errors'
 import type { GhProvider } from './domain/gh'
 import type { GhAdminProvider } from './domain/gh-admin'
-import type { IssueTrackerProvider } from './domain/tracker'
 import type { PostmanProvider } from './domain/postman'
 import type { SecretsProvider } from './domain/secrets'
+import type { IssueTrackerProvider } from './domain/tracker'
 import type { TunnelProvider } from './domain/tunnel'
 import type { VercelCliProvisioner } from './domain/vercel-cli'
-import { MissingConfigError } from './domain/errors'
-import { NeonDbProvider } from './adapters/neon'
-import { CloudflareTunnelProvider } from './adapters/cloudflare-tunnel'
-import { CloudflareDnsProvider } from './adapters/cloudflare-dns'
-import { GhCliProvider } from './adapters/gh-cli'
-import { GhRestProvider } from './adapters/gh-rest'
-import { GitHubIssuesProvider } from './adapters/github-issues'
-import { OpCliProvider } from './adapters/op-cli'
-import { PostmanRestProvider } from './adapters/postman'
-import { VercelCliAdapter } from './adapters/vercel-cli'
-import { VercelDeployProvider } from './adapters/vercel'
 import { loadSetupConfig } from './setup-config'
 
 const NeonEnv = z.object({
@@ -155,7 +157,7 @@ export function createAdapters(env: NodeJS.ProcessEnv = process.env): Adapters {
 				})
 			}
 			throw new Error(
-				`tracker.kind="${tracker.kind satisfies never}" is not a supported tracker`,
+				`tracker.kind="${String(tracker.kind satisfies never)}" is not a supported tracker`,
 			)
 		},
 		apiTesting: (opts) => {
@@ -171,7 +173,7 @@ export function createAdapters(env: NodeJS.ProcessEnv = process.env): Adapters {
 				return new PostmanRestProvider({ apiKey: parsed.data.POSTMAN_API_KEY })
 			}
 			throw new Error(
-				`testing.api.kind="${kind satisfies never}" is not a supported api-testing kind`,
+				`testing.api.kind="${String(kind satisfies never)}" is not a supported api-testing kind`,
 			)
 		},
 		postman: (opts) => {
@@ -180,7 +182,7 @@ export function createAdapters(env: NodeJS.ProcessEnv = process.env): Adapters {
 			const kind = readApiTestingKind(opts?.configPath) ?? 'postman'
 			if (kind !== 'postman') {
 				throw new Error(
-					`testing.api.kind="${kind}" — the rando.config.json says this project doesn't use Postman. Switch testing.api.kind to "postman" or use the active provider's commands.`,
+					`testing.api.kind="${String(kind)}" — the rando.config.json says this project doesn't use Postman. Switch testing.api.kind to "postman" or use the active provider's commands.`,
 				)
 			}
 			const parsed = PostmanEnv.safeParse(env)

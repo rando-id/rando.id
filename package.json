@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Rando.id — location-based contacts app",
+  "type": "module",
   "scripts": {
     "api:test": "postman collection run postman/rando-api.postman_collection.json --env-var \"baseUrl=${BASE_URL:-http://localhost:4000}\" --env-var \"authToken=${AUTH_TOKEN:-}\" --env-var \"vercelBypass=${VERCEL_AUTOMATION_BYPASS_SECRET:-}\" --reporters cli,junit --reporter-junit-export test-results/postman.xml",
     "build": "turbo run build",
@@ -30,9 +31,11 @@
     "trailingComma": "all"
   },
   "devDependencies": {
+    "@eslint/js": "catalog:eslint",
     "@stoplight/spectral-cli": "^6.17.1",
     "@theholocron/astromech": "catalog:holocron",
     "@theholocron/cli": "catalog:holocron",
+    "@theholocron/eslint-config": "catalog:holocron",
     "@theholocron/holocron-plugin-1password": "catalog:holocron",
     "@theholocron/holocron-plugin-bruno": "catalog:holocron",
     "@theholocron/holocron-plugin-clerk": "catalog:holocron",
@@ -43,6 +46,11 @@
     "@theholocron/holocron-plugin-vercel": "catalog:holocron",
     "@theholocron/lint-staged-config": "catalog:holocron",
     "@types/node": "catalog:",
+    "@vitest/eslint-plugin": "catalog:eslint",
+    "eslint": "catalog:eslint",
+    "eslint-plugin-react": "catalog:eslint",
+    "eslint-plugin-simple-import-sort": "catalog:eslint",
+    "globals": "catalog:eslint",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "postman-cli": "^1.99.0",
@@ -50,7 +58,8 @@
     "sort-package-json": "^4.1.0",
     "tsx": "catalog:",
     "turbo": "^2.11.14",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:eslint"
   },
   "packageManager": "pnpm@10.33.0",
   "engines": {

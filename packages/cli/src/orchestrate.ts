@@ -6,15 +6,16 @@
 // before creating, and re-running is safe.
 
 import { resolve } from 'node:path'
+
 import type { DbProvider } from './domain/db'
 import type { DeployProvider } from './domain/deploy'
 import type { DnsProvider } from './domain/dns'
+import { ProviderApiError } from './domain/errors'
 import type { SecretsProvider } from './domain/secrets'
 import type { TunnelProvider } from './domain/tunnel'
 import type { VercelCliProvisioner } from './domain/vercel-cli'
 import { readEnvExample } from './init/env-example'
-import { ProviderApiError } from './domain/errors'
-import { hostnameFor, vercelProjectName, type SetupConfig, type SetupEnv } from './setup-config'
+import { hostnameFor, type SetupConfig, type SetupEnv, vercelProjectName } from './setup-config'
 
 /** Vercel always serves custom-domain traffic via this CNAME. */
 const VERCEL_CNAME_TARGET = 'cname.vercel-dns.com'

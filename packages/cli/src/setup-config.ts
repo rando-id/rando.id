@@ -4,15 +4,16 @@
 // helpers (hostnameFor, vercelProjectName) the CLI commands need.
 
 import { readFileSync } from 'node:fs'
+
 import {
-	SetupConfigSchema,
-	type SetupConfig,
-	type SecretsEnv,
 	ALL_SECRETS_ENVS,
+	type SecretsEnv,
+	type SetupConfig,
+	SetupConfigSchema,
 } from '@rando/config'
 
-export { SetupConfigSchema, ALL_SECRETS_ENVS }
-export type { SetupConfig, SecretsEnv }
+export { ALL_SECRETS_ENVS, SetupConfigSchema }
+export type { SecretsEnv, SetupConfig }
 
 export class SetupConfigError extends Error {
 	constructor(message: string) {
@@ -64,7 +65,7 @@ export function hostnameFor(
 	if (env === 'production') {
 		return app.prodApex ? config.domains.production : `${app.name}.${config.domains.production}`
 	}
-	throw new Error(`Unknown env: ${env satisfies never}`)
+	throw new Error(`Unknown env: ${String(env satisfies never)}`)
 }
 
 /** Vercel project name convention: "<project>-<app>". */

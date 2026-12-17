@@ -7,6 +7,7 @@ vi.mock('expo-location', () => ({
 	requestForegroundPermissionsAsync: () => requestForegroundPermissionsAsync(),
 	getCurrentPositionAsync: (o: unknown) => getCurrentPositionAsync(o),
 	Accuracy: { Balanced: 3 },
+	PermissionStatus: { GRANTED: 'granted' },
 }))
 
 import { useGeolocation } from '../use-geolocation'

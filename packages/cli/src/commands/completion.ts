@@ -4,6 +4,7 @@
 // re-invoking `rando` per keystroke) is more complexity than it's worth.
 
 import { Command } from 'commander'
+
 import type { Io } from '../output'
 
 const TOP_LEVEL = [

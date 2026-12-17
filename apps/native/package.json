@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "main": "index.ts",
+  "main": "./index.ts",
   "scripts": {
     "android": "expo run:android",
     "build": "echo 'native build via EAS — eas build --profile preview'",
@@ -38,17 +38,26 @@
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",
-    "@rando/eslint-config": "workspace:*",
+    "@eslint/js": "catalog:eslint",
     "@rando/tsconfig": "workspace:*",
     "@tamagui/babel-plugin": "catalog:tamagui",
     "@testing-library/react": "^16.3.3",
+    "@theholocron/eslint-config": "catalog:holocron",
     "@types/react": "catalog:react",
     "@vitest/coverage-v8": "catalog:vitest",
+    "@vitest/eslint-plugin": "catalog:eslint",
     "babel-preset-expo": "~56.0.21",
     "eslint": "catalog:eslint",
+    "eslint-plugin-react": "catalog:eslint",
+    "eslint-plugin-simple-import-sort": "catalog:eslint",
+    "globals": "catalog:eslint",
     "jsdom": "^31.3.0",
     "typescript": "~5.7.2",
+    "typescript-eslint": "catalog:eslint",
     "vite": "catalog:",
     "vitest": "catalog:vitest"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

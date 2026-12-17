@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { useSignIn } from '@clerk/clerk-expo'
+import { useState } from 'react'
 import { Button, Input, Text, YStack } from 'tamagui'
 
 export function SignInScreen() {
@@ -42,7 +42,7 @@ export function SignInScreen() {
 				placeholder="Password"
 				secureTextEntry
 			/>
-			<Button onPress={submit}>Continue</Button>
+			<Button onPress={() => void submit()}>Continue</Button>
 			{error ? <Text color="$red10">{error}</Text> : null}
 		</YStack>
 	)

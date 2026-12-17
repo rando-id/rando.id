@@ -12,6 +12,7 @@
 // behavior so apps/web + apps/native hooks don't have to change.
 
 import { initClient, type InitClientReturn } from '@ts-rest/core'
+
 import { contract } from './contract'
 
 export type ApiClientOptions = {
@@ -48,7 +49,7 @@ export function createApiClient({ baseUrl, getToken }: ApiClientOptions): ApiCli
 			const token = await getToken?.()
 			const finalHeaders: Record<string, string> = {
 				'content-type': 'application/json',
-				...(headers as Record<string, string>),
+				...headers,
 				...(token ? { authorization: `Bearer ${token}` } : {}),
 			}
 			const res = await fetch(path, {

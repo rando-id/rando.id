@@ -6,6 +6,7 @@
 // noisily during a vendor outage.
 
 import { resolve } from 'node:path'
+
 import type { Adapters } from '../../config'
 import { MissingConfigError } from '../../domain/errors'
 import { loadSetupConfig } from '../../setup-config'

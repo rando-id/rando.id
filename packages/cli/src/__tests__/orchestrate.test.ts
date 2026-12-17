@@ -1,20 +1,22 @@
-import { describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+import { describe, expect, it, vi } from 'vitest'
+
+import type { DbProvider } from '../domain/db'
+import type { DeployProvider } from '../domain/deploy'
+import type { DnsProvider } from '../domain/dns'
+import { ProviderApiError } from '../domain/errors'
+import type { SecretsProvider } from '../domain/secrets'
+import type { TunnelProvider } from '../domain/tunnel'
+import type { VercelCliProvisioner } from '../domain/vercel-cli'
 import {
 	ProductionDestroyForbiddenError,
 	runDestroy,
 	runSetup,
 	type SetupEvent,
 } from '../orchestrate'
-import type { DbProvider } from '../domain/db'
-import type { DeployProvider } from '../domain/deploy'
-import type { DnsProvider } from '../domain/dns'
-import type { TunnelProvider } from '../domain/tunnel'
-import type { VercelCliProvisioner } from '../domain/vercel-cli'
-import type { SecretsProvider } from '../domain/secrets'
-import { ProviderApiError } from '../domain/errors'
 import type { SetupConfig } from '../setup-config'
 
 const config: SetupConfig = {

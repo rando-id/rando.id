@@ -8,17 +8,18 @@
 // non-zero on any failure so CI / scripts can gate on it.
 
 import { Command } from 'commander'
+
 import type { Adapters } from '../config'
-import type { Io } from '../output'
 import { brewChecks } from '../doctor/checks/brew'
-import { envChecks } from '../doctor/checks/env'
 import { configChecks } from '../doctor/checks/config'
+import { envChecks } from '../doctor/checks/env'
 import { hooksChecks } from '../doctor/checks/hooks'
 import { localChecks } from '../doctor/checks/local'
 import { secretsChecks } from '../doctor/checks/secrets'
-import { trackerChecks } from '../doctor/checks/tracker'
 import { terminalChecks } from '../doctor/checks/terminal'
+import { trackerChecks } from '../doctor/checks/tracker'
 import { renderReport, runChecks } from '../doctor/run'
+import type { Io } from '../output'
 
 const DEFAULT_CONFIG_PATH = 'rando.config.json'
 

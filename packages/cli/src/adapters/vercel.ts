@@ -1,16 +1,16 @@
 // Vercel implementation of DeployProvider.
 // API reference: https://vercel.com/docs/rest-api
 
-import { ProviderApiError } from '../domain/errors'
 import type {
-	Deployment,
 	DeployDomain,
 	DeployEnvScope,
 	DeployEnvVar,
+	Deployment,
 	DeployProject,
 	DeployProjectSettings,
 	DeployProvider,
 } from '../domain/deploy'
+import { ProviderApiError } from '../domain/errors'
 
 const BASE_URL = 'https://api.vercel.com'
 

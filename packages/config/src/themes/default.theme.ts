@@ -1,4 +1,5 @@
 import { darkColors, lightColors } from '@rando/brand'
+
 import type { ThemePack } from './index'
 
 // Default Rando theme pack — sources every value from @rando/brand so

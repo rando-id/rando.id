@@ -8,6 +8,7 @@ const getCurrentPositionAsync = vi.fn()
 vi.mock('expo-location', () => ({
 	requestForegroundPermissionsAsync: () => requestForegroundPermissionsAsync(),
 	getCurrentPositionAsync: () => getCurrentPositionAsync(),
+	PermissionStatus: { GRANTED: 'granted' },
 }))
 
 const reverseGeocode = vi.fn()
@@ -22,6 +23,7 @@ vi.mock('../../lib/hooks', () => ({
 }))
 
 import { ApiError } from '@rando/api-client'
+
 import { AddContactScreen } from '../AddContactScreen'
 
 const POS = { coords: { latitude: 40.7, longitude: -74 } }

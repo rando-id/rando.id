@@ -4,11 +4,12 @@
 // expo-location and lets the user override the name. Map picker is a
 // follow-up.
 
-import { useEffect, useState } from 'react'
-import * as Location from 'expo-location'
-import { Button, Input, Label, Paragraph, Text, XStack, YStack } from 'tamagui'
 import { ApiError } from '@rando/api-client'
 import { osmAdapter } from '@rando/maps'
+import * as Location from 'expo-location'
+import { useEffect, useState } from 'react'
+import { Button, Input, Label, Paragraph, Text, XStack, YStack } from 'tamagui'
+
 import { useCreateContact } from '../lib/hooks'
 
 const FALLBACK_LAT = 34.0522
@@ -38,10 +39,10 @@ export function AddContactScreen({ onDone }: AddContactScreenProps) {
 	// the user proceed manually.
 	useEffect(() => {
 		let cancelled = false
-		;(async () => {
+		void (async () => {
 			try {
 				const { status } = await Location.requestForegroundPermissionsAsync()
-				if (status !== 'granted') {
+				if (status !== Location.PermissionStatus.GRANTED) {
 					if (!cancelled) setLocating(false)
 					return
 				}
@@ -67,7 +68,6 @@ export function AddContactScreen({ onDone }: AddContactScreenProps) {
 		// We only run this once on mount; subsequent name auto-fills happen
 		// only via the "Use my location" button which calls reverseGeocode
 		// directly.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])
 
 	async function refreshLocation() {
@@ -75,7 +75,7 @@ export function AddContactScreen({ onDone }: AddContactScreenProps) {
 		setError(null)
 		try {
 			const { status } = await Location.requestForegroundPermissionsAsync()
-			if (status !== 'granted') {
+			if (status !== Location.PermissionStatus.GRANTED) {
 				setError('Location permission denied.')
 				return
 			}
@@ -161,7 +161,11 @@ export function AddContactScreen({ onDone }: AddContactScreenProps) {
 						? 'Getting your current location…'
 						: `${lat.toFixed(5)}, ${lng.toFixed(5)}`}
 				</Paragraph>
-				<Button size="$2" onPress={refreshLocation} disabled={locating || submitting}>
+				<Button
+					size="$2"
+					onPress={() => void refreshLocation()}
+					disabled={locating || submitting}
+				>
 					Use my current location
 				</Button>
 			</YStack>
@@ -186,7 +190,12 @@ export function AddContactScreen({ onDone }: AddContactScreenProps) {
 				<Button onPress={onDone} disabled={submitting} flex={1}>
 					Cancel
 				</Button>
-				<Button theme="accent" onPress={handleSubmit} disabled={submitting} flex={1}>
+				<Button
+					theme="accent"
+					onPress={() => void handleSubmit()}
+					disabled={submitting}
+					flex={1}
+				>
 					{submitting ? 'Saving…' : 'Save'}
 				</Button>
 			</XStack>

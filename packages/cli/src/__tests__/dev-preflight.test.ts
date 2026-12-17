@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { runPreflight } from '../dev/preflight'
 
 describe('runPreflight', () => {

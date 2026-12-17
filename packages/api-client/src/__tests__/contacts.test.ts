@@ -3,6 +3,7 @@
 // everything goes through a stubbed `fetch`.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { ApiError, createApiClient } from '../client'
 import { createContact, getContact, listContacts, updateContact } from '../contacts'
 

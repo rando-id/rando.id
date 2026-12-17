@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { CloudflareTunnelProvider } from '../adapters/cloudflare-tunnel'
 import { NotFoundError } from '../domain/errors'
 import { stubFetch } from './helpers'

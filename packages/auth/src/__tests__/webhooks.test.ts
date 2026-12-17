@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
+
 import {
-	clerkWebhookSchema,
 	clerkUserCreatedSchema,
-	clerkUserUpdatedSchema,
 	clerkUserDeletedSchema,
+	clerkUserUpdatedSchema,
+	clerkWebhookSchema,
 	displayNameFromClerk,
 	primaryEmailFromClerk,
 } from '../webhooks'
@@ -37,14 +38,11 @@ describe('clerkUserCreatedSchema', () => {
 	})
 
 	it('defaults email_addresses to empty array when missing', () => {
-		const result = clerkUserCreatedSchema.safeParse({
+		const result = clerkUserCreatedSchema.parse({
 			type: 'user.created',
 			data: { id: 'user_abc' },
 		})
-		expect(result.success).toBe(true)
-		if (result.success) {
-			expect(result.data.data.email_addresses).toEqual([])
-		}
+		expect(result.data.email_addresses).toEqual([])
 	})
 })
 
@@ -83,30 +81,27 @@ describe('clerkUserDeletedSchema', () => {
 
 describe('clerkWebhookSchema (discriminated union)', () => {
 	it('routes user.created to the correct branch', () => {
-		const result = clerkWebhookSchema.safeParse({
+		const result = clerkWebhookSchema.parse({
 			type: 'user.created',
 			data: { id: 'user_abc' },
 		})
-		expect(result.success).toBe(true)
-		if (result.success) expect(result.data.type).toBe('user.created')
+		expect(result.type).toBe('user.created')
 	})
 
 	it('routes user.updated to the correct branch', () => {
-		const result = clerkWebhookSchema.safeParse({
+		const result = clerkWebhookSchema.parse({
 			type: 'user.updated',
 			data: { id: 'user_abc' },
 		})
-		expect(result.success).toBe(true)
-		if (result.success) expect(result.data.type).toBe('user.updated')
+		expect(result.type).toBe('user.updated')
 	})
 
 	it('routes user.deleted to the correct branch', () => {
-		const result = clerkWebhookSchema.safeParse({
+		const result = clerkWebhookSchema.parse({
 			type: 'user.deleted',
 			data: { id: 'user_abc' },
 		})
-		expect(result.success).toBe(true)
-		if (result.success) expect(result.data.type).toBe('user.deleted')
+		expect(result.type).toBe('user.deleted')
 	})
 
 	it('rejects an unknown event type', () => {

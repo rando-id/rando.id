@@ -11,11 +11,11 @@ export function useGeolocation(): GeolocationState {
 
 	useEffect(() => {
 		let cancelled = false
-		;(async () => {
+		void (async () => {
 			try {
 				const { status } = await Location.requestForegroundPermissionsAsync()
 				if (cancelled) return
-				if (status !== 'granted') {
+				if (status !== Location.PermissionStatus.GRANTED) {
 					setState({ status: 'denied', error: 'Permission not granted' })
 					return
 				}

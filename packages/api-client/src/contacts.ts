@@ -8,7 +8,7 @@
 // The {lat,lng} pair is collapsed into the single `near` query param
 // that the contract declares.
 
-import { unwrap, type ApiClient } from './client'
+import { type ApiClient, unwrap } from './client'
 
 export type AvatarKind = 'photo' | 'gravatar' | 'monogram' | 'emoji' | 'random'
 

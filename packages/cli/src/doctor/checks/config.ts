@@ -2,8 +2,9 @@
 // repo field looks like "owner/name". The deeper schema validation
 // already happens inside loadSetupConfig().
 
-import { resolve } from 'node:path'
 import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { loadSetupConfig } from '../../setup-config'
 import type { Check, CheckResult } from '../types'
 

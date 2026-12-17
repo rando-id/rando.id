@@ -1,9 +1,11 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { runDestroy, runSetup, type OrchestratorDeps, type SetupEvent } from '../orchestrate'
+
 import { ProviderApiError } from '../domain/errors'
+import { type OrchestratorDeps, runDestroy, runSetup, type SetupEvent } from '../orchestrate'
 import type { SetupConfig } from '../setup-config'
 
 const base: SetupConfig = {

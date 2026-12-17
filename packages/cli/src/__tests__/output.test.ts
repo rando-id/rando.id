@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { emit, table } from '../output'
+
 import type { IoColors } from '../output'
+import { emit, table } from '../output'
 
 const confirm = vi.fn()
 const input = vi.fn()

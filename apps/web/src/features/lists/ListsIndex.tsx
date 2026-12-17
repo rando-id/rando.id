@@ -4,10 +4,11 @@
 // on contacts — not a row in the lists table) at the top, then the
 // user's custom lists, then a "+ New" button.
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { Button, Input, Text, XStack, YStack } from 'tamagui'
 import { ApiError } from '@rando/api-client'
+import Link from 'next/link'
+import { useState } from 'react'
+import { Button, Input, Text, XStack, YStack } from 'tamagui'
+
 import { useCreateList, useFavorites, useLists } from '../contacts/hooks'
 
 export function ListsIndex() {
@@ -124,7 +125,7 @@ export function ListsIndex() {
 					/>
 					<Button
 						theme="accent"
-						onPress={handleCreate}
+						onPress={() => void handleCreate()}
 						disabled={createMutation.isPending}
 					>
 						{createMutation.isPending ? 'Creating…' : 'Create'}

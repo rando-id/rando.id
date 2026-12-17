@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react'
-import Image from 'next/image'
-import Link from 'next/link'
 import { ClerkProvider, Show, SignInButton, UserButton } from '@clerk/nextjs'
 import { lightColors } from '@rando/brand'
-import logo from '@rando/brand/assets/v0/logo/logo-transparent.png'
 import banner from '@rando/brand/assets/v0/banner/banner-light.png'
-import { TamaguiProviderClient } from '../src/providers/Tamagui'
+import logo from '@rando/brand/assets/v0/logo/logo-transparent.png'
+import Image from 'next/image'
+import Link from 'next/link'
+import type { ReactNode } from 'react'
+
 import { QueryProvider } from '../src/providers/QueryProvider'
+import { TamaguiProviderClient } from '../src/providers/Tamagui'
 
 const title = 'Rando'
 const description = 'Contacts organized by where you met them.'

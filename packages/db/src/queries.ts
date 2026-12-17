@@ -1,4 +1,5 @@
 import { and, eq, sql } from 'drizzle-orm'
+
 import type { Db } from './client'
 import { contacts, interactions, lists, locations } from './schema'
 
@@ -287,7 +288,7 @@ export async function getContactsNearby(
 				${qClause}
 			${orderClause}
 		`)
-		return rows as unknown as ContactNearbyRow[]
+		return rows
 	}
 
 	const point = sql`ST_SetSRID(ST_MakePoint(${near.lng}, ${near.lat}), 4326)::geography`
@@ -323,7 +324,7 @@ export async function getContactsNearby(
 			${qClause}
 		${orderClause}
 	`)
-	return rows as unknown as ContactNearbyRow[]
+	return rows
 }
 
 // ── Lists ───────────────────────────────────────────────────────────────

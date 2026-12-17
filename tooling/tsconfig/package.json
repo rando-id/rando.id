@@ -2,10 +2,14 @@
   "name": "@rando/tsconfig",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "files": [
     "base.json",
+    "expo.json",
     "library.json",
-    "nextjs.json",
-    "expo.json"
-  ]
+    "nextjs.json"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
 }

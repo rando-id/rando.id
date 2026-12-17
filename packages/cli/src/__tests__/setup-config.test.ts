@@ -1,7 +1,9 @@
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
 import { afterEach, describe, expect, it } from 'vitest'
+
 import { hostnameFor, loadSetupConfig, SetupConfigError, vercelProjectName } from '../setup-config'
 
 const tmp: string[] = []
@@ -83,6 +85,10 @@ describe('hostnameFor', () => {
 
 	it('production puts apex apps at the apex', () => {
 		expect(hostnameFor(config, 'production', web)).toBe('rando.id')
+	})
+
+	it('rejects an env outside the three known ones', () => {
+		expect(() => hostnameFor(config, 'qa' as never, api)).toThrow('Unknown env: qa')
 	})
 })
 

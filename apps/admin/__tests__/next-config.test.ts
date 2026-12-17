@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import config from '../next.config'
 
 describe('admin next config', () => {

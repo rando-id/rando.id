@@ -1,4 +1,5 @@
 import './load-env'
+
 import postgres from 'postgres'
 
 async function main() {

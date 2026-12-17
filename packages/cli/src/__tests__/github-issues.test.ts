@@ -3,6 +3,7 @@
 // path), and the doctor report.
 
 import { describe, expect, it } from 'vitest'
+
 import { GitHubIssuesProvider } from '../adapters/github-issues'
 import { ProviderApiError } from '../domain/errors'
 import { stubFetch } from './helpers'

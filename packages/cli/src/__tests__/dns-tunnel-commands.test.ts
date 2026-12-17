@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+
 import { run } from '../cli'
 import type { Adapters } from '../config'
 import type { DnsProvider, DnsRecord } from '../domain/dns'

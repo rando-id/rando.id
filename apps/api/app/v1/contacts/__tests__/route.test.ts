@@ -17,8 +17,10 @@ vi.mock('@rando/db', () => ({
 	createContactWithLocation: vi.fn(),
 }))
 
-import { requireCurrentUser } from '@/lib/current-user'
 import { createContactWithLocation, getContactsNearby } from '@rando/db'
+
+import { requireCurrentUser } from '@/lib/current-user'
+
 import { GET, POST } from '../route'
 
 const reqUser = vi.mocked(requireCurrentUser)

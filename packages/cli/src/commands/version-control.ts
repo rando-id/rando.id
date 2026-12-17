@@ -14,7 +14,9 @@
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
+
 import { Command } from 'commander'
+
 import type { Adapters } from '../config'
 import { encryptSecretForGitHub } from '../crypto/sodium'
 import { ProviderApiError } from '../domain/errors'

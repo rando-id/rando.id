@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
+
+import { CloudflareDnsProvider } from '../adapters/cloudflare-dns'
+import { CloudflareTunnelProvider } from '../adapters/cloudflare-tunnel'
+import { NeonDbProvider } from '../adapters/neon'
+import { VercelDeployProvider } from '../adapters/vercel'
 import { createAdapters } from '../config'
 import { MissingConfigError } from '../domain/errors'
-import { NeonDbProvider } from '../adapters/neon'
-import { CloudflareTunnelProvider } from '../adapters/cloudflare-tunnel'
-import { CloudflareDnsProvider } from '../adapters/cloudflare-dns'
-import { VercelDeployProvider } from '../adapters/vercel'
 
 describe('createAdapters', () => {
 	it('db getter returns a NeonDbProvider when NEON_API_KEY is set', () => {

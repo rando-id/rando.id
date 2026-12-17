@@ -1,13 +1,14 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { type ContactListItem } from '@rando/api-client'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useMemo, useState } from 'react'
 import { Button, Input, Select, Text, XStack, YStack } from 'tamagui'
-import { type ContactListItem } from '@rando/api-client'
-import { useGeolocation } from './use-geolocation'
+
 import { displayName, formatDistance } from './helpers'
-import { useContacts, type ContactsFilter } from './hooks'
+import { type ContactsFilter, useContacts } from './hooks'
+import { useGeolocation } from './use-geolocation'
 
 const SORT_OPTIONS: Array<{ value: NonNullable<ContactsFilter['sort']>; label: string }> = [
 	{ value: 'distance', label: 'Closest first' },
@@ -131,10 +132,7 @@ export function ContactsList() {
 					placeholder="Search name or company"
 					aria-label="Search contacts"
 				/>
-				<Select
-					value={effectiveSort}
-					onValueChange={(v) => setSort(v as ContactsFilter['sort'])}
-				>
+				<Select value={effectiveSort} onValueChange={(v) => setSort(v)}>
 					<Select.Trigger width={180} aria-label="Sort contacts">
 						<Select.Value placeholder="Sort" />
 					</Select.Trigger>

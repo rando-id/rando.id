@@ -3,6 +3,7 @@
 // error surface.
 
 import { describe, expect, it } from 'vitest'
+
 import { PostmanRestProvider } from '../adapters/postman'
 import { PostmanPlanLimitError, ProviderApiError } from '../domain/errors'
 import { stubFetch } from './helpers'
@@ -311,10 +312,10 @@ describe('PostmanRestProvider', () => {
 			.createApi({ workspaceId: 'ws-1', name: 'Rando API' })
 			.catch((e: unknown) => e)
 		expect(err).toBeInstanceOf(PostmanPlanLimitError)
-		if (err instanceof PostmanPlanLimitError) {
-			expect(err.limit).toBe('You can create up to 0 APIs on your current plan.')
-			expect(err.body).toBe(body)
-		}
+		expect((err as PostmanPlanLimitError).limit).toBe(
+			'You can create up to 0 APIs on your current plan.',
+		)
+		expect((err as PostmanPlanLimitError).body).toBe(body)
 	})
 
 	it('non-limit 4xx bodies still surface as plain ProviderApiError', async () => {

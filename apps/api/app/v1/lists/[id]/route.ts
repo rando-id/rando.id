@@ -1,10 +1,11 @@
 // /v1/lists/:id — get-with-members + rename + delete, one ts-rest handler.
 
-import { createNextHandler } from '@ts-rest/serverless/next'
 import { contract } from '@rando/api-client'
 import { deleteList, getContactsNearby, getListById, updateListName } from '@rando/db'
-import { getDb } from '@/lib/db'
+import { createNextHandler } from '@ts-rest/serverless/next'
+
 import { requireCurrentUser } from '@/lib/current-user'
+import { getDb } from '@/lib/db'
 import { isUuid } from '@/lib/validate-uuid'
 
 function parseNear(value: string | undefined): { lat: number; lng: number } | null {
@@ -132,4 +133,4 @@ const handler = createNextHandler(
 	{ handlerType: 'app-router' },
 )
 
-export { handler as GET, handler as PATCH, handler as DELETE }
+export { handler as DELETE, handler as GET, handler as PATCH }

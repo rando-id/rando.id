@@ -1,7 +1,8 @@
-import { Webhook } from 'svix'
-import { NextResponse } from 'next/server'
 import { clerkWebhookSchema, displayNameFromClerk } from '@rando/auth/webhooks'
 import { eq, users } from '@rando/db'
+import { NextResponse } from 'next/server'
+import { Webhook } from 'svix'
+
 import { getDb } from '@/lib/db'
 
 export async function POST(req: Request) {

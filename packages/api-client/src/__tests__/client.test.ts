@@ -7,6 +7,7 @@
 // logic for every route.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { ApiError, createApiClient } from '../client'
 
 afterEach(() => {

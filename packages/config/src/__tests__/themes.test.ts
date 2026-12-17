@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest'
+
 import {
 	DEFAULT_THEME,
 	DEFAULT_THEME_ID,
 	FREE_THEME_LIMIT,
-	PAID_THEME_LIMIT,
-	THEME_PACKS,
-	type ThemePack,
 	getActiveSeasonalPacks,
 	getThemePack,
 	isWithinSeasonalWindow,
+	PAID_THEME_LIMIT,
+	THEME_PACKS,
+	type ThemePack,
 } from '../themes'
 
 const dummyPalette = {

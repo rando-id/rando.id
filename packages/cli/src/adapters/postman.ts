@@ -31,13 +31,13 @@
 // references the entity id. The adapter creates on first push and
 // updates the file content on subsequent ones.
 
-import { PostmanPlanLimitError, ProviderApiError } from '../domain/errors'
 import type {
 	ApiCollectionProvider,
 	ApiTestingIdentity,
 	SyncCollectionInput,
 	SyncCollectionResult,
 } from '../domain/api-testing'
+import { PostmanPlanLimitError, ProviderApiError } from '../domain/errors'
 import type {
 	PostmanApi,
 	PostmanCollection,
@@ -434,7 +434,7 @@ function mapUser(raw: RawUser): PostmanUser {
 }
 
 function mapWorkspace(raw: RawWorkspace): PostmanWorkspace {
-	return { id: raw.id, name: raw.name, type: raw.type as PostmanWorkspace['type'] }
+	return { id: raw.id, name: raw.name, type: raw.type }
 }
 
 function mapCollection(raw: RawCollection): PostmanCollection {

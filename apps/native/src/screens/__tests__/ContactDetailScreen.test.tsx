@@ -20,6 +20,7 @@ vi.mock('../../lib/hooks', () => ({
 }))
 
 import { ApiError } from '@rando/api-client'
+
 import { ContactDetailScreen } from '../ContactDetailScreen'
 
 const JANE: TestContact = {

@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '@rando/api-client'
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ApiError } from '@rando/api-client'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { renderWithTamagui } from '../../../test/render'
 
 const push = vi.fn()

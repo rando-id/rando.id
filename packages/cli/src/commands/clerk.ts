@@ -14,7 +14,9 @@
 // with production. We never ask the user to paste it manually.
 
 import { resolve } from 'node:path'
+
 import { Command } from 'commander'
+
 import { ClerkCliAdapter } from '../adapters/clerk-cli'
 import type { Adapters } from '../config'
 import type { ClerkProvider } from '../domain/clerk'

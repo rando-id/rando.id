@@ -1,8 +1,8 @@
 // Cloudflare DNS implementation of DnsProvider.
 // API reference: https://developers.cloudflare.com/api/operations/dns-records-for-a-zone-list-dns-records
 
-import { NotFoundError, ProviderApiError } from '../domain/errors'
 import type { DnsProvider, DnsRecord, DnsRecordType } from '../domain/dns'
+import { NotFoundError, ProviderApiError } from '../domain/errors'
 
 const BASE_URL = 'https://api.cloudflare.com/client/v4'
 

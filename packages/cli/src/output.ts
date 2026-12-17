@@ -2,8 +2,8 @@
 // and easy to mock in tests. This is the chokepoint for stdout/stderr,
 // confirmation prompts, colors, spinners, and interactive selects.
 
-import chalk from 'chalk'
 import { confirm as inqConfirm, input as inqInput, select as inqSelect } from '@inquirer/prompts'
+import chalk from 'chalk'
 import ora, { type Ora } from 'ora'
 
 /** Semantic color palette. Render functions only — pure (text -> text). */

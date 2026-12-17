@@ -2,8 +2,8 @@
 // is converted, /v1/openapi.json will generate from the same contract
 // the client + handlers share — no drift possible at the type level.
 
-import { createNextHandler } from '@ts-rest/serverless/next'
 import { contract } from '@rando/api-client'
+import { createNextHandler } from '@ts-rest/serverless/next'
 
 // Edge runtime: cold-start is meaningfully faster for a health probe.
 export const runtime = 'edge'

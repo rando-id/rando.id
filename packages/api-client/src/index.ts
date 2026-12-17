@@ -1,8 +1,8 @@
 export * from './client'
 export * from './contacts'
-export * from './lists'
-export { contract } from './contract'
 export type { Contract } from './contract'
+export { contract } from './contract'
+export * from './lists'
 
 // Named zod schemas (ContactListItem, ListItem, etc.) are intentionally
 // NOT re-exported here — `./contacts` and `./lists` already publish

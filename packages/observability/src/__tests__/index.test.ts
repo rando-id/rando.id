@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { ANALYTICS_EVENTS, type AnalyticsEvent } from '../index'
 
 describe('ANALYTICS_EVENTS', () => {

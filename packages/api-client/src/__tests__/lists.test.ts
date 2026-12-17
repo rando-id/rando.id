@@ -2,6 +2,7 @@
 // stubbed fetch, assert HTTP shape (method, path, body) per function.
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { ApiError, createApiClient } from '../client'
 import {
 	addListMember,

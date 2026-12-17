@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { brandClerkId } from '../index'
 
 describe('brandClerkId', () => {

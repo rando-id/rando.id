@@ -1,4 +1,4 @@
-import type { MapsAdapter, GeocodeResult, LatLng } from './adapter'
+import type { GeocodeResult, LatLng, MapsAdapter } from './adapter'
 
 // Nominatim (OSM) adapter. Heads-up: free Nominatim has aggressive rate
 // limits — production usage requires a self-hosted instance or a paid

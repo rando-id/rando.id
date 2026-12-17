@@ -17,8 +17,12 @@
 //   - the keys each app declares come from that app's .env.example
 
 import { dirname, relative, resolve } from 'node:path'
+
 import { Command } from 'commander'
+
 import type { Adapters } from '../config'
+import { readEnvExample } from '../init/env-example'
+import { getEnvValue, readEnv, setEnvValue, writeEnv } from '../init/env-file'
 import { type Io } from '../output'
 import {
 	ALL_SECRETS_ENVS,
@@ -26,8 +30,6 @@ import {
 	type SecretsEnv,
 	type SetupConfig,
 } from '../setup-config'
-import { readEnvExample } from '../init/env-example'
-import { getEnvValue, readEnv, setEnvValue, writeEnv } from '../init/env-file'
 
 const DEFAULT_CONFIG_PATH = 'rando.config.json'
 

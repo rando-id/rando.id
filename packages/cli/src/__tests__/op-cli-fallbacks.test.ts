@@ -3,8 +3,10 @@
 // that arrives as undefined. The main suite (op-cli.test.ts) covers the
 // argument shapes; this one covers what the adapter says when `op` misbehaves.
 
-import { describe, expect, it, vi } from 'vitest'
 import type { spawnSync as spawnSyncType, SpawnSyncReturns } from 'node:child_process'
+
+import { describe, expect, it, vi } from 'vitest'
+
 import { OpCliProvider } from '../adapters/op-cli'
 
 type Spawned = Partial<SpawnSyncReturns<string>>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { sharedEnvSchema } from '../env'
 
 describe('sharedEnvSchema', () => {
@@ -11,11 +12,8 @@ describe('sharedEnvSchema', () => {
 	})
 
 	it('defaults NODE_ENV to development when omitted', () => {
-		const result = sharedEnvSchema.safeParse({})
-		expect(result.success).toBe(true)
-		if (result.success) {
-			expect(result.data.NODE_ENV).toBe('development')
-		}
+		const result = sharedEnvSchema.parse({})
+		expect(result.NODE_ENV).toBe('development')
 	})
 
 	it('accepts all valid NODE_ENV values', () => {
@@ -31,11 +29,8 @@ describe('sharedEnvSchema', () => {
 	})
 
 	it('RANDO_API_URL is optional', () => {
-		const result = sharedEnvSchema.safeParse({ NODE_ENV: 'test' })
-		expect(result.success).toBe(true)
-		if (result.success) {
-			expect(result.data.RANDO_API_URL).toBeUndefined()
-		}
+		const result = sharedEnvSchema.parse({ NODE_ENV: 'test' })
+		expect(result.RANDO_API_URL).toBeUndefined()
 	})
 
 	it('rejects RANDO_API_URL when not a valid URL', () => {

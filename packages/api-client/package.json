@@ -2,13 +2,12 @@
   "name": "@rando/api-client",
   "version": "0.0.0",
   "private": true,
+  "sideEffects": false,
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./contract": "./src/contract.ts"
   },
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
   "scripts": {
     "generate": "echo 'TODO: openapi-typescript --input ../api/openapi.json --output src/generated.ts'",
     "test:unit": "vitest run --coverage",
@@ -26,5 +25,8 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:vitest"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

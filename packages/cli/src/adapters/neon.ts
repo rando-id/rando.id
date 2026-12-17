@@ -1,8 +1,8 @@
 // Neon (https://neon.tech) implementation of DbProvider.
 // API reference: https://api-docs.neon.tech/reference/getting-started-with-neon-api
 
-import { ProviderApiError } from '../domain/errors'
 import type { DbBranch, DbConnectionString, DbProject, DbProvider } from '../domain/db'
+import { ProviderApiError } from '../domain/errors'
 
 const BASE_URL = 'https://console.neon.tech/api/v2'
 

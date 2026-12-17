@@ -58,11 +58,11 @@ export function secretsChecks(adapters: Adapters, configPath = 'rando.config.jso
 					try {
 						const accounts = await provider.listAccounts()
 						const matched = accounts.find(
-							(a) => a.accountUuid === secretsConfig!.account,
+							(a) => a.accountUuid === secretsConfig.account,
 						)
 						if (!matched) {
 							const userUuidMatch = accounts.find(
-								(a) => a.userUuid === secretsConfig!.account,
+								(a) => a.userUuid === secretsConfig.account,
 							)
 							if (userUuidMatch) {
 								return {

@@ -1,8 +1,10 @@
 // Tests for the 1Password CLI adapter. Stubs `spawnSync` to verify
 // arg construction + error mapping without needing `op` on PATH.
 
-import { describe, expect, it, vi } from 'vitest'
 import type { spawnSync as spawnSyncType, SpawnSyncReturns } from 'node:child_process'
+
+import { describe, expect, it, vi } from 'vitest'
+
 import { OpCliProvider } from '../adapters/op-cli'
 import { ProviderApiError } from '../domain/errors'
 

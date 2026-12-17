@@ -6,13 +6,15 @@
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { Command } from 'commander'
-import type { Adapters } from '../config'
-import type { Issue, IssueTrackerProvider } from '../domain/tracker'
-import { MissingConfigError } from '../domain/errors'
-import type { GitRunner } from '../git'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { issuesCommand } from '../commands/issues'
+import type { Adapters } from '../config'
+import { MissingConfigError } from '../domain/errors'
+import type { Issue, IssueTrackerProvider } from '../domain/tracker'
+import type { GitRunner } from '../git'
 import { captureIo } from './helpers'
 
 // ─── fixtures ─────────────────────────────────────────────────────────

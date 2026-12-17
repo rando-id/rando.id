@@ -2,8 +2,10 @@
 // `clerk api` invocation shape + error mapping without needing the
 // real binary on PATH.
 
-import { describe, expect, it, vi } from 'vitest'
 import type { spawnSync as spawnSyncType, SpawnSyncReturns } from 'node:child_process'
+
+import { describe, expect, it, vi } from 'vitest'
+
 import { ClerkCliAdapter } from '../adapters/clerk-cli'
 import { ProviderApiError } from '../domain/errors'
 

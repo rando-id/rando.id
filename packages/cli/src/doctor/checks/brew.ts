@@ -11,6 +11,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
+
 import type { Check, CheckResult } from '../types'
 
 function brewInstalled(): boolean {

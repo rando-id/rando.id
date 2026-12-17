@@ -1,15 +1,14 @@
-import config from '@rando/eslint-config'
+import { fileURLToPath } from 'node:url'
+
+import library from '@theholocron/eslint-config/bundles/library'
 
 export default [
-	...config,
-	// bin/ is a Node script — give it Node globals.
+	...library,
+	// Resolve each package's `tsconfig.json` from this folder, not from the folder `eslint` was started in: the
+	// pre-commit hook lints from the repository root, where several configs apply and the parser cannot choose.
 	{
-		files: ['bin/**/*.{js,mjs,cjs}'],
 		languageOptions: {
-			globals: {
-				process: 'readonly',
-				console: 'readonly',
-			},
+			parserOptions: { tsconfigRootDir: fileURLToPath(new URL('.', import.meta.url)) },
 		},
 	},
 ]

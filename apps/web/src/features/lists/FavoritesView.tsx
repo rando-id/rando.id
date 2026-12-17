@@ -3,12 +3,13 @@
 // /favorites — virtual "list" of contacts where favorite=true.
 // Mirrors the shape of ContactsList but goes through useFavorites().
 
+import { type ContactListItem } from '@rando/api-client'
 import Link from 'next/link'
 import { Button, Text, XStack, YStack } from 'tamagui'
-import { type ContactListItem } from '@rando/api-client'
-import { useGeolocation } from '../contacts/use-geolocation'
+
 import { displayName, formatDistance } from '../contacts/helpers'
 import { useFavorites } from '../contacts/hooks'
+import { useGeolocation } from '../contacts/use-geolocation'
 
 function ContactRow({ contact }: { contact: ContactListItem }) {
 	return (

@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
+
 import {
 	getCachedJiraKey,
 	getCurrentBranch,
+	type GitRunner,
 	JIRA_SKIP_SENTINEL,
 	setCachedJiraKey,
 	unsetCachedJiraKey,
-	type GitRunner,
 } from '../git'
 
 function stub(responses: Array<string | null>): {
@@ -210,7 +211,7 @@ describe('lintCommitMessage', () => {
 		const { lintCommitMessage } = await import('../git')
 		const result = lintCommitMessage('fix: typo')
 		expect(result.ok).toBe(false)
-		if (!result.ok) expect(result.reason).toMatch(/no issue reference/)
+		expect((result as { reason?: string }).reason).toMatch(/no issue reference/)
 	})
 
 	it('rejects an empty message', async () => {

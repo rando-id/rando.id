@@ -1,15 +1,16 @@
-import { useState } from 'react'
-import { StatusBar } from 'expo-status-bar'
 import { ClerkProvider, SignedIn, SignedOut } from '@clerk/clerk-expo'
+import { tamaguiConfig } from '@rando/ui'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { StatusBar } from 'expo-status-bar'
+import { useState } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { TamaguiProvider, Text, YStack } from 'tamagui'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { tamaguiConfig } from '@rando/ui'
+
 import { tokenCache } from './src/lib/token-cache'
-import { SignInScreen } from './src/screens/SignInScreen'
-import { ContactsScreen } from './src/screens/ContactsScreen'
 import { AddContactScreen } from './src/screens/AddContactScreen'
 import { ContactDetailScreen } from './src/screens/ContactDetailScreen'
+import { ContactsScreen } from './src/screens/ContactsScreen'
+import { SignInScreen } from './src/screens/SignInScreen'
 
 // Single shared TanStack Query client for the native app. Defaults
 // mirror the web's QueryProvider — see apps/web/src/providers/QueryProvider.tsx.
@@ -25,7 +26,7 @@ const queryClient = new QueryClient({
 	},
 })
 
-const PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY
+const PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY as string | undefined
 
 type Route = { kind: 'list' } | { kind: 'new' } | { kind: 'detail'; id: string }
 

@@ -18,7 +18,6 @@ vi.mock('@rando/db', () => ({
 	getContactsNearby: vi.fn(),
 }))
 
-import { requireCurrentUser } from '@/lib/current-user'
 import {
 	addListMember as addListMemberDb,
 	createList as createListDb,
@@ -29,10 +28,13 @@ import {
 	removeListMember as removeListMemberDb,
 	updateListName,
 } from '@rando/db'
-import { GET as listsGET, POST as listsPOST } from '../route'
-import { DELETE as listDELETE, GET as listGET, PATCH as listPATCH } from '../[id]/route'
-import { POST as memberPOST } from '../[id]/members/route'
+
+import { requireCurrentUser } from '@/lib/current-user'
+
 import { DELETE as memberDELETE } from '../[id]/members/[contactId]/route'
+import { POST as memberPOST } from '../[id]/members/route'
+import { DELETE as listDELETE, GET as listGET, PATCH as listPATCH } from '../[id]/route'
+import { GET as listsGET, POST as listsPOST } from '../route'
 
 const reqUser = vi.mocked(requireCurrentUser)
 const listLists = vi.mocked(listListsDb)

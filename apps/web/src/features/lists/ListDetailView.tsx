@@ -4,11 +4,12 @@
 // the list, and remove members from it. Adding members is done from the
 // contact detail page (the contact is the noun the user is acting on).
 
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { Button, Input, Text, XStack, YStack } from 'tamagui'
 import { ApiError } from '@rando/api-client'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { Button, Input, Text, XStack, YStack } from 'tamagui'
+
 import { displayName } from '../contacts/helpers'
 import { useDeleteList, useList, useRemoveListMember, useUpdateList } from '../contacts/hooks'
 
@@ -104,7 +105,7 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 				<Link href="/lists" style={{ textDecoration: 'none' }}>
 					<Button size="$2">← Back</Button>
 				</Link>
-				<Button size="$2" theme="red" onPress={handleDelete} disabled={busy}>
+				<Button size="$2" theme="red" onPress={() => void handleDelete()} disabled={busy}>
 					Delete list
 				</Button>
 			</XStack>
@@ -120,7 +121,7 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 					<Button onPress={() => setEditingName(null)} disabled={busy}>
 						Cancel
 					</Button>
-					<Button theme="accent" onPress={saveName} disabled={busy}>
+					<Button theme="accent" onPress={() => void saveName()} disabled={busy}>
 						Save
 					</Button>
 				</XStack>
@@ -175,7 +176,11 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 									</Text>
 								</YStack>
 							</Link>
-							<Button size="$2" onPress={() => handleRemove(m.id)} disabled={busy}>
+							<Button
+								size="$2"
+								onPress={() => void handleRemove(m.id)}
+								disabled={busy}
+							>
 								Remove
 							</Button>
 						</XStack>

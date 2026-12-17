@@ -2,11 +2,12 @@
 // Request/response shapes come from the contract in @rando/api-client;
 // drift between this file and the spec is impossible at the type level.
 
-import { createNextHandler } from '@ts-rest/serverless/next'
 import { contract } from '@rando/api-client'
 import { createContactWithLocation, getContactsNearby } from '@rando/db'
-import { getDb } from '@/lib/db'
+import { createNextHandler } from '@ts-rest/serverless/next'
+
 import { requireCurrentUser } from '@/lib/current-user'
+import { getDb } from '@/lib/db'
 
 function parseNear(value: string | undefined): { lat: number; lng: number } | null {
 	if (!value) return null

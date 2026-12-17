@@ -2,13 +2,12 @@
   "name": "@rando/sync",
   "version": "0.0.0",
   "private": true,
+  "sideEffects": false,
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts"
   },
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
   "scripts": {
     "test:unit": "vitest run --coverage",
     "typecheck": "tsc --noEmit"
@@ -19,5 +18,8 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:vitest"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

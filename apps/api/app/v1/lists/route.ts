@@ -1,10 +1,11 @@
 // /v1/lists — list + create, served from one ts-rest handler.
 
-import { createNextHandler } from '@ts-rest/serverless/next'
 import { contract } from '@rando/api-client'
 import { createList, listLists, type ListRow } from '@rando/db'
-import { getDb } from '@/lib/db'
+import { createNextHandler } from '@ts-rest/serverless/next'
+
 import { requireCurrentUser } from '@/lib/current-user'
+import { getDb } from '@/lib/db'
 
 function mapList(r: ListRow) {
 	return {

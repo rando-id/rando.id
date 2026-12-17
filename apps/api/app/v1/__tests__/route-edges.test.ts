@@ -22,7 +22,6 @@ vi.mock('@rando/db', () => ({
 	createContactWithLocation: vi.fn(),
 }))
 
-import { requireCurrentUser } from '@/lib/current-user'
 import {
 	addListMember,
 	createContactWithLocation,
@@ -36,12 +35,15 @@ import {
 	updateContact,
 	updateListName,
 } from '@rando/db'
-import { GET as contactsGET, POST as contactsPOST } from '../contacts/route'
+
+import { requireCurrentUser } from '@/lib/current-user'
+
 import { GET as contactGET, PATCH as contactPATCH } from '../contacts/[id]/route'
-import { GET as listsGET, POST as listsPOST } from '../lists/route'
-import { DELETE as listDELETE, GET as listGET, PATCH as listPATCH } from '../lists/[id]/route'
-import { POST as memberPOST } from '../lists/[id]/members/route'
+import { GET as contactsGET, POST as contactsPOST } from '../contacts/route'
 import { DELETE as memberDELETE } from '../lists/[id]/members/[contactId]/route'
+import { POST as memberPOST } from '../lists/[id]/members/route'
+import { DELETE as listDELETE, GET as listGET, PATCH as listPATCH } from '../lists/[id]/route'
+import { GET as listsGET, POST as listsPOST } from '../lists/route'
 
 const reqUser = vi.mocked(requireCurrentUser)
 const U1 = '00000000-0000-4000-8000-000000000001'

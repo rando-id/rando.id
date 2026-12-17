@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { expandApps, KNOWN_APPS, parseAppNames } from '../dev/deps'
 
 describe('parseAppNames', () => {

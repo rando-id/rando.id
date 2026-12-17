@@ -10,6 +10,7 @@
 // intentional. Otherwise the snapshot has done its job — investigate.
 
 import { describe, expect, it } from 'vitest'
+
 import { GET } from '../route'
 
 describe('GET /v1/openapi.json', () => {
