@@ -122,6 +122,9 @@ export default defineConfig({
 		// Custom properties are an organization definition (`lifecycle`, `holocron_stack`, ...) that `theholocron` owns
 		// for searching its fleet; `rando-id` defines none and has one repository, so there is nothing to sync (#540).
 		properties: { sync: false },
+		// The one repository secret `holocron sync secrets --env ci` writes (#574): the release job's token (#572), an admin's
+		// token that may bypass the ruleset to push the release commit. `OP_SERVICE_ACCOUNT_TOKEN` is set by hand (`doctor.manualSecrets`).
+		secrets: { sync: [{ layer: "ci", scope: "repo", keys: ["HOLOCRON_RELEASE_TOKEN"] }] },
 	},
 	providers: {
 		...preset.providers,
