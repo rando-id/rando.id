@@ -63,6 +63,12 @@
       "outputs": ["test-report.junit.xml", "coverage/**"],
       "dependsOn": ["build", "^build"]
     },
+    "//#lint:editorconfig": {
+      "cache": false
+    },
+    "//#lint:markdown": {
+      "cache": false
+    },
     "//#lint:data": {
       "cache": false
     },
@@ -73,7 +79,7 @@
       "dependsOn": ["test:unit"]
     },
     "lint": {
-      "dependsOn": ["lint:code", "//#lint:data"]
+      "dependsOn": ["lint:code", "//#lint:editorconfig", "//#lint:markdown", "//#lint:data"]
     },
     "scan": {
       "dependsOn": ["//#scan:secrets"]
