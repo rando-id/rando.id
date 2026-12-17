@@ -131,6 +131,21 @@ describe("ContactDetailScreen", () => {
 		});
 	});
 
+	it("restores empty name fields on cancel for a contact with no first or last name", () => {
+		query = {
+			data: { firstName: null, lastName: null, favorite: false, location: null },
+			isLoading: false,
+			error: null,
+		};
+		renderScreen();
+		startEdit();
+		fireEvent.change(field("firstName"), { target: { value: "typed" } });
+		fireEvent.click(screen.getByText("Cancel"));
+		startEdit();
+		expect(field("firstName").value).toBe("");
+		expect(field("lastName").value).toBe("");
+	});
+
 	it("skips the request when nothing changed", async () => {
 		renderScreen();
 		startEdit();

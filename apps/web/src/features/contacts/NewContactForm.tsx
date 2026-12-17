@@ -51,15 +51,16 @@ export function NewContactForm() {
 		if (locationNameTouched) return;
 		if (debounceRef.current) clearTimeout(debounceRef.current);
 		const controller = new AbortController();
-		debounceRef.current = setTimeout(async () => {
+		const timer = setTimeout(async () => {
 			setGeocoding(true);
 			const result = await reverseGeocode(pin.lat, pin.lng, controller.signal);
 			setGeocoding(false);
 			if (result) setLocationName(result.displayName);
 		}, 600);
+		debounceRef.current = timer;
 		return () => {
 			controller.abort();
-			if (debounceRef.current) clearTimeout(debounceRef.current);
+			clearTimeout(timer);
 		};
 	}, [pin, locationNameTouched]);
 

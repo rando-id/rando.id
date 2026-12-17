@@ -309,6 +309,27 @@ describe("lists edge paths", () => {
 		expect(body.members[0]?.location?.meters).toBe(3);
 	});
 
+	it.each([
+		["one coordinate only", "33.9"],
+		["non-numeric", "a,b"],
+		["latitude out of range", "91,0"],
+		["longitude out of range", "0,181"],
+	])("GET /v1/lists/[id] ignores a malformed near (%s)", async (_label, near) => {
+		vi.mocked(getListById).mockResolvedValue({
+			id: L1,
+			ownerUserId: U1,
+			name: "N",
+			kind: "custom" as const,
+			coverImage: null,
+			createdAt: new Date(0),
+			updatedAt: new Date(0),
+		});
+		vi.mocked(getContactsNearby).mockResolvedValue([]);
+		const res = await listGET(req(`http://localhost/v1/lists/${L1}?near=${near}`));
+		expect(res.status).toBe(200);
+		expect(getContactsNearby).toHaveBeenCalledWith(expect.anything(), U1, null, { listId: L1 });
+	});
+
 	it("PATCH /v1/lists/[id] 404s when the refetch finds nothing", async () => {
 		vi.mocked(updateListName).mockResolvedValue(1);
 		vi.mocked(getListById).mockResolvedValue(null);
