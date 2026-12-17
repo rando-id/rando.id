@@ -78,6 +78,13 @@ export default defineConfig({
 		// published. The config is `release.config.js`; the job needs `HOLOCRON_RELEASE_TOKEN` (an admin-role token that can bypass
 		// the ruleset to push the release commit) and a `v0.1.0` baseline tag on `main` before the first run.
 		{ name: "release", with: { "run-build": false } },
+		// `deploy-app` and `deploy-main` (#577): Vercel builds the three apps from git, so Holocron deploys them by git source (each app's
+		// `deployment` entry sets `source: "git"`). `deploy-app` is production: by hand with a commit SHA, and after a `release`
+		// run that released; its job waits in the `production` Environment for the owner's approval, once for all three apps.
+		// `deploy-main` is the preview of `main` (what is merged and not yet released, the old "staging"): every push, no approval,
+		// in the `preview` Environment. Not required checks; they post nothing a pull request waits for.
+		{ name: "deploy-app", with: { apps: "api web admin", environment: "production" } },
+		{ name: "deploy-main", with: { apps: "api web admin" } },
 		{ name: "lint:commits", required: true, sentinel: true },
 		{ name: "lint:editorconfig", required: true, sentinel: true },
 		{ name: "lint:markdown", required: true, sentinel: true },
@@ -128,7 +135,23 @@ export default defineConfig({
 		properties: { sync: false },
 		// The one repository secret `holocron sync secrets --env ci` writes (#574): the release job's token (#572), an admin's
 		// token that may bypass the ruleset to push the release commit. `OP_SERVICE_ACCOUNT_TOKEN` is set by hand (`doctor.manualSecrets`).
-		secrets: { sync: [{ layer: "ci", scope: "repo", keys: ["HOLOCRON_RELEASE_TOKEN"] }] },
+		secrets: {
+			sync: [
+				{ layer: "ci", scope: "repo", keys: ["HOLOCRON_RELEASE_TOKEN"] },
+				// The deploy jobs' Vercel tokens (#577): each Environment's own secret, written by `holocron sync secrets --env prod`
+				// and `--env preview`, so only a job a reviewer approved (production) or a push to `main` (preview) reads it.
+				{ layer: "prod", scope: "env=production", keys: ["HOLOCRON_VERCEL_TOKEN"] },
+				{ layer: "preview", scope: "env=preview", keys: ["HOLOCRON_VERCEL_TOKEN"] },
+			],
+		},
+		// The deployment Environments `holocron setup` makes (#577). `production` holds the production deploy until its reviewer
+		// approves; the reviewer is GitHub's numeric user id (`gh api users/<login> --jq .id`), and the one maintainer may approve
+		// a deploy they started. `preview` (the preview of `main`) has no reviewer. `pr-preview` is for per-pull-request previews.
+		environments: [
+			{ name: "production", reviewers: [{ type: "User", id: 5769156 }], preventSelfReview: false },
+			{ name: "preview" },
+			{ name: "pr-preview" },
+		],
 	},
 	providers: {
 		...preset.providers,
