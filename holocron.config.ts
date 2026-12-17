@@ -61,14 +61,23 @@ export default defineConfig({
 			},
 		},
 		{ name: "test:unit", required: true, with: { affected: true, uploads } },
+		// `lint:openapi` (#567): replaces `spec-lint.yml`. The spec is rendered from the API contract, then Spectral lints it with
+		// Rando's ruleset: `tsx scripts/render-spec.ts`, then `spectral lint --ruleset .spectral.yaml --fail-severity error
+		// apps/api/.openapi-rendered.json`. Not path-gated: the lint takes seconds. The check is `lint:openapi / Run spectral`.
+		{
+			name: "lint:openapi",
+			required: true,
+			with: {
+				prepare: "pnpm exec tsx scripts/render-spec.ts",
+				spec: "apps/api/.openapi-rendered.json",
+				ruleset: ".spectral.yaml",
+			},
+		},
 		{ name: "lint:commits", required: true, sentinel: true },
 		{ name: "lint:editorconfig", required: true, sentinel: true },
 		{ name: "lint:markdown", required: true, sentinel: true },
 		{ name: "format", required: true, sentinel: true },
 	],
-	// Required checks no task of the manifest posts (#563): `spec-lint.yml` is hand-maintained (the static OpenAPI lint, Spectral;
-	// Holocron has no task for it) and posts this one, so the generated ruleset names it.
-	extraRequiredChecks: ["OpenAPI spec (Spectral)"],
 	// The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
 	// secrets, which Rando has none of; it is not generated.
 	notifications: { workflow: false },
