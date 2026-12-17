@@ -66,6 +66,9 @@ export default defineConfig({
 		{ name: "lint:markdown", required: true, sentinel: true },
 		{ name: "format", required: true, sentinel: true },
 	],
+	// Required checks no task of the manifest posts (#563): `spec-lint.yml` is hand-maintained (the static OpenAPI lint, Spectral;
+	// Holocron has no task for it) and posts this one, so the generated ruleset names it.
+	extraRequiredChecks: ["OpenAPI spec (Spectral)"],
 	// The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
 	// secrets, which Rando has none of; it is not generated.
 	notifications: { workflow: false },
