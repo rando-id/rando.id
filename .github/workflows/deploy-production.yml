@@ -39,7 +39,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Commit SHA (or branch / tag) to deploy. Required.'
+        description: "Commit SHA (or branch / tag) to deploy. Required."
         required: true
         type: string
 
@@ -81,7 +81,7 @@ jobs:
 
       - uses: ./.github/actions/setup
         with:
-          install-cli: 'true'
+          install-cli: "true"
 
       # Use the production 1Password environment, NOT op-env's default
       # (which is the staging env). Production-scoped VERCEL_TOKEN /
@@ -98,5 +98,5 @@ jobs:
         # hardening — same pattern as deploy-preview.yml / deploy-staging.yml.
         env:
           REF: ${{ inputs.ref }}
-          FORCE_COLOR: '1'
+          FORCE_COLOR: "1"
         run: rando deploy promote production --ref "$REF"

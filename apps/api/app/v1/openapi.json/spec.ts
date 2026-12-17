@@ -12,9 +12,9 @@
 // impossible at the type level — every endpoint flows through the
 // contract router.
 
-import { generateOpenApi } from '@ts-rest/open-api'
-import { generateSchema } from '@anatine/zod-openapi'
-import { contract } from '@rando/api-client'
+import { generateOpenApi } from "@ts-rest/open-api";
+import { generateSchema } from "@anatine/zod-openapi";
+import { contract } from "@rando/api-client";
 import {
 	AddMemberBody,
 	AvatarKind,
@@ -30,15 +30,15 @@ import {
 	ListWithMembers,
 	PatchContactBody,
 	PatchListBody,
-} from '@rando/api-client/contract'
+} from "@rando/api-client/contract";
 
 // ─── tags ───────────────────────────────────────────────────────────
 
 const TAGS = [
-	{ name: 'Health', description: 'Liveness + identity checks (unauthenticated).' },
-	{ name: 'Contacts', description: 'Create, read, and update a user’s contacts.' },
-	{ name: 'Lists', description: 'Custom lists of contacts and their members.' },
-] as const
+	{ name: "Health", description: "Liveness + identity checks (unauthenticated)." },
+	{ name: "Contacts", description: "Create, read, and update a user’s contacts." },
+	{ name: "Lists", description: "Custom lists of contacts and their members." },
+] as const;
 
 // ─── schemas → components ───────────────────────────────────────────
 // Named zod schemas exported from @rando/api-client/contract.ts get
@@ -66,28 +66,28 @@ const NAMED_ZOD_SCHEMAS = {
 	CreateListBody,
 	PatchListBody,
 	AddMemberBody,
-} as const
+} as const;
 
 const COMPONENT_SCHEMAS: Record<string, unknown> = {
 	// Hand-authored — richer field docs than the zod converter would emit.
 	ErrorBody: {
-		type: 'object',
-		required: ['error'],
+		type: "object",
+		required: ["error"],
 		properties: {
 			error: {
-				type: 'string',
-				description: 'Short, human-readable error message — safe to log + display.',
+				type: "string",
+				description: "Short, human-readable error message — safe to log + display.",
 			},
 			issues: {
-				type: 'array',
-				description: 'Per-field zod validation issues when applicable (400 only).',
+				type: "array",
+				description: "Per-field zod validation issues when applicable (400 only).",
 				items: {},
 			},
 		},
 	},
-}
+};
 for (const [name, zodSchema] of Object.entries(NAMED_ZOD_SCHEMAS)) {
-	COMPONENT_SCHEMAS[name] = generateSchema(zodSchema)
+	COMPONENT_SCHEMAS[name] = generateSchema(zodSchema);
 }
 
 // Fingerprint map: canonicalized JSON of each component schema → ref path.
@@ -95,10 +95,10 @@ for (const [name, zodSchema] of Object.entries(NAMED_ZOD_SCHEMAS)) {
 // operations and rewrite them as $refs. The ErrorBody hand-written
 // shape doesn't need to match anything inline (operations reference
 // ErrorBody only via components.responses).
-const FINGERPRINT_TO_REF = new Map<string, string>()
+const FINGERPRINT_TO_REF = new Map<string, string>();
 for (const [name, schema] of Object.entries(COMPONENT_SCHEMAS)) {
-	if (name === 'ErrorBody') continue
-	const fp = canonicalize(schema)
+	if (name === "ErrorBody") continue;
+	const fp = canonicalize(schema);
 	if (FINGERPRINT_TO_REF.has(fp)) {
 		// Two named schemas have identical canonical JSON — last-write-wins
 		// would silently drop one. Surfacing this in dev avoids ambiguous
@@ -106,10 +106,10 @@ for (const [name, schema] of Object.entries(COMPONENT_SCHEMAS)) {
 		// a structural difference on one of the zod schemas.
 		throw new Error(
 			`OpenAPI schema collision: ${name} has the same canonical fingerprint as ${FINGERPRINT_TO_REF.get(fp)}. ` +
-				`Differentiate them (e.g. add a description) in @rando/api-client/contract.ts.`,
-		)
+				`Differentiate them (e.g. add a description) in @rando/api-client/contract.ts.`
+		);
 	}
-	FINGERPRINT_TO_REF.set(fp, `#/components/schemas/${name}`)
+	FINGERPRINT_TO_REF.set(fp, `#/components/schemas/${name}`);
 }
 
 // Refify the components themselves so nested schemas (e.g. AvatarKind
@@ -121,24 +121,24 @@ for (const [name, schema] of Object.entries(COMPONENT_SCHEMAS)) {
 // Self-match guard: a schema can't $ref itself, so we exclude its own
 // fingerprint from the lookup table while refifying it.
 for (const name of Object.keys(COMPONENT_SCHEMAS)) {
-	if (name === 'ErrorBody') continue
-	const own = canonicalize(COMPONENT_SCHEMAS[name])
-	const withoutSelf = new Map(FINGERPRINT_TO_REF)
-	withoutSelf.delete(own)
-	COMPONENT_SCHEMAS[name] = refifyWith(COMPONENT_SCHEMAS[name], withoutSelf)
+	if (name === "ErrorBody") continue;
+	const own = canonicalize(COMPONENT_SCHEMAS[name]);
+	const withoutSelf = new Map(FINGERPRINT_TO_REF);
+	withoutSelf.delete(own);
+	COMPONENT_SCHEMAS[name] = refifyWith(COMPONENT_SCHEMAS[name], withoutSelf);
 }
 
 // ─── security ───────────────────────────────────────────────────────
 
 const SECURITY_SCHEMES = {
 	bearerAuth: {
-		type: 'http',
-		scheme: 'bearer',
-		bearerFormat: 'JWT',
+		type: "http",
+		scheme: "bearer",
+		bearerFormat: "JWT",
 		description:
-			'Clerk-issued session JWT. Frontend obtains it via `clerk.session.getToken()` and forwards as `Authorization: Bearer <token>`. Validated server-side by `requireCurrentUser`.',
+			"Clerk-issued session JWT. Frontend obtains it via `clerk.session.getToken()` and forwards as `Authorization: Bearer <token>`. Validated server-side by `requireCurrentUser`.",
 	},
-} as const
+} as const;
 
 // ─── named responses ────────────────────────────────────────────────
 // Each named response references `components.schemas.ErrorBody` via
@@ -146,55 +146,54 @@ const SECURITY_SCHEMES = {
 
 const ERROR_RESPONSE_REF = {
 	content: {
-		'application/json': { schema: { $ref: '#/components/schemas/ErrorBody' } },
+		"application/json": { schema: { $ref: "#/components/schemas/ErrorBody" } },
 	},
-} as const
+} as const;
 
 const RESPONSES = {
 	Unauthorized: {
-		description: 'Missing or invalid Clerk session JWT.',
+		description: "Missing or invalid Clerk session JWT.",
 		...ERROR_RESPONSE_REF,
 	},
 	NotFound: {
 		description:
-			'Requested resource does not exist OR is owned by a different user (handlers conflate the two on purpose so cross-tenant existence isn’t leaked).',
+			"Requested resource does not exist OR is owned by a different user (handlers conflate the two on purpose so cross-tenant existence isn’t leaked).",
 		...ERROR_RESPONSE_REF,
 	},
 	BadRequest: {
-		description:
-			'Request body or query parameters failed zod validation. `issues[]` carries the per-field detail.',
+		description: "Request body or query parameters failed zod validation. `issues[]` carries the per-field detail.",
 		...ERROR_RESPONSE_REF,
 	},
 	ServerError: {
 		description:
-			'Unexpected server error — typically a database constraint violation or downstream timeout. Safe to retry on a backoff.',
+			"Unexpected server error — typically a database constraint violation or downstream timeout. Safe to retry on a backoff.",
 		...ERROR_RESPONSE_REF,
 	},
-} as const
+} as const;
 
 // HTTP status → response component name. Inline 4xx/5xx error
 // responses get rewritten to $refs against these.
 const STATUS_TO_RESPONSE_REF: Record<string, string> = {
-	'400': '#/components/responses/BadRequest',
-	'401': '#/components/responses/Unauthorized',
-	'404': '#/components/responses/NotFound',
-	'500': '#/components/responses/ServerError',
-}
+	"400": "#/components/responses/BadRequest",
+	"401": "#/components/responses/Unauthorized",
+	"404": "#/components/responses/NotFound",
+	"500": "#/components/responses/ServerError",
+};
 
-const ERROR_BODY_FINGERPRINT = canonicalize(generateSchema(ErrorBodyZod))
+const ERROR_BODY_FINGERPRINT = canonicalize(generateSchema(ErrorBodyZod));
 
 // ─── per-route metadata helpers ─────────────────────────────────────
 
 function tagForPath(path: string): string | null {
-	if (path.startsWith('/v1/health')) return 'Health'
-	if (path.startsWith('/v1/contacts')) return 'Contacts'
-	if (path.startsWith('/v1/lists')) return 'Lists'
-	return null
+	if (path.startsWith("/v1/health")) return "Health";
+	if (path.startsWith("/v1/contacts")) return "Contacts";
+	if (path.startsWith("/v1/lists")) return "Lists";
+	return null;
 }
 
 function securityForPath(path: string): Array<Record<string, string[]>> | undefined {
-	if (path.startsWith('/v1/health')) return []
-	return undefined // inherit top-level default
+	if (path.startsWith("/v1/health")) return [];
+	return undefined; // inherit top-level default
 }
 
 // ─── builder (the pure entrypoint) ──────────────────────────────────
@@ -209,14 +208,14 @@ export function buildSpec(): unknown {
 		contract,
 		{
 			info: {
-				title: 'Rando API',
-				version: '0.0.0',
+				title: "Rando API",
+				version: "0.0.0",
 				description:
-					'Auto-generated from the ts-rest contract in @rando/api-client. Edit the contract, not this output.',
+					"Auto-generated from the ts-rest contract in @rando/api-client. Edit the contract, not this output.",
 			},
 			servers: [
-				{ url: 'https://api.rando.id', description: 'Production' },
-				{ url: 'http://localhost:4000', description: 'Local dev' },
+				{ url: "https://api.rando.id", description: "Production" },
+				{ url: "http://localhost:4000", description: "Local dev" },
 			],
 			tags: [...TAGS],
 			components: {
@@ -229,8 +228,8 @@ export function buildSpec(): unknown {
 		{
 			setOperationId: true,
 			operationMapper: (operation, appRoute) => {
-				const tag = tagForPath(appRoute.path)
-				const security = securityForPath(appRoute.path)
+				const tag = tagForPath(appRoute.path);
+				const security = securityForPath(appRoute.path);
 
 				// Refify: schemas first, then error responses. Order matters
 				// because the error-response rewrite drops the inline schema
@@ -238,20 +237,18 @@ export function buildSpec(): unknown {
 				// want to do the schema-ref pass before that to preserve any
 				// accidental ErrorBody match in happy-path responses (unlikely
 				// but possible).
-				const withRefs = refifySchemas(operation) as Record<string, unknown>
-				const responses = refifyErrorResponses(
-					(withRefs.responses ?? {}) as Record<string, unknown>,
-				)
+				const withRefs = refifySchemas(operation) as Record<string, unknown>;
+				const responses = refifyErrorResponses((withRefs.responses ?? {}) as Record<string, unknown>);
 
 				return {
 					...(withRefs as object),
 					responses,
 					...(tag ? { tags: [tag] } : {}),
 					...(security !== undefined ? { security } : {}),
-				}
+				};
 			},
-		},
-	)
+		}
+	);
 }
 
 // ─── refify helpers ─────────────────────────────────────────────────
@@ -266,7 +263,7 @@ export function buildSpec(): unknown {
  * will miss; that's intentional, false-positive refs would be worse.
  */
 function refifySchemas(value: unknown): unknown {
-	return refifyWith(value, FINGERPRINT_TO_REF)
+	return refifyWith(value, FINGERPRINT_TO_REF);
 }
 
 /**
@@ -283,23 +280,23 @@ function refifySchemas(value: unknown): unknown {
  *      `allOf` is the documented escape hatch.
  */
 function refifyWith(value: unknown, fingerprints: Map<string, string>): unknown {
-	if (Array.isArray(value)) return value.map((v) => refifyWith(v, fingerprints))
-	if (value && typeof value === 'object') {
-		const ref = fingerprints.get(canonicalize(value))
-		if (ref) return { $ref: ref }
+	if (Array.isArray(value)) return value.map((v) => refifyWith(v, fingerprints));
+	if (value && typeof value === "object") {
+		const ref = fingerprints.get(canonicalize(value));
+		if (ref) return { $ref: ref };
 
-		const obj = value as Record<string, unknown>
+		const obj = value as Record<string, unknown>;
 		if (obj.nullable === true) {
-			const { nullable: _nullable, ...rest } = obj
-			const innerRef = fingerprints.get(canonicalize(rest))
-			if (innerRef) return { nullable: true, allOf: [{ $ref: innerRef }] }
+			const { nullable: _nullable, ...rest } = obj;
+			const innerRef = fingerprints.get(canonicalize(rest));
+			if (innerRef) return { nullable: true, allOf: [{ $ref: innerRef }] };
 		}
 
-		const out: Record<string, unknown> = {}
-		for (const [k, v] of Object.entries(obj)) out[k] = refifyWith(v, fingerprints)
-		return out
+		const out: Record<string, unknown> = {};
+		for (const [k, v] of Object.entries(obj)) out[k] = refifyWith(v, fingerprints);
+		return out;
 	}
-	return value
+	return value;
 }
 
 /**
@@ -310,24 +307,24 @@ function refifyWith(value: unknown, fingerprints: Map<string, string>): unknown 
  * happy-path 400 (none exist today, but the guard keeps us honest).
  */
 function refifyErrorResponses(responses: Record<string, unknown>): Record<string, unknown> {
-	const out: Record<string, unknown> = {}
+	const out: Record<string, unknown> = {};
 	for (const [status, response] of Object.entries(responses)) {
-		const ref = STATUS_TO_RESPONSE_REF[status]
+		const ref = STATUS_TO_RESPONSE_REF[status];
 		if (ref && isErrorBodyResponse(response)) {
-			out[status] = { $ref: ref }
-			continue
+			out[status] = { $ref: ref };
+			continue;
 		}
-		out[status] = response
+		out[status] = response;
 	}
-	return out
+	return out;
 }
 
 function isErrorBodyResponse(response: unknown): boolean {
-	if (!response || typeof response !== 'object') return false
-	const r = response as { content?: Record<string, { schema?: unknown }> }
-	const schema = r.content?.['application/json']?.schema
-	if (!schema) return false
-	return canonicalize(schema) === ERROR_BODY_FINGERPRINT
+	if (!response || typeof response !== "object") return false;
+	const r = response as { content?: Record<string, { schema?: unknown }> };
+	const schema = r.content?.["application/json"]?.schema;
+	if (!schema) return false;
+	return canonicalize(schema) === ERROR_BODY_FINGERPRINT;
 }
 
 /**
@@ -336,13 +333,13 @@ function isErrorBodyResponse(response: unknown): boolean {
  */
 function canonicalize(value: unknown): string {
 	return JSON.stringify(value, (_k, v) => {
-		if (v && typeof v === 'object' && !Array.isArray(v)) {
-			const sorted: Record<string, unknown> = {}
+		if (v && typeof v === "object" && !Array.isArray(v)) {
+			const sorted: Record<string, unknown> = {};
 			for (const k of Object.keys(v as Record<string, unknown>).sort()) {
-				sorted[k] = (v as Record<string, unknown>)[k]
+				sorted[k] = (v as Record<string, unknown>)[k];
 			}
-			return sorted
+			return sorted;
 		}
-		return v
-	})
+		return v;
+	});
 }

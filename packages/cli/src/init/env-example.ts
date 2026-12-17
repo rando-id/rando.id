@@ -6,7 +6,7 @@
 // Intentionally narrow: returns var NAMES only, not values. The whole
 // point is "names come from .env.example, values come from 1Password."
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from "node:fs";
 
 /**
  * Parse an `.env.example` file and return the set of declared var
@@ -15,13 +15,13 @@ import { existsSync, readFileSync } from 'node:fs'
  * callers handle the "no declared vars" case as "skip this app."
  */
 export function readEnvExample(path: string): string[] {
-	if (!existsSync(path)) return []
-	const out: string[] = []
-	for (const rawLine of readFileSync(path, 'utf-8').split('\n')) {
-		const line = rawLine.trim()
-		if (!line || line.startsWith('#')) continue
-		const m = line.match(/^([A-Z][A-Z0-9_]*)\s*=/)
-		if (m && m[1]) out.push(m[1])
+	if (!existsSync(path)) return [];
+	const out: string[] = [];
+	for (const rawLine of readFileSync(path, "utf-8").split("\n")) {
+		const line = rawLine.trim();
+		if (!line || line.startsWith("#")) continue;
+		const m = line.match(/^([A-Z][A-Z0-9_]*)\s*=/);
+		if (m && m[1]) out.push(m[1]);
 	}
-	return out
+	return out;
 }

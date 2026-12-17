@@ -4,5 +4,5 @@ export default function Page() {
 			<h1>Rando Admin</h1>
 			<p>Clerk-gated admin dashboard. Auth wiring is TODO.</p>
 		</main>
-	)
+	);
 }

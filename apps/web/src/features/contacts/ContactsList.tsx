@@ -1,24 +1,24 @@
-'use client'
+"use client";
 
-import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { Button, Input, Select, Text, XStack, YStack } from 'tamagui'
-import { type ContactListItem } from '@rando/api-client'
-import { useGeolocation } from './use-geolocation'
-import { displayName, formatDistance } from './helpers'
-import { useContacts, type ContactsFilter } from './hooks'
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Button, Input, Select, Text, XStack, YStack } from "tamagui";
+import { type ContactListItem } from "@rando/api-client";
+import { useGeolocation } from "./use-geolocation";
+import { displayName, formatDistance } from "./helpers";
+import { useContacts, type ContactsFilter } from "./hooks";
 
-const SORT_OPTIONS: Array<{ value: NonNullable<ContactsFilter['sort']>; label: string }> = [
-	{ value: 'distance', label: 'Closest first' },
-	{ value: 'last_name', label: 'Last name' },
-	{ value: 'date_added', label: 'Recently added' },
-	{ value: 'date_updated', label: 'Recently updated' },
-]
+const SORT_OPTIONS: Array<{ value: NonNullable<ContactsFilter["sort"]>; label: string }> = [
+	{ value: "distance", label: "Closest first" },
+	{ value: "last_name", label: "Last name" },
+	{ value: "date_added", label: "Recently added" },
+	{ value: "date_updated", label: "Recently updated" },
+];
 
 function ContactRow({ contact }: { contact: ContactListItem }) {
 	return (
-		<Link href={`/contacts/${contact.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+		<Link href={`/contacts/${contact.id}`} style={{ textDecoration: "none", color: "inherit" }}>
 			<XStack
 				py="$3"
 				px="$4"
@@ -26,16 +26,16 @@ function ContactRow({ contact }: { contact: ContactListItem }) {
 				borderBottomColor="$borderColor"
 				items="center"
 				gap="$3"
-				hoverStyle={{ bg: '$backgroundHover' }}
+				hoverStyle={{ bg: "$backgroundHover" }}
 				cursor="pointer"
 			>
 				<YStack flex={1}>
 					<Text fontSize="$5" fontWeight="600">
-						{contact.favorite ? '★ ' : ''}
+						{contact.favorite ? "★ " : ""}
 						{displayName(contact)}
 					</Text>
 					<Text fontSize="$2" color="$colorPress">
-						{contact.location ? contact.location.name : 'No location yet'}
+						{contact.location ? contact.location.name : "No location yet"}
 					</Text>
 				</YStack>
 				{contact.location ? (
@@ -45,65 +45,58 @@ function ContactRow({ contact }: { contact: ContactListItem }) {
 				) : null}
 			</XStack>
 		</Link>
-	)
+	);
 }
 
 export function ContactsList() {
-	const router = useRouter()
-	const params = useSearchParams()
-	const geo = useGeolocation()
-	const near = geo.status === 'ready' ? { lat: geo.lat, lng: geo.lng } : undefined
+	const router = useRouter();
+	const params = useSearchParams();
+	const geo = useGeolocation();
+	const near = geo.status === "ready" ? { lat: geo.lat, lng: geo.lng } : undefined;
 
-	const urlQ = params.get('q') ?? ''
-	const urlSort = params.get('sort')
-	const sort: ContactsFilter['sort'] =
-		urlSort === 'distance' ||
-		urlSort === 'last_name' ||
-		urlSort === 'date_added' ||
-		urlSort === 'date_updated'
+	const urlQ = params.get("q") ?? "";
+	const urlSort = params.get("sort");
+	const sort: ContactsFilter["sort"] =
+		urlSort === "distance" || urlSort === "last_name" || urlSort === "date_added" || urlSort === "date_updated"
 			? urlSort
-			: undefined
+			: undefined;
 
 	// Local input mirror so typing stays responsive; pushes to the URL on a
 	// debounce so the back/forward stack doesn't get spammed with one entry
 	// per keystroke.
-	const [draftQ, setDraftQ] = useState(urlQ)
+	const [draftQ, setDraftQ] = useState(urlQ);
 	useEffect(() => {
-		setDraftQ(urlQ)
-	}, [urlQ])
+		setDraftQ(urlQ);
+	}, [urlQ]);
 
 	useEffect(() => {
-		if (draftQ === urlQ) return
+		if (draftQ === urlQ) return;
 		const t = setTimeout(() => {
-			const next = new URLSearchParams(params.toString())
-			if (draftQ.trim()) next.set('q', draftQ.trim())
-			else next.delete('q')
-			router.replace(next.toString() ? `?${next}` : '?')
-		}, 250)
-		return () => clearTimeout(t)
-	}, [draftQ, urlQ, params, router])
+			const next = new URLSearchParams(params.toString());
+			if (draftQ.trim()) next.set("q", draftQ.trim());
+			else next.delete("q");
+			router.replace(next.toString() ? `?${next}` : "?");
+		}, 250);
+		return () => clearTimeout(t);
+	}, [draftQ, urlQ, params, router]);
 
-	function setSort(next: ContactsFilter['sort'] | undefined) {
-		const p = new URLSearchParams(params.toString())
-		if (next) p.set('sort', next)
-		else p.delete('sort')
-		router.replace(p.toString() ? `?${p}` : '?')
+	function setSort(next: ContactsFilter["sort"] | undefined) {
+		const p = new URLSearchParams(params.toString());
+		if (next) p.set("sort", next);
+		else p.delete("sort");
+		router.replace(p.toString() ? `?${p}` : "?");
 	}
 
 	const filter = useMemo<ContactsFilter | undefined>(() => {
-		const f: ContactsFilter = {}
-		if (urlQ.trim()) f.q = urlQ.trim()
-		if (sort) f.sort = sort
-		return Object.keys(f).length ? f : undefined
-	}, [urlQ, sort])
+		const f: ContactsFilter = {};
+		if (urlQ.trim()) f.q = urlQ.trim();
+		if (sort) f.sort = sort;
+		return Object.keys(f).length ? f : undefined;
+	}, [urlQ, sort]);
 
-	const {
-		data: contacts,
-		isLoading,
-		error,
-	} = useContacts(geo.status === 'pending' ? undefined : near, filter)
+	const { data: contacts, isLoading, error } = useContacts(geo.status === "pending" ? undefined : near, filter);
 
-	const effectiveSort = sort ?? (near ? 'distance' : 'last_name')
+	const effectiveSort = sort ?? (near ? "distance" : "last_name");
 
 	return (
 		<YStack flex={1}>
@@ -112,10 +105,10 @@ export function ContactsList() {
 					Contacts
 				</Text>
 				<XStack gap="$2">
-					<Link href="/lists" style={{ textDecoration: 'none' }}>
+					<Link href="/lists" style={{ textDecoration: "none" }}>
 						<Button size="$3">Lists</Button>
 					</Link>
-					<Link href="/contacts/new" style={{ textDecoration: 'none' }}>
+					<Link href="/contacts/new" style={{ textDecoration: "none" }}>
 						<Button theme="accent" size="$3">
 							+ New
 						</Button>
@@ -131,10 +124,7 @@ export function ContactsList() {
 					placeholder="Search name or company"
 					aria-label="Search contacts"
 				/>
-				<Select
-					value={effectiveSort}
-					onValueChange={(v) => setSort(v as ContactsFilter['sort'])}
-				>
+				<Select value={effectiveSort} onValueChange={(v) => setSort(v as ContactsFilter["sort"])}>
 					<Select.Trigger width={180} aria-label="Sort contacts">
 						<Select.Value placeholder="Sort" />
 					</Select.Trigger>
@@ -150,13 +140,13 @@ export function ContactsList() {
 				</Select>
 			</XStack>
 
-			{geo.status !== 'ready' ? (
+			{geo.status !== "ready" ? (
 				<Text px="$3" pb="$2" fontSize="$2" color="$colorPress">
 					Location unavailable — distance sort falls back to last name.
 				</Text>
 			) : null}
 
-			{geo.status === 'pending' || isLoading || contacts == null ? (
+			{geo.status === "pending" || isLoading || contacts == null ? (
 				<YStack p="$4">
 					<Text>Loading…</Text>
 				</YStack>
@@ -176,5 +166,5 @@ export function ContactsList() {
 				contacts.map((c) => <ContactRow key={c.id} contact={c} />)
 			)}
 		</YStack>
-	)
+	);
 }

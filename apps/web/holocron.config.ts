@@ -1,18 +1,18 @@
-import { defineConfig } from '@theholocron/cli'
+import { defineConfig } from "@theholocron/cli";
 
 // The web app's own Holocron config (epic #470, step #475); see `apps/api/holocron.config.ts` for the arrangement.
 // `deploy` names this app's `.env.example` keys.
 // `CLERK_SECRET_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` are not listed: the Vercel Clerk
 // integration writes them into this project (Production and Preview each get their own), so a sync would only fight
 // them, and `doctor secrets` should not ask 1Password for a copy.
-const keys = ['NEXT_PUBLIC_RANDO_API_URL', 'NEXT_PUBLIC_POSTHOG_KEY', 'NEXT_PUBLIC_SENTRY_DSN']
+const keys = ["NEXT_PUBLIC_RANDO_API_URL", "NEXT_PUBLIC_POSTHOG_KEY", "NEXT_PUBLIC_SENTRY_DSN"];
 
 export default defineConfig({
 	repo: {
 		secrets: {
 			deploy: [
-				{ layer: 'prod', keys },
-				{ layer: 'preview', keys },
+				{ layer: "prod", keys },
+				{ layer: "preview", keys },
 			],
 		},
 	},
@@ -20,9 +20,6 @@ export default defineConfig({
 		// The Vercel project is `rando-web`, named by `project` because the app's folder is `web`; the web app is the
 		// production apex (`prodApex` in `rando.config.json`), so its production host is `rando.id`. Its
 		// `staging-web.rando-id.dev` host stays with `rando deploy`.
-		deployment: [
-			'vercel',
-			{ teamId: 'team_3Wcj4noSXN4b5ua9KleHrnV1', project: 'rando-web', domain: 'rando.id' },
-		],
+		deployment: ["vercel", { teamId: "team_3Wcj4noSXN4b5ua9KleHrnV1", project: "rando-web", domain: "rando.id" }],
 	},
-})
+});

@@ -20,7 +20,7 @@ export interface ApiTestingIdentity {
 	 * "local filesystem" for Bruno, etc. Doctor / spinner messages render
 	 * this as-is.
 	 */
-	display: string
+	display: string;
 }
 
 export interface SyncCollectionInput {
@@ -28,20 +28,20 @@ export interface SyncCollectionInput {
 	 * Adapter-defined target. Postman: workspaceId. Bruno: directory.
 	 * Insomnia: workspace-export path. Opaque to the caller.
 	 */
-	target: string
+	target: string;
 	/** Display name for the collection in the tool's UI. */
-	name: string
+	name: string;
 	/**
 	 * The parsed OpenAPI spec object. Adapters serialize when they need
 	 * a string. Pass the parsed object so adapters can introspect (e.g.
 	 * Postman reads info.title for fallback naming).
 	 */
-	spec: unknown
+	spec: unknown;
 }
 
 export interface SyncCollectionResult {
 	/** True when a previous collection of the same name was replaced. */
-	replaced: boolean
+	replaced: boolean;
 	/**
 	 * Display name the tool ended up assigning. May differ from the
 	 * `name` in `SyncCollectionInput` — Postman, for instance, reads
@@ -50,11 +50,11 @@ export interface SyncCollectionResult {
 	 * human-readable output report what's actually live, not what was
 	 * requested.
 	 */
-	name: string
+	name: string;
 	/** Direct URL into the vendor UI when available; undefined for offline tools. */
-	url?: string
+	url?: string;
 	/** Adapter-defined stable id (Postman uid, Bruno file path, etc.). */
-	ref: string
+	ref: string;
 }
 
 /**
@@ -70,7 +70,7 @@ export interface ApiCollectionProvider {
 	 * Verify the provider is reachable and configured. Throws on auth /
 	 * connectivity failure with a message safe to surface to the user.
 	 */
-	verifyAuth(): Promise<ApiTestingIdentity>
+	verifyAuth(): Promise<ApiTestingIdentity>;
 
 	/**
 	 * Push the OpenAPI spec into the tool as a derived collection.
@@ -78,5 +78,5 @@ export interface ApiCollectionProvider {
 	 * The adapter owns the find/delete/import orchestration; callers
 	 * just supply the spec.
 	 */
-	syncCollectionFromSpec(input: SyncCollectionInput): Promise<SyncCollectionResult>
+	syncCollectionFromSpec(input: SyncCollectionInput): Promise<SyncCollectionResult>;
 }

@@ -5,13 +5,13 @@
 // invoke it without booting a server. This file is just the HTTP
 // wrapper.
 
-import { NextResponse } from 'next/server'
-import { buildSpec } from './spec'
+import { NextResponse } from "next/server";
+import { buildSpec } from "./spec";
 
 // Edge runtime: buildSpec is pure (no I/O), so cold-start is the
 // dominant cost and edge is faster on that.
-export const runtime = 'edge'
+export const runtime = "edge";
 
 export function GET(): NextResponse {
-	return NextResponse.json(buildSpec())
+	return NextResponse.json(buildSpec());
 }

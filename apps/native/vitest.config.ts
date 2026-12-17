@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from "vitest/config";
 
 // src/lib (token cache, API-client hook, TanStack Query hooks) and src/screens
 // run under vitest + jsdom. The screens render with a DOM stand-in for the
@@ -8,22 +8,22 @@ import { defineConfig } from 'vitest/config'
 // App.tsx (provider wiring and routing) is not covered yet.
 export default defineConfig({
 	test: {
-		environment: 'jsdom',
+		environment: "jsdom",
 		globals: false,
-		include: ['src/**/*.test.{ts,tsx}'],
+		include: ["src/**/*.test.{ts,tsx}"],
 		coverage: {
-			provider: 'v8',
-			reporter: ['text', 'lcov', 'cobertura', 'json-summary'],
-			reportsDirectory: 'coverage',
-			include: ['src/lib/**/*.ts', 'src/screens/**/*.tsx'],
-			exclude: ['src/**/__tests__/**', 'src/**/*.test.{ts,tsx}', 'src/**/*.d.ts'],
+			provider: "v8",
+			reporter: ["text", "lcov", "cobertura", "json-summary"],
+			reportsDirectory: "coverage",
+			include: ["src/lib/**/*.ts", "src/screens/**/*.tsx"],
+			exclude: ["src/**/__tests__/**", "src/**/*.test.{ts,tsx}", "src/**/*.d.ts"],
 			thresholds: {
-				'src/lib/**/*.ts': { lines: 100, functions: 100, branches: 100, statements: 100 },
+				"src/lib/**/*.ts": { lines: 100, functions: 100, branches: 100, statements: 100 },
 				// The screens keep a few defensive `if (!contact) return` guards
 				// and a `locationNameTouched` check that no user action can reach
 				// (the controls only render once the data exists), so statements
 				// and branches sit just under 100.
-				'src/screens/**/*.tsx': {
+				"src/screens/**/*.tsx": {
 					lines: 100,
 					functions: 100,
 					branches: 96,
@@ -32,4 +32,4 @@ export default defineConfig({
 			},
 		},
 	},
-})
+});

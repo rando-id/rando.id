@@ -1,14 +1,14 @@
-import { darkColors, lightColors } from '@rando/brand'
-import type { ThemePack } from './index'
+import { darkColors, lightColors } from "@rando/brand";
+import type { ThemePack } from "./index";
 
 // Default Rando theme pack — sources every value from @rando/brand so
 // the palette stays single-source. `silhouette` doesn't have a standard
 // ThemePalette slot; consumers needing it (avatar components) reach
 // for `@rando/brand`'s {light,dark}Colors directly.
 export const DEFAULT_THEME: ThemePack = {
-	id: 'default',
-	name: 'Rando',
-	kind: 'default',
+	id: "default",
+	name: "Rando",
+	kind: "default",
 	isPaid: false,
 	light: {
 		background: lightColors.surface.base,
@@ -28,4 +28,4 @@ export const DEFAULT_THEME: ThemePack = {
 		muted: darkColors.surface.subtle,
 		border: darkColors.ink.primary,
 	},
-}
+};

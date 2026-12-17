@@ -10,7 +10,7 @@ on:
   branch_protection_rule:
   schedule:
     # Weekly, Monday 07:20 UTC — staggered from CodeQL's nightly slot.
-    - cron: '20 7 * * 1'
+    - cron: "20 7 * * 1"
   push:
     branches: [main]
 

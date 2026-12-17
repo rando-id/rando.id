@@ -3,4 +3,4 @@
 // requires explicit declarations for side-effect imports of files
 // without `.d.ts` (TS2882); CSS is the main hit.
 
-declare module '*.css'
+declare module "*.css";

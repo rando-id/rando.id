@@ -50,33 +50,33 @@ Future expansion: same audit pattern for Cloudflare DNS records (declared via `r
 
 1. **Domain** — add to `packages/cli/src/domain/deploy.ts`:
 
-    ```ts
-    listAllProjects(): Promise<VercelProject[]>  // team-scoped, no apps[] filter
-    ```
+   ```ts
+   listAllProjects(): Promise<VercelProject[]>  // team-scoped, no apps[] filter
+   ```
 
-    `VercelProject` includes `name`, `rootDirectory`, `id`, `link` (git source), `createdAt`. Most of these are already returned by the existing single-project getter — just need the list variant.
+   `VercelProject` includes `name`, `rootDirectory`, `id`, `link` (git source), `createdAt`. Most of these are already returned by the existing single-project getter — just need the list variant.
 
 2. **Adapter** — `VercelRestProvider.listAllProjects()` calls `GET /v9/projects?teamId=<id>&limit=100` (paginates).
 
 3. **Command** — `packages/cli/src/commands/infrastructure.ts` gains:
 
-    ```bash
-    rando infrastructure audit                  # all checks
-    rando infrastructure audit --provider vercel # scope to one provider
-    rando infrastructure audit --json            # machine-readable for CI
-    ```
+   ```bash
+   rando infrastructure audit                  # all checks
+   rando infrastructure audit --provider vercel # scope to one provider
+   rando infrastructure audit --json            # machine-readable for CI
+   ```
 
-    Logic per provider:
-    - List live entities
-    - Map config entities (e.g. `apps[].name` → expected Vercel project name conventions)
-    - Classify each live entity: `expected` / `orphan` / `mismatch`
-    - Each config entity: `expected` / `missing`
-    - Emit human or JSON report
+   Logic per provider:
+   - List live entities
+   - Map config entities (e.g. `apps[].name` → expected Vercel project name conventions)
+   - Classify each live entity: `expected` / `orphan` / `mismatch`
+   - Each config entity: `expected` / `missing`
+   - Emit human or JSON report
 
 4. **CI workflow** — new `.github/workflows/infrastructure-audit.yml`:
-    - Trigger: cron nightly (or weekly) + `workflow_dispatch`
-    - Run `rando infrastructure audit --json` with the staging `op-env` (for the cloud credentials)
-    - If drift detected, post a comment on a tracking issue (or open one if none exists). NOT a PR comment — drift is repo-wide, not per-PR.
+   - Trigger: cron nightly (or weekly) + `workflow_dispatch`
+   - Run `rando infrastructure audit --json` with the staging `op-env` (for the cloud credentials)
+   - If drift detected, post a comment on a tracking issue (or open one if none exists). NOT a PR comment — drift is repo-wide, not per-PR.
 
 5. **Docs** — extend `.github/MAINTAINING.md` "Deploy strategy" section to mention the audit as the recommended way to spot drift before it bites.
 

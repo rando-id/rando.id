@@ -15,9 +15,9 @@
  */
 export interface SecretsIdentity {
 	/** Email or username of the signed-in account. */
-	account: string
+	account: string;
 	/** Account URL (e.g. https://my.1password.com). */
-	url: string
+	url: string;
 }
 
 /**
@@ -28,10 +28,10 @@ export interface SecretsIdentity {
  * right next to account_uuid in the whoami JSON) into the config.
  */
 export interface SecretsAccount {
-	accountUuid: string
-	userUuid: string
-	url: string
-	email: string
+	accountUuid: string;
+	userUuid: string;
+	url: string;
+	email: string;
 }
 
 export interface SecretsProvider {
@@ -39,7 +39,7 @@ export interface SecretsProvider {
 	 * Return identity if currently signed in; throw otherwise. Used to
 	 * skip the 1P flow gracefully when the user hasn't run `op signin`.
 	 */
-	whoami(): Promise<SecretsIdentity>
+	whoami(): Promise<SecretsIdentity>;
 
 	/**
 	 * List every account the local CLI is configured to talk to. Does
@@ -47,7 +47,7 @@ export interface SecretsProvider {
 	 * the CLI's local config. Used by doctor to sanity-check the
 	 * configured account UUID against what's actually set up.
 	 */
-	listAccounts(): Promise<SecretsAccount[]>
+	listAccounts(): Promise<SecretsAccount[]>;
 
 	/**
 	 * Resolve a secret reference. For 1Password this is the `op://<vault>/<item>/<field>`
@@ -57,7 +57,7 @@ export interface SecretsProvider {
 	 * missing, not signed in, etc.). Callers fall back to interactive
 	 * prompts on throw.
 	 */
-	read(reference: string): Promise<string>
+	read(reference: string): Promise<string>;
 
 	/**
 	 * Create or update an item in the vault, storing `value` under
@@ -68,7 +68,7 @@ export interface SecretsProvider {
 	 * Implementations may upsert: if an item with this name already
 	 * exists, update its field; otherwise create.
 	 */
-	write(input: { vault: string; item: string; field: string; value: string }): Promise<void>
+	write(input: { vault: string; item: string; field: string; value: string }): Promise<void>;
 
 	/**
 	 * Bulk-read every secret from a 1Password Environment. Returns a
@@ -81,5 +81,5 @@ export interface SecretsProvider {
 	 * to the environment can call this; user accounts with biometric
 	 * unlock also work.
 	 */
-	readEnvironment(environmentId: string): Promise<Record<string, string>>
+	readEnvironment(environmentId: string): Promise<Record<string, string>>;
 }

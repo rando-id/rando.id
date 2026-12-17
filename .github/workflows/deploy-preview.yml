@@ -79,7 +79,7 @@ jobs:
 
       - uses: ./.github/actions/setup
         with:
-          install-cli: 'true'
+          install-cli: "true"
 
       # Compute which app workspaces are affected by this PR via the
       # composite's per-workspace outputs (from Turbo's --filter=...[base]
@@ -132,7 +132,7 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref }}
           APPS: ${{ steps.apps.outputs.list }}
-          FORCE_COLOR: '1'
+          FORCE_COLOR: "1"
         run: rando deploy branch "$BRANCH" --stable-url --apps "$APPS"
 
       # Issue tracker: each ticket referenced by this PR → In Review,
@@ -153,7 +153,7 @@ jobs:
         # env-ified for consistency. Pattern from #192.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FORCE_COLOR: '1'
+          FORCE_COLOR: "1"
           BRANCH: ${{ github.head_ref }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           APPS: ${{ steps.apps.outputs.list }}
@@ -182,7 +182,7 @@ jobs:
 
       - uses: ./.github/actions/setup
         with:
-          install-cli: 'true'
+          install-cli: "true"
 
       - uses: ./.github/actions/op-env
         with:
@@ -193,7 +193,7 @@ jobs:
         # github.head_ref via env, not template interpolation.
         env:
           BRANCH: ${{ github.head_ref }}
-          FORCE_COLOR: '1'
+          FORCE_COLOR: "1"
         run: rando deploy teardown "$BRANCH" --yes
 
       # Optional: drop the per-PR Neon branch.

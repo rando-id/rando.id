@@ -17,13 +17,13 @@
 export const assets = {
 	v0: {
 		logo: {
-			svg: 'v0/logo/logo.svg',
-			png: 'v0/logo/logo.png',
-			pngTransparent: 'v0/logo/logo-transparent.png',
+			svg: "v0/logo/logo.svg",
+			png: "v0/logo/logo.png",
+			pngTransparent: "v0/logo/logo-transparent.png",
 		},
 		banner: {
-			light: 'v0/banner/banner-light.png',
-			dark: 'v0/banner/banner-dark.png',
+			light: "v0/banner/banner-light.png",
+			dark: "v0/banner/banner-dark.png",
 		},
 	},
-} as const
+} as const;

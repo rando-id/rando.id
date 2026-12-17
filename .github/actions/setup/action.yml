@@ -5,7 +5,7 @@ inputs:
   install-cli:
     description: "When 'true', also runs `pnpm setup:cli` so the `rando` binary resolves from PATH. Set for workflows that shell out to `rando`."
     required: false
-    default: 'false'
+    default: "false"
 
 runs:
   using: composite

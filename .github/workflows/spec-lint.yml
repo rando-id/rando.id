@@ -36,7 +36,7 @@ jobs:
         if: steps.changes.outputs.specLint == 'true'
         run: pnpm spec:lint:static
         env:
-          FORCE_COLOR: '1'
+          FORCE_COLOR: "1"
 
       - name: Skip (no spec-lint files touched)
         if: steps.changes.outputs.specLint != 'true'

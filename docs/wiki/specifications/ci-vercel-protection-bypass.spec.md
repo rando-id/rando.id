@@ -41,12 +41,12 @@ Concretely:
    field `credential` (matches the existing convention from
    the [[user_role]] / [[security-github-pat]] notes).
 3. **`.github/workflows/integration-tests.yml`**:
-    - Move the `op-env` step **before** `Resolve target URL`
-      so `$VERCEL_AUTOMATION_BYPASS_SECRET` is in
-      `$GITHUB_ENV` before the curl poll runs.
-    - Pass `-H "x-vercel-protection-bypass: $SECRET"` on the
-      curl poll.
-    - Pass the secret to Postman via `--env-var`.
+   - Move the `op-env` step **before** `Resolve target URL`
+     so `$VERCEL_AUTOMATION_BYPASS_SECRET` is in
+     `$GITHUB_ENV` before the curl poll runs.
+   - Pass `-H "x-vercel-protection-bypass: $SECRET"` on the
+     curl poll.
+   - Pass the secret to Postman via `--env-var`.
 4. **`postman/rando-api.postman_collection.json`**: add a
    collection-level pre-request script that reads the
    `vercelBypass` Postman env var and adds the header on
@@ -170,43 +170,43 @@ grows.
   `GITHUB_ENV` before any downstream step runs, AND a
   workflow `::warning::` so the run is marked.
 
-    **Host extraction uses node's WHATWG URL parser, not a regex.**
-    A naive regex like `s|^https?://([^/:]+).*|\1|` can be defeated
-    by userinfo URLs: `https://trusted.rando-id.dev:443@evil.example`
-    extracts `trusted.rando-id.dev` (the userinfo, not the actual
-    host), passes the allowlist, and downstream curl/Postman/spec-lint
-    connect to `evil.example` with the bypass header. node's URL
-    parser puts the real host in `u.hostname` regardless of
-    userinfo. The parser step ALSO explicitly rejects any URL
-    with userinfo (`u.username || u.password`) and any non-http(s)
-    scheme, failing the workflow before downstream steps see the
-    secret — defense in depth against future bypass tricks (e.g.
-    IDN homograph, IPv6 literals) that the allowlist alone might
-    miss.
+  **Host extraction uses node's WHATWG URL parser, not a regex.**
+  A naive regex like `s|^https?://([^/:]+).*|\1|` can be defeated
+  by userinfo URLs: `https://trusted.rando-id.dev:443@evil.example`
+  extracts `trusted.rando-id.dev` (the userinfo, not the actual
+  host), passes the allowlist, and downstream curl/Postman/spec-lint
+  connect to `evil.example` with the bypass header. node's URL
+  parser puts the real host in `u.hostname` regardless of
+  userinfo. The parser step ALSO explicitly rejects any URL
+  with userinfo (`u.username || u.password`) and any non-http(s)
+  scheme, failing the workflow before downstream steps see the
+  secret — defense in depth against future bypass tricks (e.g.
+  IDN homograph, IPv6 literals) that the allowlist alone might
+  miss.
 
-    **Tab/CR/LF in input is rejected, not stripped.** The WHATWG
-    URL parser silently strips ASCII tab and newline characters
-    from input before parsing (per spec step 3 of the URL parsing
-    algorithm). That means `https://a.rando-id.dev\n.evil.example`
-    parses to hostname `a.rando-id.dev.evil.example` — the
-    newline disappears and the segments merge. Our suffix
-    allowlist would still correctly reject that specific example
-    (it ends in `evil.example`, not `rando-id.dev`), but we never
-    want the parser's strip-and-parse behavior masking what the
-    dispatcher actually typed. The parser step rejects any input
-    containing `[\t\n\r]` before constructing the URL. This also
-    closes the door on output-file injection into `GITHUB_OUTPUT`
-    via a newline-embedded URL.
+  **Tab/CR/LF in input is rejected, not stripped.** The WHATWG
+  URL parser silently strips ASCII tab and newline characters
+  from input before parsing (per spec step 3 of the URL parsing
+  algorithm). That means `https://a.rando-id.dev\n.evil.example`
+  parses to hostname `a.rando-id.dev.evil.example` — the
+  newline disappears and the segments merge. Our suffix
+  allowlist would still correctly reject that specific example
+  (it ends in `evil.example`, not `rando-id.dev`), but we never
+  want the parser's strip-and-parse behavior masking what the
+  dispatcher actually typed. The parser step rejects any input
+  containing `[\t\n\r]` before constructing the URL. This also
+  closes the door on output-file injection into `GITHUB_OUTPUT`
+  via a newline-embedded URL.
 
-    **Plaintext `http://` only for loopback (CWE-319).** A
-    maintainer could dispatch `http://staging-api.rando-id.dev`
-    — that hostname matches the allowlist, so the bypass secret
-    would be retained, and the `/v1/health` poll + Postman runs
-    - spec-lint fetch would all send `x-vercel-protection-bypass`
-      in plaintext over the network. The parser step rejects
-      `http:` URLs unless the hostname is `localhost` or `127.0.0.1`
-      (where loopback HTTP is the actual local debug case). Remote
-      hosts MUST use HTTPS.
+  **Plaintext `http://` only for loopback (CWE-319).** A
+  maintainer could dispatch `http://staging-api.rando-id.dev`
+  — that hostname matches the allowlist, so the bypass secret
+  would be retained, and the `/v1/health` poll + Postman runs
+  - spec-lint fetch would all send `x-vercel-protection-bypass`
+    in plaintext over the network. The parser step rejects
+    `http:` URLs unless the hostname is `localhost` or `127.0.0.1`
+    (where loopback HTTP is the actual local debug case). Remote
+    hosts MUST use HTTPS.
 
 - **Fork PRs don't have access to the secret.** GitHub
   Actions withholds secrets from `pull_request` runs
@@ -248,41 +248,41 @@ grows.
   path is safe (`mkdtempSync` random dir + hardcoded filename,
   no user-controlled path component). The concern is closed
   with four defense layers, applied in order:
-    1. `redirect: 'error'` refuses to follow 3xx, so a Vercel
-       SSO interstitial doesn't silently land on disk;
-    2. `Content-Type` must claim `application/json` (or `*+json`),
-       so HTML/text/binary responses are rejected before any
-       downstream processing;
-    3. the body must `JSON.parse` cleanly into an object;
-    4. **the bytes written to disk are `JSON.stringify`'d from
-       the parsed object** — NOT the raw response text. This
-       round-trip is the actual sanitizer: it produces a new
-       string with no data-flow lineage to the network source
-       (CodeQL's taint tracking sees a clean break, since
-       `JSON.stringify(JSON.parse(x))` is structurally
-       guaranteed to yield safe canonical JSON regardless of
-       what `x` was).
+  1. `redirect: 'error'` refuses to follow 3xx, so a Vercel
+     SSO interstitial doesn't silently land on disk;
+  2. `Content-Type` must claim `application/json` (or `*+json`),
+     so HTML/text/binary responses are rejected before any
+     downstream processing;
+  3. the body must `JSON.parse` cleanly into an object;
+  4. **the bytes written to disk are `JSON.stringify`'d from
+     the parsed object** — NOT the raw response text. This
+     round-trip is the actual sanitizer: it produces a new
+     string with no data-flow lineage to the network source
+     (CodeQL's taint tracking sees a clean break, since
+     `JSON.stringify(JSON.parse(x))` is structurally
+     guaranteed to yield safe canonical JSON regardless of
+     what `x` was).
 
-    Without step 4 the earlier layers are only validation —
-    `JSON.parse(spec)` confirms the input is well-formed but
-    doesn't transform the variable that gets written, so CodeQL's
-    data-flow analysis still sees an unbroken
-    `fetch().text() → writeFileSync` path. Re-serializing through
-    the parsed object is the real security guarantee — every byte
-    on disk is a canonical JSON serialization of a parseable
-    object.
+  Without step 4 the earlier layers are only validation —
+  `JSON.parse(spec)` confirms the input is well-formed but
+  doesn't transform the variable that gets written, so CodeQL's
+  data-flow analysis still sees an unbroken
+  `fetch().text() → writeFileSync` path. Re-serializing through
+  the parsed object is the real security guarantee — every byte
+  on disk is a canonical JSON serialization of a parseable
+  object.
 
-    **CodeQL alert suppression**: the rule's stated concern is
-    arbitrary file upload via user-controlled PATHS, but the
-    path here is hardcoded (`mkdtempSync` + literal `'openapi.json'`).
-    CodeQL's default JS model doesn't recognize the round-trip
-    as a sanitizer either way, so alerts 8 and 14 stayed open
-    even after the sanitization landed. Resolved with a
-    file-scoped `paths-ignore: scripts/spec-lint.mjs` in
-    `.github/codeql/codeql-config.yml` (narrower than excluding
-    `js/network-data-written-to-file` repo-wide — the rule still
-    fires on `apps/` and `packages/` where untrusted-data-to-FS
-    flows would be real concerns).
+  **CodeQL alert suppression**: the rule's stated concern is
+  arbitrary file upload via user-controlled PATHS, but the
+  path here is hardcoded (`mkdtempSync` + literal `'openapi.json'`).
+  CodeQL's default JS model doesn't recognize the round-trip
+  as a sanitizer either way, so alerts 8 and 14 stayed open
+  even after the sanitization landed. Resolved with a
+  file-scoped `paths-ignore: scripts/spec-lint.mjs` in
+  `.github/codeql/codeql-config.yml` (narrower than excluding
+  `js/network-data-written-to-file` repo-wide — the rule still
+  fires on `apps/` and `packages/` where untrusted-data-to-FS
+  flows would be real concerns).
 
 Related: [[ci-integration-tests-smart-target]] (#188 —
 the smart-target that surfaced this), [[#190]] (the

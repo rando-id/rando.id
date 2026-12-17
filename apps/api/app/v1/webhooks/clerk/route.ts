@@ -1,43 +1,43 @@
-import { Webhook } from 'svix'
-import { NextResponse } from 'next/server'
-import { clerkWebhookSchema, displayNameFromClerk } from '@rando/auth/webhooks'
-import { eq, users } from '@rando/db'
-import { getDb } from '@/lib/db'
+import { Webhook } from "svix";
+import { NextResponse } from "next/server";
+import { clerkWebhookSchema, displayNameFromClerk } from "@rando/auth/webhooks";
+import { eq, users } from "@rando/db";
+import { getDb } from "@/lib/db";
 
 export async function POST(req: Request) {
-	const secret = process.env.CLERK_WEBHOOK_SECRET
-	if (!secret) return new Response('webhook secret not configured', { status: 500 })
+	const secret = process.env.CLERK_WEBHOOK_SECRET;
+	if (!secret) return new Response("webhook secret not configured", { status: 500 });
 
-	const svixId = req.headers.get('svix-id')
-	const svixTimestamp = req.headers.get('svix-timestamp')
-	const svixSignature = req.headers.get('svix-signature')
+	const svixId = req.headers.get("svix-id");
+	const svixTimestamp = req.headers.get("svix-timestamp");
+	const svixSignature = req.headers.get("svix-signature");
 	if (!svixId || !svixTimestamp || !svixSignature) {
-		return new Response('missing svix headers', { status: 400 })
+		return new Response("missing svix headers", { status: 400 });
 	}
 
-	const body = await req.text()
-	let verified: unknown
+	const body = await req.text();
+	let verified: unknown;
 	try {
 		verified = new Webhook(secret).verify(body, {
-			'svix-id': svixId,
-			'svix-timestamp': svixTimestamp,
-			'svix-signature': svixSignature,
-		})
+			"svix-id": svixId,
+			"svix-timestamp": svixTimestamp,
+			"svix-signature": svixSignature,
+		});
 	} catch {
-		return new Response('invalid signature', { status: 401 })
+		return new Response("invalid signature", { status: 401 });
 	}
 
-	const parsed = clerkWebhookSchema.safeParse(verified)
+	const parsed = clerkWebhookSchema.safeParse(verified);
 	if (!parsed.success) {
-		return new Response(`invalid payload: ${parsed.error.message}`, { status: 400 })
+		return new Response(`invalid payload: ${parsed.error.message}`, { status: 400 });
 	}
 
-	const db = getDb()
-	const event = parsed.data
+	const db = getDb();
+	const event = parsed.data;
 
 	try {
-		if (event.type === 'user.created' || event.type === 'user.updated') {
-			const displayName = displayNameFromClerk(event.data)
+		if (event.type === "user.created" || event.type === "user.updated") {
+			const displayName = displayNameFromClerk(event.data);
 			await db
 				.insert(users)
 				.values({
@@ -47,15 +47,15 @@ export async function POST(req: Request) {
 				.onConflictDoUpdate({
 					target: users.clerkId,
 					set: { displayName, updatedAt: new Date() },
-				})
-		} else if (event.type === 'user.deleted') {
-			await db.delete(users).where(eq(users.clerkId, event.data.id))
+				});
+		} else if (event.type === "user.deleted") {
+			await db.delete(users).where(eq(users.clerkId, event.data.id));
 		}
 	} catch (e) {
-		const detail = e instanceof Error ? e.message : String(e)
-		console.error(`[clerk-webhook] ${event.type} failed for ${event.data.id}: ${detail}`)
-		return NextResponse.json({ error: 'internal error processing webhook' }, { status: 500 })
+		const detail = e instanceof Error ? e.message : String(e);
+		console.error(`[clerk-webhook] ${event.type} failed for ${event.data.id}: ${detail}`);
+		return NextResponse.json({ error: "internal error processing webhook" }, { status: 500 });
 	}
 
-	return NextResponse.json({ ok: true })
+	return NextResponse.json({ ok: true });
 }

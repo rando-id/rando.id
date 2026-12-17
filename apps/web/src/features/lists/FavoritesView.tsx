@@ -1,18 +1,18 @@
-'use client'
+"use client";
 
 // /favorites — virtual "list" of contacts where favorite=true.
 // Mirrors the shape of ContactsList but goes through useFavorites().
 
-import Link from 'next/link'
-import { Button, Text, XStack, YStack } from 'tamagui'
-import { type ContactListItem } from '@rando/api-client'
-import { useGeolocation } from '../contacts/use-geolocation'
-import { displayName, formatDistance } from '../contacts/helpers'
-import { useFavorites } from '../contacts/hooks'
+import Link from "next/link";
+import { Button, Text, XStack, YStack } from "tamagui";
+import { type ContactListItem } from "@rando/api-client";
+import { useGeolocation } from "../contacts/use-geolocation";
+import { displayName, formatDistance } from "../contacts/helpers";
+import { useFavorites } from "../contacts/hooks";
 
 function ContactRow({ contact }: { contact: ContactListItem }) {
 	return (
-		<Link href={`/contacts/${contact.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+		<Link href={`/contacts/${contact.id}`} style={{ textDecoration: "none", color: "inherit" }}>
 			<XStack
 				py="$3"
 				px="$4"
@@ -20,7 +20,7 @@ function ContactRow({ contact }: { contact: ContactListItem }) {
 				borderBottomColor="$borderColor"
 				items="center"
 				gap="$3"
-				hoverStyle={{ bg: '$backgroundHover' }}
+				hoverStyle={{ bg: "$backgroundHover" }}
 				cursor="pointer"
 			>
 				<YStack flex={1}>
@@ -28,7 +28,7 @@ function ContactRow({ contact }: { contact: ContactListItem }) {
 						★ {displayName(contact)}
 					</Text>
 					<Text fontSize="$2" color="$colorPress">
-						{contact.location ? contact.location.name : 'No location yet'}
+						{contact.location ? contact.location.name : "No location yet"}
 					</Text>
 				</YStack>
 				{contact.location ? (
@@ -38,31 +38,27 @@ function ContactRow({ contact }: { contact: ContactListItem }) {
 				) : null}
 			</XStack>
 		</Link>
-	)
+	);
 }
 
 export function FavoritesView() {
-	const geo = useGeolocation()
-	const near = geo.status === 'ready' ? { lat: geo.lat, lng: geo.lng } : undefined
-	const {
-		data: contacts,
-		isLoading,
-		error,
-	} = useFavorites(geo.status === 'pending' ? undefined : near)
+	const geo = useGeolocation();
+	const near = geo.status === "ready" ? { lat: geo.lat, lng: geo.lng } : undefined;
+	const { data: contacts, isLoading, error } = useFavorites(geo.status === "pending" ? undefined : near);
 
-	if (geo.status === 'pending' || isLoading || contacts == null) {
+	if (geo.status === "pending" || isLoading || contacts == null) {
 		return (
 			<YStack p="$4">
 				<Text>Loading…</Text>
 			</YStack>
-		)
+		);
 	}
 	if (error) {
 		return (
 			<YStack p="$4">
 				<Text color="$red10">Couldn&apos;t load favorites: {error.message}</Text>
 			</YStack>
-		)
+		);
 	}
 
 	return (
@@ -71,7 +67,7 @@ export function FavoritesView() {
 				<Text fontSize="$6" fontWeight="700">
 					★ Favorites
 				</Text>
-				<Link href="/lists" style={{ textDecoration: 'none' }}>
+				<Link href="/lists" style={{ textDecoration: "none" }}>
 					<Button size="$2">← Back to lists</Button>
 				</Link>
 			</XStack>
@@ -83,5 +79,5 @@ export function FavoritesView() {
 				contacts.map((c) => <ContactRow key={c.id} contact={c} />)
 			)}
 		</YStack>
-	)
+	);
 }
