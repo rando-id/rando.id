@@ -6,7 +6,7 @@ closed: 2026-06-22
 
 # Skip deploys for docs-only changes
 
-Don't burn CI minutes (or Vercel build minutes) on PRs / pushes that
+Don't spend CI minutes (or Vercel build minutes) on PRs / pushes that
 only touch documentation. Two non-overlapping deploy paths need
 filtering and the filters can't share a mechanism.
 
@@ -22,7 +22,7 @@ Use two complementary seams:
    covers TS/JS source + tsconfig + lockfile; `shared` covers
    `turbo.json` + root `package.json`. `branch-deploy` short-circuits
    with a notice when neither matches. The `teardown` job stays
-   untouched — fires unconditionally on `event.action == 'closed'`.
+   untouched — runs unconditionally on `event.action == 'closed'`.
 
 2. **Prod / staging push deploys** (Vercel's native GitHub
    integration → `vercel build`) — each app's `vercel.json` sets
@@ -46,7 +46,7 @@ mechanism crosses over:
   REST API directly. Vercel sees an explicit deploy call from the
   CLI — it doesn't consult `vercel.json`'s `ignoreCommand`.
 - Vercel's GitHub integration auto-deploys on push to `main` /
-  `staging`. deploy.yml never fires for those events (it's
+  `staging`. deploy.yml never runs for those events (it's
   `pull_request` only), so the workflow gate doesn't apply.
 
 A single seam covers one path and leaves the other uncovered. Both
@@ -68,14 +68,14 @@ on:
 
 But `paths-ignore` applies to **every** `pull_request` event type,
 including `closed`. Failure mode: open a PR with code changes
-(deploy fires) → force-push to remove the code, leaving docs-only
+(deploy runs) → force-push to remove the code, leaving docs-only
 (no deploy, fine) → close the PR (`paths-ignore` matches docs-only
-diff, workflow doesn't fire, **teardown never runs**) → Vercel
+diff, workflow doesn't run, **teardown never runs**) → Vercel
 custom domains and Cloudflare CNAMEs are orphaned.
 
 Job-level gating keeps the trigger broad and gates only the work
 that _should_ skip on docs-only. Teardown's only condition stays
-`event.action == 'closed'`, which always fires on close regardless
+`event.action == 'closed'`, which always runs on close regardless
 of the diff.
 
 ## Why gate on `code || shared` (not on `docs`)
@@ -105,7 +105,7 @@ in the same PR — see `.github/actions/changes/action.yml`.
 
 ## Options considered
 
-- **Single seam: `paths-ignore` at trigger level.** Simplest. Killed
+- **Single seam: `paths-ignore` at trigger level.** Simplest. Ruled out
   by the teardown bug above. Caught in review of an earlier rev of
   this PR.
 - **Single seam: workflow gate only (no `vercel.json`).** Covers
@@ -198,7 +198,7 @@ when `turbo` itself is bumped.
 - **Two seams must stay aligned.** Widening one (adding patterns to
   `code:` / `shared:` in `.github/actions/changes/action.yml`)
   without the other can produce a PR preview that skips while prod
-  deploy fires, or vice versa. Documented in MAINTAINING.md →
+  deploy runs, or vice versa. Documented in MAINTAINING.md →
   Deploy strategy.
 - **Setup overhead on docs-only PRs.** `branch-deploy` still does a
   checkout + `setup` + `changes` detection before short-circuiting
@@ -211,7 +211,7 @@ when `turbo` itself is bumped.
   deploy. Rare in practice; the user can manually re-trigger with
   `rando deploy branch` if needed. Catch-all "non-docs" detection
   would require either a dorny/paths-filter negation pattern (not
-  cleanly supported) or a custom git-diff script. Both bigger than
+  cleanly supported) or a custom git-diff script. Both larger than
   the trade-off warrants today.
 - **App-local README updates still deploy that app via Vercel.**
   Turbo treats all files inside a workspace as inputs by default.
@@ -231,7 +231,7 @@ when `turbo` itself is bumped.
   move into Actions, the two seams collapse into one (workflow
   gate) and we delete the `vercel.json` ignoreCommand layer.
 - **A real annoyance from app-local README deploys.** If reviewers
-  start ignoring "deploy succeeded" notifications because they fire
+  start ignoring "deploy succeeded" notifications because they trigger
   on README updates, configure `turbo.json` `inputs` to exclude
   `**/*.md` per workspace.
 - **A second monorepo using these seams.** The current `docs:`
