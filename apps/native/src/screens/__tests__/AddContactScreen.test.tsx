@@ -82,6 +82,18 @@ describe("AddContactScreen", () => {
 		expect(reverseGeocode).not.toHaveBeenCalled();
 	});
 
+	it("keeps a place name typed while the location is still being read", async () => {
+		let resolve: (v: unknown) => void = () => {};
+		getCurrentPositionAsync.mockReturnValue(new Promise((r) => (resolve = r)));
+		render(<AddContactScreen onDone={vi.fn()} />);
+		await waitFor(() => expect(getCurrentPositionAsync).toHaveBeenCalled());
+		typeInto("e.g. Wilson Park", "My own spot");
+		resolve(POS);
+		await screen.findByText("40.70000, -74.00000");
+		expect(reverseGeocode).not.toHaveBeenCalled();
+		expect((screen.getByPlaceholderText("e.g. Wilson Park") as HTMLInputElement).value).toBe("My own spot");
+	});
+
 	it("ignores a denied permission that resolves after unmount", async () => {
 		let resolve: (v: unknown) => void = () => {};
 		requestForegroundPermissionsAsync.mockReturnValue(new Promise((r) => (resolve = r)));
