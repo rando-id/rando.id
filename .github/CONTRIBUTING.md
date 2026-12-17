@@ -371,6 +371,7 @@ Once Docker is up, DB seeded, and Clerk keys in place:
 
 - **Commit messages:** `feat(scope):` / `fix(scope):` / `chore(scope):` with a one-line subject. Short body if it adds context. Sign every commit off (`git commit -s`, the DCO) and add no `Co-Authored-By` trailer.
 - **Pre-commit hook:** husky + lint-staged run ESLint + Prettier against staged files before each commit. The same checks run in CI. Auto-installed by `pnpm install` via the root `prepare` script.
+- **ESLint config:** Holocron's shared [`@theholocron/eslint-config`](https://www.npmjs.com/package/@theholocron/eslint-config), composed in the `eslint.config.js` of each app and of `packages/cli` (the root one covers `packages/*`, `scripts/` and `tooling/`). A rule that Rando overrides sits next to the reason in that file; there is no config package in this repo.
 - **Bypassing the hook:** `git commit --no-verify` skips it. Use only on intentionally-broken WIP branches — never on `main` or `staging`.
 - **Adapter pattern for any 3rd-party service.** New vendor integrations go in `packages/cli/src/domain/X.ts` (interface) + `packages/cli/src/adapters/X.ts` (impl). See [CLAUDE.md](../CLAUDE.md) for the full conventions.
 - **`.env.example` is the per-context contract** for which env vars an app declares. Adding a var to an app means editing its `.env.example` — `rando secrets sync` and the orchestrator both pick it up automatically.

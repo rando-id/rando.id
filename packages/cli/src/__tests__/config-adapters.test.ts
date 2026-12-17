@@ -1,15 +1,17 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createAdapters } from '../config'
-import { MissingConfigError } from '../domain/errors'
+
 import { GhCliProvider } from '../adapters/gh-cli'
 import { GhRestProvider } from '../adapters/gh-rest'
 import { GitHubIssuesProvider } from '../adapters/github-issues'
 import { OpCliProvider } from '../adapters/op-cli'
 import { PostmanRestProvider } from '../adapters/postman'
 import { VercelCliAdapter } from '../adapters/vercel-cli'
+import { createAdapters } from '../config'
+import { MissingConfigError } from '../domain/errors'
 
 const env = (e: Record<string, string>) => e as NodeJS.ProcessEnv
 

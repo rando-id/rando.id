@@ -3,6 +3,7 @@
 // stub `db`, so they count in the no-database coverage run too.
 
 import { describe, expect, it } from 'vitest'
+
 import type { Db } from '../client'
 import { createContactWithLocation, createList, getContactById } from '../queries'
 

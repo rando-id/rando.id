@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { formatDuration, startTimer } from '../timing'
 
 describe('formatDuration', () => {

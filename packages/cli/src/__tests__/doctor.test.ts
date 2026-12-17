@@ -3,21 +3,23 @@
 // so we can verify the runner + renderer behavior without touching
 // real env or real APIs.
 
-import { describe, expect, it, vi } from 'vitest'
-import { runChecks, renderReport } from '../doctor/run'
-import { envChecks } from '../doctor/checks/env'
-import { configChecks } from '../doctor/checks/config'
-import { hooksChecks } from '../doctor/checks/hooks'
-import { secretsChecks } from '../doctor/checks/secrets'
-import { trackerChecks } from '../doctor/checks/tracker'
-import { terminalChecks } from '../doctor/checks/terminal'
-import { MissingConfigError } from '../domain/errors'
-import type { Adapters } from '../config'
-import type { Check, CheckResult } from '../doctor/types'
-import { captureIo } from './helpers'
-import { mkdtempSync, writeFileSync, mkdirSync, chmodSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+import { describe, expect, it, vi } from 'vitest'
+
+import type { Adapters } from '../config'
+import { configChecks } from '../doctor/checks/config'
+import { envChecks } from '../doctor/checks/env'
+import { hooksChecks } from '../doctor/checks/hooks'
+import { secretsChecks } from '../doctor/checks/secrets'
+import { terminalChecks } from '../doctor/checks/terminal'
+import { trackerChecks } from '../doctor/checks/tracker'
+import { renderReport, runChecks } from '../doctor/run'
+import type { Check, CheckResult } from '../doctor/types'
+import { MissingConfigError } from '../domain/errors'
+import { captureIo } from './helpers'
 
 function fakeAdapters(overrides: Partial<Adapters> = {}): Adapters {
 	const never = (() => {

@@ -23,15 +23,25 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@rando/eslint-config": "workspace:*",
+    "@eslint/js": "catalog:eslint",
+    "@next/eslint-plugin-next": "catalog:eslint",
     "@rando/tsconfig": "workspace:*",
+    "@theholocron/eslint-config": "catalog:holocron",
     "@types/node": "catalog:",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@vitest/coverage-v8": "catalog:vitest",
+    "@vitest/eslint-plugin": "catalog:eslint",
     "eslint": "catalog:eslint",
+    "eslint-plugin-react": "catalog:eslint",
+    "eslint-plugin-simple-import-sort": "catalog:eslint",
+    "globals": "catalog:eslint",
     "typescript": "catalog:",
+    "typescript-eslint": "catalog:eslint",
     "vite": "catalog:",
     "vitest": "catalog:vitest"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

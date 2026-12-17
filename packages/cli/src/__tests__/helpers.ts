@@ -1,6 +1,7 @@
 // Shared test helpers — capture stdout/stderr, stub fetch, fake interactive Io.
 
-import { vi, type Mock } from 'vitest'
+import { type Mock, vi } from 'vitest'
+
 import type { Io, IoSpinner, SelectChoice } from '../output'
 
 export interface CapturedSpinner {
@@ -85,7 +86,7 @@ export function captureIo(options: CaptureOptions = {}): CapturedIo {
 			return handle
 		},
 		select: async <T>(message: string, choices: SelectChoice<T>[]) => {
-			selectCalls.push({ message, choices: choices as SelectChoice<unknown>[] })
+			selectCalls.push({ message, choices: choices })
 			const value = options.selectResponses?.[selectIdx++]
 			if (value === undefined) {
 				throw new Error(`captureIo: no selectResponses[${selectIdx - 1}] provided`)
@@ -142,7 +143,7 @@ export function stubFetch(
 			(typeof next.body === 'string' ? next.body : JSON.stringify(next.body ?? {}))
 		return new Response(text, { status })
 	})
-	return { fetch: mock as unknown as typeof fetch, calls, mock }
+	return { fetch: mock, calls, mock }
 }
 
 function safeJsonParse(s: string): unknown {

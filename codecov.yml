@@ -31,7 +31,6 @@ coverage:
           - sync
           - testing
           - ui
-          - eslint-config
           - tsconfig
         target: auto
         threshold: 2%
@@ -57,7 +56,6 @@ coverage:
           - sync
           - testing
           - ui
-          - eslint-config
           - tsconfig
         target: 80%
         if_not_found: success
@@ -86,7 +84,6 @@ flag_management:
     - name: sync
     - name: testing
     - name: ui
-    - name: eslint-config
     - name: tsconfig
 
 component_management:
@@ -175,11 +172,6 @@ component_management:
         - packages/ui/**
 
     # tooling
-    - component_id: eslint-config
-      name: "eslint-config"
-      paths:
-        - tooling/eslint-config/**
-
     - component_id: tsconfig
       name: "tsconfig"
       paths:

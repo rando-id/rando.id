@@ -1,5 +1,7 @@
 import type { spawnSync } from 'node:child_process'
+
 import { describe, expect, it, vi } from 'vitest'
+
 import { VercelCliAdapter } from '../adapters/vercel-cli'
 import { ProviderApiError } from '../domain/errors'
 

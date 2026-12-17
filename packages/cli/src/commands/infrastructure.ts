@@ -1,13 +1,15 @@
-import { Command } from 'commander'
 import { resolve } from 'node:path'
+
+import { Command } from 'commander'
+
 import type { Adapters } from '../config'
-import type { Io, IoSpinner } from '../output'
 import {
 	ProductionDestroyForbiddenError,
 	runDestroy,
 	runSetup,
 	type SetupEvent,
 } from '../orchestrate'
+import type { Io, IoSpinner } from '../output'
 import { ALL_ENVS, loadSetupConfig, type SetupEnv } from '../setup-config'
 import { formatDuration, startTimer } from '../timing'
 import { confirmDestructive } from './_confirm'

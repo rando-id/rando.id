@@ -2,14 +2,12 @@
 // and handles errors uniformly (exits non-zero with a stderr message).
 
 import { Command } from 'commander'
-import { createAdapters, type Adapters } from './config'
-import { defaultIo, type Io } from './output'
+
 import { apiCommand } from './commands/api'
 import { clerkCommand } from './commands/clerk'
-import { dbCommand } from './commands/db'
-import { tunnelCommand } from './commands/tunnel'
-import { deployCommand } from './commands/deploy'
 import { completionCommand } from './commands/completion'
+import { dbCommand } from './commands/db'
+import { deployCommand } from './commands/deploy'
 import { devCommand } from './commands/dev'
 import { dnsCommand } from './commands/dns'
 import { doctorCommand } from './commands/doctor'
@@ -17,10 +15,13 @@ import { infrastructureCommand } from './commands/infrastructure'
 import { initCommand } from './commands/init'
 import { issuesCommand } from './commands/issues'
 import { secretsCommand } from './commands/secrets'
+import { tunnelCommand } from './commands/tunnel'
 import { versionControlCommand } from './commands/version-control'
-import { isInteractiveCandidate, pickFromMenu } from './menu'
-import { SetupConfigError } from './setup-config'
+import { type Adapters, createAdapters } from './config'
 import { MissingConfigError, NotFoundError, ProviderApiError } from './domain/errors'
+import { isInteractiveCandidate, pickFromMenu } from './menu'
+import { defaultIo, type Io } from './output'
+import { SetupConfigError } from './setup-config'
 
 export interface RunOptions {
 	/** Override adapters (used in tests). Defaults to env-driven factory. */

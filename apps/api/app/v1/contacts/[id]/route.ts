@@ -2,11 +2,12 @@
 // Both methods share the row-mapping helper; the path param `id` flows
 // from the contract via `params.id`.
 
-import { createNextHandler } from '@ts-rest/serverless/next'
 import { contract } from '@rando/api-client'
 import { getContactById, updateContact } from '@rando/db'
-import { getDb } from '@/lib/db'
+import { createNextHandler } from '@ts-rest/serverless/next'
+
 import { requireCurrentUser } from '@/lib/current-user'
+import { getDb } from '@/lib/db'
 import { isUuid } from '@/lib/validate-uuid'
 
 function parseNear(value: string | undefined): { lat: number; lng: number } | null {

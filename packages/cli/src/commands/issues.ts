@@ -20,22 +20,23 @@
 // GitHub Actions workflows compose. Keep them stable.
 
 import { Command } from 'commander'
+
 import type { Adapters } from '../config'
 import type { IssueTrackerProvider, LifecycleSlot } from '../domain/tracker'
 import {
 	defaultGitRunner,
 	getCachedJiraKey,
 	getCurrentBranch,
+	type GitCommit,
+	type GitRunner,
 	JIRA_SKIP_SENTINEL,
 	lintCommitMessage,
 	listCommits,
 	parseJiraRefs,
 	setCachedJiraKey,
 	unsetCachedJiraKey,
-	type GitCommit,
-	type GitRunner,
 } from '../git'
-import { emit, table, type Io, type SelectChoice } from '../output'
+import { emit, type Io, type SelectChoice, table } from '../output'
 import { loadSetupConfig } from '../setup-config'
 import { askOr } from './_interactive'
 
@@ -100,6 +101,7 @@ export function issuesCommand(adapters: Adapters, io: Io, deps: IssuesCommandDep
 					} catch (e) {
 						throw new Error(
 							`Issue tracker not configured (${e instanceof Error ? e.message : String(e)})`,
+							{ cause: e },
 						)
 					}
 					return

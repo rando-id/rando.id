@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { canUse, FEATURE_TIERS } from '../feature-flags'
+
 import type { FeatureFlag, SubscriptionTier } from '../feature-flags'
+import { canUse, FEATURE_TIERS } from '../feature-flags'
 
 describe('FEATURE_TIERS', () => {
 	it('maps every declared flag to a tier', () => {

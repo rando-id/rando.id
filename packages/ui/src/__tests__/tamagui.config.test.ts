@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import defaultExport, { config, tamaguiConfig } from '../tamagui.config'
+
 import * as barrel from '../index'
+import defaultExport, { config, tamaguiConfig } from '../tamagui.config'
 
 describe('tamagui config', () => {
 	it('builds a config with themes and tokens from the v4 defaults', () => {

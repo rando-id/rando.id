@@ -7,6 +7,7 @@
 // verifies the current auth is usable.
 
 import { spawnSync } from 'node:child_process'
+
 import { ProviderApiError } from '../domain/errors'
 import type { GhProvider } from '../domain/gh'
 

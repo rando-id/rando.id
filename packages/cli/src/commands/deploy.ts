@@ -1,10 +1,12 @@
 import { execSync } from 'node:child_process'
 import { resolve } from 'node:path'
+
 import { Command } from 'commander'
+
 import type { Adapters } from '../config'
-import type { DeployEnvScope, DeployProvider, Deployment } from '../domain/deploy'
+import type { DeployEnvScope, Deployment, DeployProvider } from '../domain/deploy'
 import { NotFoundError } from '../domain/errors'
-import { emit, table, type Io, type SelectChoice } from '../output'
+import { emit, type Io, type SelectChoice, table } from '../output'
 import { loadSetupConfig, vercelProjectName } from '../setup-config'
 import { confirmDestructive } from './_confirm'
 import { askOr, pickOr } from './_interactive'

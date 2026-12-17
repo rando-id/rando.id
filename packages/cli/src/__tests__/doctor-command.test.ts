@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { doctorCommand } from '../commands/doctor'
 import type { Adapters } from '../config'
 import type { Check, CheckResult } from '../doctor/types'

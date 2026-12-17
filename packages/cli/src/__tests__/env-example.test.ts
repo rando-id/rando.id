@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
 import { readEnvExample } from '../init/env-example'
 
 function tmpFile(content: string): string {

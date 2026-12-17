@@ -1,8 +1,9 @@
 import { useAuth } from '@clerk/clerk-expo'
+import { type ApiClient, createApiClient } from '@rando/api-client'
 import { useMemo } from 'react'
-import { createApiClient, type ApiClient } from '@rando/api-client'
 
-const BASE_URL = process.env.EXPO_PUBLIC_RANDO_API_URL ?? 'http://localhost:4000'
+const BASE_URL =
+	(process.env.EXPO_PUBLIC_RANDO_API_URL as string | undefined) ?? 'http://localhost:4000'
 
 export function useApiClient(): ApiClient {
 	const { getToken } = useAuth()

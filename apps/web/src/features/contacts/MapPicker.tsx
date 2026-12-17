@@ -4,11 +4,12 @@
 // pin; lifting it changes `onChange` with the new lat/lng. Renders
 // nothing on the server — MapLibre needs `window`.
 
+import 'maplibre-gl/dist/maplibre-gl.css'
+
+import type { StyleSpecification } from 'maplibre-gl'
+import * as maplibregl from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 import { YStack } from 'tamagui'
-import * as maplibregl from 'maplibre-gl'
-import type { StyleSpecification } from 'maplibre-gl'
-import 'maplibre-gl/dist/maplibre-gl.css'
 
 /**
  * Inline OSM raster style. The MapLibre `demotiles` default is a vector
@@ -82,7 +83,6 @@ export function MapPicker({ lat, lng, onChange, height = 320 }: MapPickerProps) 
 		}
 		// Intentional: this effect should run once. Prop-driven updates
 		// are handled by the separate effect below.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])
 
 	// Sync marker + camera when parent updates lat/lng (e.g. "Use my location").

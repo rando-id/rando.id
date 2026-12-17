@@ -3,9 +3,10 @@
 //   - .husky/_/* shims regenerated (which means `pnpm install` ran)
 //   - git core.hooksPath pointing at .husky/_
 
-import { existsSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { existsSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
+
 import type { Check, CheckResult } from '../types'
 
 const REQUIRED_HOOKS = ['pre-commit', 'prepare-commit-msg', 'commit-msg']

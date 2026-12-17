@@ -1,8 +1,9 @@
+import { type ContactListItem } from '@rando/api-client'
 import { useEffect, useMemo, useState } from 'react'
 import { Button, Input, ScrollView, Select, Separator, Text, XStack, YStack } from 'tamagui'
-import { type ContactListItem } from '@rando/api-client'
+
+import { type ContactsFilter, useContacts } from '../lib/hooks'
 import { useGeolocation } from '../lib/use-geolocation'
-import { useContacts, type ContactsFilter } from '../lib/hooks'
 
 export interface ContactsScreenProps {
 	/** Optional handler for the "+ New" button in the header. */
@@ -112,10 +113,7 @@ export function ContactsScreen({ onNew, onOpen }: ContactsScreenProps = {}) {
 						onChangeText={setDraftQ}
 						placeholder="Search name or company"
 					/>
-					<Select
-						value={effectiveSort}
-						onValueChange={(v) => setSort(v as NonNullable<ContactsFilter['sort']>)}
-					>
+					<Select value={effectiveSort} onValueChange={(v) => setSort(v)}>
 						<Select.Trigger width={170}>
 							<Select.Value placeholder="Sort" />
 						</Select.Trigger>

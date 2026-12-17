@@ -4,11 +4,13 @@
 
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { Command } from 'commander'
-import type { Io } from '../output'
-import { expandApps, KNOWN_APPS, parseAppNames, type KnownApp } from '../dev/deps'
+
+import { expandApps, KNOWN_APPS, type KnownApp, parseAppNames } from '../dev/deps'
 import { runPreflight } from '../dev/preflight'
-import { runSupervisor, type ChildSpec } from '../dev/supervisor'
+import { type ChildSpec, runSupervisor } from '../dev/supervisor'
+import type { Io } from '../output'
 
 /** Resolve the repo root from the bin script's location. */
 function findRepoRoot(): string {

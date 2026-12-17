@@ -1,10 +1,12 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { run } from '../cli'
 import type { Adapters } from '../config'
-import type { DeployProvider, Deployment } from '../domain/deploy'
+import type { Deployment, DeployProvider } from '../domain/deploy'
 import type { DnsProvider } from '../domain/dns'
 import { captureIo } from './helpers'
 
@@ -389,9 +391,10 @@ describe('deploy branch / promote edge cases', () => {
 			io: io.io,
 			exit,
 		})
-		const assertion = expect(p).rejects.toThrow(/exit 1/)
+		// Catch now, so the rejection is handled while the fake clock runs to the timeout.
+		const outcome = p.catch((e: unknown) => e)
 		await vi.advanceTimersByTimeAsync(6 * 60 * 1000)
-		await assertion
+		expect(((await outcome) as Error).message).toMatch(/exit 1/)
 		expect(io.stderr.join('\n')).toMatch(/timed out after 300s/)
 	})
 })

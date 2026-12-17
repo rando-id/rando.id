@@ -4,10 +4,11 @@
 // Edit mode swaps to inputs for name + notes. Read/write both go through
 // the TanStack Query hooks layer so list and detail views stay in sync.
 
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { Button, Input, Label, Paragraph, Text, XStack, YStack } from 'tamagui'
 import { ApiError } from '@rando/api-client'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { Button, Input, Label, Paragraph, Text, XStack, YStack } from 'tamagui'
+
 import {
 	buildContactPatch,
 	displayName,
@@ -133,7 +134,7 @@ export function ContactDetailView({ id }: ContactDetailViewProps) {
 				</Link>
 				{!editing ? (
 					<XStack gap="$2">
-						<Button size="$2" onPress={toggleFavorite} disabled={busy}>
+						<Button size="$2" onPress={() => void toggleFavorite()} disabled={busy}>
 							{contact.favorite ? '★ Unfavorite' : '☆ Favorite'}
 						</Button>
 						<Button
@@ -184,7 +185,7 @@ export function ContactDetailView({ id }: ContactDetailViewProps) {
 						<Button onPress={cancelEdit} disabled={busy}>
 							Cancel
 						</Button>
-						<Button theme="accent" onPress={saveEdit} disabled={busy}>
+						<Button theme="accent" onPress={() => void saveEdit()} disabled={busy}>
 							{busy ? 'Saving…' : 'Save'}
 						</Button>
 					</XStack>
@@ -228,7 +229,7 @@ export function ContactDetailView({ id }: ContactDetailViewProps) {
 								))}
 							</select>
 							<Button
-								onPress={handleAddToList}
+								onPress={() => void handleAddToList()}
 								disabled={!selectedListId || addMember.isPending}
 								theme="accent"
 							>

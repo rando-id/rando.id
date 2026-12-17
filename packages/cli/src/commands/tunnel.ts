@@ -1,7 +1,8 @@
 import { Command } from 'commander'
+
 import type { Adapters } from '../config'
 import { NotFoundError } from '../domain/errors'
-import { emit, table, type Io, type SelectChoice } from '../output'
+import { emit, type Io, type SelectChoice, table } from '../output'
 import { confirmDestructive } from './_confirm'
 import { askOr, pickOr } from './_interactive'
 

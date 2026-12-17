@@ -1,9 +1,10 @@
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { fixtureUser } from '../fixtures'
+
 import * as fixturesBarrel from '../fixtures'
-import { handlers } from '../handlers'
+import { fixtureUser } from '../fixtures'
 import * as handlersBarrel from '../handlers'
+import { handlers } from '../handlers'
 import * as entry from '../index'
 
 describe('@rando/testing fixtures', () => {

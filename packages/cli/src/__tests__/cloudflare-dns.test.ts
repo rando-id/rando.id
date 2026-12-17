@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { CloudflareDnsProvider } from '../adapters/cloudflare-dns'
 import { NotFoundError } from '../domain/errors'
 import { stubFetch } from './helpers'

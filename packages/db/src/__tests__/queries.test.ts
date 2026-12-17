@@ -3,15 +3,16 @@
 // cleanly when the env var isn't set — local dev without docker, or
 // CI without a test branch, just won't run these.
 
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { migrate } from 'drizzle-orm/postgres-js/migrator'
-import { drizzle } from 'drizzle-orm/postgres-js'
-import postgres from 'postgres'
-import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { sql } from 'drizzle-orm'
+import { drizzle } from 'drizzle-orm/postgres-js'
+import { migrate } from 'drizzle-orm/postgres-js/migrator'
+import postgres from 'postgres'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+
 import { createDb } from '../client'
-import { users } from '../schema'
 import {
 	addListMember,
 	createContactWithLocation,
@@ -25,6 +26,7 @@ import {
 	updateContact,
 	updateListName,
 } from '../queries'
+import { users } from '../schema'
 
 const TEST_URL = process.env.DATABASE_URL_TEST
 

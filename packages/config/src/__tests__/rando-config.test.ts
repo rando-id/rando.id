@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { SetupConfigSchema, ALL_SECRETS_ENVS } from '../rando-config'
+
+import { ALL_SECRETS_ENVS, SetupConfigSchema } from '../rando-config'
 
 const minimal = {
 	project: 'rando',

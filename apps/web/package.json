@@ -31,22 +31,32 @@
     "tamagui": "catalog:tamagui"
   },
   "devDependencies": {
-    "@rando/eslint-config": "workspace:*",
+    "@eslint/js": "catalog:eslint",
+    "@next/eslint-plugin-next": "catalog:eslint",
     "@rando/tsconfig": "workspace:*",
     "@tamagui/next-plugin": "catalog:tamagui",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
+    "@theholocron/eslint-config": "catalog:holocron",
     "@types/node": "catalog:",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "catalog:vitest",
+    "@vitest/eslint-plugin": "catalog:eslint",
     "@vitest/ui": "catalog:vitest",
     "eslint": "catalog:eslint",
+    "eslint-plugin-react": "catalog:eslint",
+    "eslint-plugin-simple-import-sort": "catalog:eslint",
+    "globals": "catalog:eslint",
     "jsdom": "^31.3.0",
     "typescript": "catalog:",
+    "typescript-eslint": "catalog:eslint",
     "vite": "catalog:",
     "vitest": "catalog:vitest"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

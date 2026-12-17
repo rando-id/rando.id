@@ -1,7 +1,9 @@
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
+
 import { describe, expect, it, vi } from 'vitest'
-import { runSupervisor, type ChildSpec, type SupervisedProcess } from '../dev/supervisor'
+
+import { type ChildSpec, runSupervisor, type SupervisedProcess } from '../dev/supervisor'
 import { captureIo } from './helpers'
 
 class FakeProc extends EventEmitter {

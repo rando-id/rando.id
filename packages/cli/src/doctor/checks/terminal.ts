@@ -3,6 +3,7 @@
 // doctor sweep.
 
 import chalk from 'chalk'
+
 import type { Check, CheckResult } from '../types'
 
 export function terminalChecks(): Check[] {

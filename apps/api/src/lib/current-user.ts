@@ -1,5 +1,6 @@
 import { auth } from '@clerk/nextjs/server'
 import { eq, users } from '@rando/db'
+
 import { getDb } from './db'
 
 export async function getCurrentUser() {

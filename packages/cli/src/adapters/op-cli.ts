@@ -12,6 +12,7 @@
 // and doesn't introduce a bootstrap-token problem.
 
 import { spawnSync } from 'node:child_process'
+
 import { ProviderApiError } from '../domain/errors'
 import type { SecretsAccount, SecretsIdentity, SecretsProvider } from '../domain/secrets'
 

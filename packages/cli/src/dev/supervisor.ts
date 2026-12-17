@@ -8,8 +8,9 @@
 
 import { spawn as nodeSpawn } from 'node:child_process'
 import type { Readable } from 'node:stream'
+
 import type { Io, IoColors } from '../output'
-import { assignColors, makeLineBuffer, type ColorKey } from './log-mux'
+import { assignColors, type ColorKey, makeLineBuffer } from './log-mux'
 
 export interface ChildSpec {
 	/** Display name used as the log prefix. */
@@ -43,7 +44,7 @@ export const defaultSpawner: Spawner = (spec) =>
 		cwd: spec.cwd,
 		env: { ...process.env, ...(spec.env ?? {}) },
 		stdio: ['ignore', 'pipe', 'pipe'],
-	}) as unknown as SupervisedProcess
+	})
 
 /** Result of running the supervisor — caller exits with this code. */
 export interface SupervisorExit {

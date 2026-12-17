@@ -12,7 +12,6 @@
 // impossible at the type level — every endpoint flows through the
 // contract router.
 
-import { generateOpenApi } from '@ts-rest/open-api'
 import { generateSchema } from '@anatine/zod-openapi'
 import { contract } from '@rando/api-client'
 import {
@@ -31,6 +30,7 @@ import {
 	PatchContactBody,
 	PatchListBody,
 } from '@rando/api-client/contract'
+import { generateOpenApi } from '@ts-rest/open-api'
 
 // ─── tags ───────────────────────────────────────────────────────────
 
@@ -335,10 +335,10 @@ function isErrorBodyResponse(response: unknown): boolean {
  * two structurally identical objects produce byte-equal strings.
  */
 function canonicalize(value: unknown): string {
-	return JSON.stringify(value, (_k, v) => {
+	return JSON.stringify(value, (_k, v: unknown) => {
 		if (v && typeof v === 'object' && !Array.isArray(v)) {
 			const sorted: Record<string, unknown> = {}
-			for (const k of Object.keys(v as Record<string, unknown>).sort()) {
+			for (const k of Object.keys(v).sort()) {
 				sorted[k] = (v as Record<string, unknown>)[k]
 			}
 			return sorted

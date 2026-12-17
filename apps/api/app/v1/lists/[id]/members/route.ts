@@ -1,10 +1,11 @@
 // /v1/lists/:id/members — add a contact to a list. Idempotent.
 
-import { createNextHandler } from '@ts-rest/serverless/next'
 import { contract } from '@rando/api-client'
 import { addListMember } from '@rando/db'
-import { getDb } from '@/lib/db'
+import { createNextHandler } from '@ts-rest/serverless/next'
+
 import { requireCurrentUser } from '@/lib/current-user'
+import { getDb } from '@/lib/db'
 import { isUuid } from '@/lib/validate-uuid'
 
 const handler = createNextHandler(

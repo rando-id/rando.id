@@ -1,8 +1,8 @@
 'use client'
 
+import { tamaguiConfig } from '@rando/ui/tamagui.config'
 import type { ReactNode } from 'react'
 import { TamaguiProvider } from 'tamagui'
-import { tamaguiConfig } from '@rando/ui/tamagui.config'
 
 export function TamaguiProviderClient({ children }: { children: ReactNode }) {
 	return (

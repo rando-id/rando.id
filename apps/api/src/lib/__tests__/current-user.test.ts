@@ -65,13 +65,9 @@ describe('getCurrentUser', () => {
 describe('requireCurrentUser', () => {
 	it('throws a 401 Response when no user is signed in', async () => {
 		mocks.auth.mockResolvedValue({ userId: null })
-		try {
-			await requireCurrentUser()
-			expect.fail('expected requireCurrentUser to throw')
-		} catch (e) {
-			expect(e).toBeInstanceOf(Response)
-			expect((e as Response).status).toBe(401)
-		}
+		const err = await requireCurrentUser().catch((e: unknown) => e)
+		expect(err).toBeInstanceOf(Response)
+		expect((err as Response).status).toBe(401)
 	})
 
 	it('returns the user row when one exists', async () => {

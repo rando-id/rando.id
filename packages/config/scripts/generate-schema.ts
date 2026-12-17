@@ -7,7 +7,9 @@
 
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+
 import { zodToJsonSchema } from 'zod-to-json-schema'
+
 import { SetupConfigSchema } from '../src/rando-config'
 
 const schema = zodToJsonSchema(SetupConfigSchema, {

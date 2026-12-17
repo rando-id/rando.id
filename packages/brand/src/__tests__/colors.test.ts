@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { darkColors, lightColors } from '../colors'
 
 describe('lightColors', () => {

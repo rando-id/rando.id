@@ -1,6 +1,8 @@
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { run } from '../cli'
 import type { Adapters } from '../config'
 import { captureIo } from './helpers'

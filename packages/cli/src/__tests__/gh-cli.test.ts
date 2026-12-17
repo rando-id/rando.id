@@ -2,8 +2,10 @@
 // construction + stdin piping for secret values (so they don't show
 // up in argv / ps output).
 
-import { describe, expect, it, vi } from 'vitest'
 import type { spawnSync as spawnSyncType, SpawnSyncReturns } from 'node:child_process'
+
+import { describe, expect, it, vi } from 'vitest'
+
 import { GhCliProvider } from '../adapters/gh-cli'
 import { ProviderApiError } from '../domain/errors'
 

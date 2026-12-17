@@ -7,8 +7,8 @@
 // - retry: 1 so transient network blips get one bite, but persistent
 //   failures surface fast
 
-import { useState, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { type ReactNode, useState } from 'react'
 
 export function QueryProvider({ children }: { children: ReactNode }) {
 	// Build the client once per provider mount. Lazy via useState so SSR

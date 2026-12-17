@@ -104,7 +104,6 @@ packages/
   testing/     MSW handlers + fixtures
 tooling/
   tsconfig/    Shared TS configs (base, library, nextjs, expo)
-  eslint-config/  Shared ESLint flat configs
 ```
 
 ## Architecture notes

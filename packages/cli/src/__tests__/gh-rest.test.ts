@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { GhRestProvider } from '../adapters/gh-rest'
 import { ProviderApiError } from '../domain/errors'
 import { stubFetch } from './helpers'

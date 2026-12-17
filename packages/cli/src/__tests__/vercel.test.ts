@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { VercelDeployProvider } from '../adapters/vercel'
 import { ProviderApiError } from '../domain/errors'
 import { stubFetch } from './helpers'

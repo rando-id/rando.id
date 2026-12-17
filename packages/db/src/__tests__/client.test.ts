@@ -2,6 +2,7 @@
 // first query), so they run without a database.
 
 import { describe, expect, it } from 'vitest'
+
 import { createDb, createPostgresClient } from '../client'
 
 const URL = 'postgres://u:p@127.0.0.1:5432/none'

@@ -2,6 +2,7 @@
 // interactive command tests can't reach (those mock TTY=true).
 
 import { afterEach, describe, expect, it } from 'vitest'
+
 import { askOr, pickOr } from '../commands/_interactive'
 import { captureIo } from './helpers'
 

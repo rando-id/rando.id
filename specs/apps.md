@@ -57,7 +57,6 @@ rando/
 │   ├── observability/  # Sentry + PostHog + log wrappers
 │   └── testing/        # MSW handlers, fixtures, Playwright helpers
 ├── tooling/
-│   ├── eslint-config/
 │   ├── tsconfig/
 │   └── tailwind-preset/ (if used)
 └── specs/             # apps.md (this file), cli.md, …

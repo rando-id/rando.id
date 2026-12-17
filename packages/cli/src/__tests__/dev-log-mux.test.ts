@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { assignColors, makeLineBuffer } from '../dev/log-mux'
 import type { IoColors } from '../output'
 

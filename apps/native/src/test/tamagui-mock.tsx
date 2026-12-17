@@ -5,7 +5,7 @@
 // primitives for plain elements. Layout/style props are dropped; event props
 // are mapped to their DOM equivalents (onPress -> onClick, onChangeText ->
 // onChange).
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, type ReactNode, useContext } from 'react'
 
 interface BoxProps {
 	children?: ReactNode

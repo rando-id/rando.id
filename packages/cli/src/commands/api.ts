@@ -6,10 +6,12 @@
 // Future siblings (`rando api openapi dump`, `rando api postman run`,
 // etc.) hang off the same command group.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+
 import { Command } from 'commander'
 import { convertV2 } from 'openapi-to-postmanv2'
+
 import type { Adapters } from '../config'
 import { PostmanPlanLimitError } from '../domain/errors'
 import { emit, type Io } from '../output'
@@ -269,6 +271,7 @@ export function apiCommand(adapters: Adapters, io: Io): Command {
 					if (e instanceof PostmanPlanLimitError) {
 						throw new Error(
 							`Postman plan blocks API entities (${e.limit}). Upgrade to a Postman plan that includes APIs, or run \`rando api postman push-spec\` without --target api to use Spec Hub instead (works on Free).`,
+							{ cause: e },
 						)
 					}
 					throw e
@@ -659,7 +662,7 @@ async function openApiToCollection(
 						reject(new Error('openapi-to-postmanv2 returned no output'))
 						return
 					}
-					resolvePromise(output as { info?: { name?: string }; item?: unknown[] })
+					resolvePromise(output)
 				},
 			)
 		},
@@ -691,7 +694,7 @@ async function openApiToCollection(
  */
 function normalizeForDiff<T>(value: T): T {
 	if (Array.isArray(value)) {
-		return value.map((v) => normalizeForDiff(v)) as unknown as T
+		return (value as unknown[]).map((v) => normalizeForDiff(v)) as unknown as T
 	}
 	if (value && typeof value === 'object') {
 		const out: Record<string, unknown> = {}

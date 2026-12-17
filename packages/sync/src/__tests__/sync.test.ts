@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import * as barrel from '../index'
 import { SYNC_SCHEMA_VERSION } from '../schema'
 

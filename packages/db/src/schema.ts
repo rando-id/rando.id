@@ -9,6 +9,7 @@ import {
 	timestamp,
 	uuid,
 } from 'drizzle-orm/pg-core'
+
 import { geographyPoint } from './types'
 
 export const subscriptionTier = pgEnum('subscription_tier', ['free', 'pro'])

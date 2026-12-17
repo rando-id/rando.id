@@ -14,8 +14,9 @@
 // adapter per --env.
 
 import { spawnSync } from 'node:child_process'
-import { ProviderApiError } from '../domain/errors'
+
 import type { ClerkCreateUserInput, ClerkProvider, ClerkUser } from '../domain/clerk'
+import { ProviderApiError } from '../domain/errors'
 
 export interface ClerkCliOptions {
 	/** Override the spawn function in tests. */

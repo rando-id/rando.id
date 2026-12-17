@@ -2,10 +2,10 @@
 // useApiClient at the module boundary, then renders the hooks under a
 // fresh QueryClientProvider so each test starts with an empty cache.
 
-import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Mock useApiClient — the hook returns an opaque object that's passed
 // straight to the api-client functions (which we also mock).
@@ -40,6 +40,7 @@ import {
 	updateContact as updateContactFn,
 	updateList as updateListFn,
 } from '@rando/api-client'
+
 import {
 	contactKeys,
 	listKeys,

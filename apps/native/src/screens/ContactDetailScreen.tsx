@@ -2,9 +2,10 @@
 // Goes through the same TanStack Query hooks so updates here reflect
 // instantly back in the list. No map in detail v1 (matches web).
 
+import { ApiError } from '@rando/api-client'
 import { useEffect, useState } from 'react'
 import { Button, Input, Label, Paragraph, ScrollView, Text, XStack, YStack } from 'tamagui'
-import { ApiError } from '@rando/api-client'
+
 import { useContact, useUpdateContact } from '../lib/hooks'
 
 export interface ContactDetailScreenProps {
@@ -133,7 +134,7 @@ export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
 					</Button>
 					{!editing ? (
 						<XStack gap="$2">
-							<Button size="$2" onPress={toggleFavorite} disabled={busy}>
+							<Button size="$2" onPress={() => void toggleFavorite()} disabled={busy}>
 								{contact.favorite ? '★ Unfavorite' : '☆ Favorite'}
 							</Button>
 							<Button
@@ -184,7 +185,12 @@ export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
 							<Button onPress={cancelEdit} disabled={busy} flex={1}>
 								Cancel
 							</Button>
-							<Button theme="accent" onPress={saveEdit} disabled={busy} flex={1}>
+							<Button
+								theme="accent"
+								onPress={() => void saveEdit()}
+								disabled={busy}
+								flex={1}
+							>
 								{busy ? 'Saving…' : 'Save'}
 							</Button>
 						</XStack>

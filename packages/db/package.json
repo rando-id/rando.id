@@ -2,14 +2,15 @@
   "name": "@rando/db",
   "version": "0.0.0",
   "private": true,
+  "sideEffects": [
+    "./src/load-env.ts"
+  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
     "./client": "./src/client.ts"
   },
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
   "scripts": {
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/migrate.ts",
@@ -33,5 +34,8 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:vitest"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

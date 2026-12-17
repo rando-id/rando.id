@@ -4,15 +4,16 @@
 // POST /v1/contacts. Falls back gracefully when geolocation or geocoding
 // is unavailable — the user can always type a name and drag the pin.
 
-import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Button, Input, Label, Paragraph, Text, XStack, YStack } from 'tamagui'
 import { ApiError } from '@rando/api-client'
-import { useGeolocation } from './use-geolocation'
-import { MapPicker } from './MapPicker'
+import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { Button, Input, Label, Paragraph, Text, XStack, YStack } from 'tamagui'
+
 import { reverseGeocode } from './geocode'
 import { validateNewContactDraft } from './helpers'
 import { useCreateContact } from './hooks'
+import { MapPicker } from './MapPicker'
+import { useGeolocation } from './use-geolocation'
 
 // Reasonable fallback if the user denies geolocation (downtown Los Angeles).
 const FALLBACK_LAT = 34.0522
@@ -51,12 +52,13 @@ export function NewContactForm() {
 		if (locationNameTouched) return
 		if (debounceRef.current) clearTimeout(debounceRef.current)
 		const controller = new AbortController()
-		debounceRef.current = setTimeout(async () => {
+		const lookUpName = async () => {
 			setGeocoding(true)
 			const result = await reverseGeocode(pin.lat, pin.lng, controller.signal)
 			setGeocoding(false)
 			if (result) setLocationName(result.displayName)
-		}, 600)
+		}
+		debounceRef.current = setTimeout(() => void lookUpName(), 600)
 		return () => {
 			controller.abort()
 			if (debounceRef.current) clearTimeout(debounceRef.current)
@@ -167,7 +169,7 @@ export function NewContactForm() {
 				<Button onPress={() => router.back()} disabled={submitting}>
 					Cancel
 				</Button>
-				<Button theme="accent" onPress={handleSubmit} disabled={submitting}>
+				<Button theme="accent" onPress={() => void handleSubmit()} disabled={submitting}>
 					{submitting ? 'Saving…' : 'Save'}
 				</Button>
 			</XStack>

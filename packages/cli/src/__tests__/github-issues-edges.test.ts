@@ -4,6 +4,7 @@
 // issue key and responses with no body.
 
 import { describe, expect, it } from 'vitest'
+
 import { GitHubIssuesProvider } from '../adapters/github-issues'
 import { stubFetch } from './helpers'
 

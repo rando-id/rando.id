@@ -6,6 +6,7 @@
 // wrapper.
 
 import { NextResponse } from 'next/server'
+
 import { buildSpec } from './spec'
 
 // Edge runtime: buildSpec is pure (no I/O), so cold-start is the

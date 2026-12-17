@@ -2,8 +2,8 @@
 // wired to Clerk's `useAuth`. Verified by stubbing `useAuth` and
 // invoking the resulting client.
 
-import { describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
 const useAuth = vi.fn()
 vi.mock('@clerk/nextjs', () => ({

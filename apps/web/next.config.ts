@@ -1,5 +1,5 @@
-import type { NextConfig } from 'next'
 import { withTamagui } from '@tamagui/next-plugin'
+import type { NextConfig } from 'next'
 
 // Baseline security headers. `geolocation=(self)` because the contacts
 // feature reads the user's position; camera + microphone stay disabled

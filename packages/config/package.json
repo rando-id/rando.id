@@ -2,6 +2,7 @@
   "name": "@rando/config",
   "version": "0.0.0",
   "private": true,
+  "sideEffects": false,
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -10,8 +11,6 @@
     "./feature-flags": "./src/feature-flags.ts",
     "./rando-config": "./src/rando-config.ts"
   },
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
   "scripts": {
     "generate:schema": "tsx scripts/generate-schema.ts",
     "test:unit": "vitest run --coverage",
@@ -24,11 +23,15 @@
   },
   "devDependencies": {
     "@rando/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:vitest",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:vitest",
     "zod-to-json-schema": "^3.24.5"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

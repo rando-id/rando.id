@@ -14,7 +14,7 @@
 //   SPEC_PATH=./postman/snapshot.json pnpm spec:lint     # skip fetch, lint a file directly
 
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -90,6 +90,7 @@ async function resolveSpec() {
 			`Failed to fetch ${SPEC_URL}: ${detail}. ` +
 				`If this is a Vercel preview URL, set VERCEL_AUTOMATION_BYPASS_SECRET ` +
 				`to bypass Deployment Protection (see docs/wiki/specifications/ci-vercel-protection-bypass.spec.md).`,
+			{ cause: e },
 		)
 	}
 	if (!res.ok) {
@@ -109,7 +110,7 @@ async function resolveSpec() {
 		parsed = JSON.parse(body)
 	} catch (e) {
 		const detail = e instanceof Error ? e.message : String(e)
-		throw new Error(`Response from ${SPEC_URL} did not parse as JSON: ${detail}`)
+		throw new Error(`Response from ${SPEC_URL} did not parse as JSON: ${detail}`, { cause: e })
 	}
 	// Re-serialize from the parsed object instead of writing the raw
 	// network body. The round-trip is a real sanitizer: no possibility

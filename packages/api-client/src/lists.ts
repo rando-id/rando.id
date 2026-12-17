@@ -2,7 +2,7 @@
 // Same shape as contacts.ts — the contract owns URL/header/encoding,
 // these functions just adapt call-site args to the ts-rest shape.
 
-import { unwrap, type ApiClient } from './client'
+import { type ApiClient, unwrap } from './client'
 import type { ContactListItem } from './contacts'
 
 export type ListKind = 'custom' | 'location' | 'group' | 'favorites' | 'promoted'

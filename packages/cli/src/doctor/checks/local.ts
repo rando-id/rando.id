@@ -3,6 +3,7 @@
 // needs gh, etc.) so each annotates the use case in its hint.
 
 import { execFileSync } from 'node:child_process'
+
 import type { Check, CheckResult } from '../types'
 
 const MIN_NODE_MAJOR = 22

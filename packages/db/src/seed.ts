@@ -1,9 +1,11 @@
 import './load-env'
-import { drizzle } from 'drizzle-orm/postgres-js'
+
 import { sql } from 'drizzle-orm'
+import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
+
 import * as schema from './schema'
-import { contacts, interactions, lists, listMembers, users } from './schema'
+import { contacts, interactions, listMembers, lists, users } from './schema'
 
 type Coord = { lat: number; lng: number; name: string }
 

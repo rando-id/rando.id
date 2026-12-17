@@ -9,25 +9,27 @@
 //      the user at the config schema if it's missing).
 //   5. Final doctor sweep so the user sees the green table.
 
+import { spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+
 import { Command } from 'commander'
+
 import type { Adapters } from '../config'
 import { createAdapters } from '../config'
-import { loadSetupConfig } from '../setup-config'
-import type { SecretsProvider } from '../domain/secrets'
-import type { Io } from '../output'
 import { brewChecks } from '../doctor/checks/brew'
-import { envChecks } from '../doctor/checks/env'
-import { renderReport, runChecks } from '../doctor/run'
 import { configChecks } from '../doctor/checks/config'
+import { envChecks } from '../doctor/checks/env'
 import { hooksChecks } from '../doctor/checks/hooks'
 import { localChecks } from '../doctor/checks/local'
 import { secretsChecks } from '../doctor/checks/secrets'
-import { trackerChecks } from '../doctor/checks/tracker'
 import { terminalChecks } from '../doctor/checks/terminal'
-import { spawnSync } from 'node:child_process'
+import { trackerChecks } from '../doctor/checks/tracker'
+import { renderReport, runChecks } from '../doctor/run'
+import type { SecretsProvider } from '../domain/secrets'
 import { readEnv, setEnvValue, writeEnv } from '../init/env-file'
+import type { Io } from '../output'
+import { loadSetupConfig } from '../setup-config'
 
 const DEFAULT_CONFIG_PATH = 'rando.config.json'
 

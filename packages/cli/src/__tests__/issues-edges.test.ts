@@ -6,12 +6,14 @@
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { Command } from 'commander'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { issuesCommand } from '../commands/issues'
 import type { Adapters } from '../config'
 import type { Issue, IssueTrackerProvider } from '../domain/tracker'
 import type { GitRunner } from '../git'
-import { issuesCommand } from '../commands/issues'
 import { captureIo } from './helpers'
 
 const FIELD = '\x1f'

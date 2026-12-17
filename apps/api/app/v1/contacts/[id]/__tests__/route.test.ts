@@ -12,8 +12,10 @@ vi.mock('@rando/db', () => ({
 	updateContact: vi.fn(),
 }))
 
-import { requireCurrentUser } from '@/lib/current-user'
 import { getContactById, updateContact } from '@rando/db'
+
+import { requireCurrentUser } from '@/lib/current-user'
+
 import { GET, PATCH } from '../route'
 
 const reqUser = vi.mocked(requireCurrentUser)

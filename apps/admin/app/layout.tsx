@@ -1,8 +1,8 @@
-import Image from 'next/image'
-import Link from 'next/link'
 import { ClerkProvider, Show, SignInButton, UserButton } from '@clerk/nextjs'
 import { lightColors } from '@rando/brand'
 import logo from '@rando/brand/assets/v0/logo/logo-transparent.png'
+import Image from 'next/image'
+import Link from 'next/link'
 
 export const metadata = {
 	title: 'Rando Admin',

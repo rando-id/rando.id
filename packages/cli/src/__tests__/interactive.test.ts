@@ -3,6 +3,7 @@
 // running interactively, and fail loudly with a clear hint otherwise.
 
 import { describe, expect, it, vi } from 'vitest'
+
 import { run } from '../cli'
 import type { Adapters } from '../config'
 import type { DbProvider } from '../domain/db'

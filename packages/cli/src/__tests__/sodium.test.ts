@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
 import sodium from 'libsodium-wrappers'
+import { describe, expect, it } from 'vitest'
+
 import { encryptSecretForGitHub } from '../crypto/sodium'
 
 describe('encryptSecretForGitHub', () => {
