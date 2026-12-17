@@ -37,7 +37,7 @@ catalog:
 
   # Schema validation — 5 consumer workspaces. Runtime dep, version
   # drift would mean two schemas can't share a parser type.
-  zod: ^3.25.76
+  zod: ^4.6.6
 
 # Held back on purpose, listed here because package.json cannot carry comments
 # (the reason is repeated where the version is set):
