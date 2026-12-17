@@ -4,7 +4,7 @@
 
 ## 1. Product vision
 
-A contacts application organized by **location**, not by name. The friction of conventional contact apps is that they require deliberate name+detail entry at the moment of meeting; the reality is that you accumulate repeated, casual encounters at recurring locations (your kid's baseball field, the park, the school pickup line) and never capture them. Rando.id makes the location the anchor and the person a child of that anchor, so "I don't remember her name but she's a baseball mom" is a sufficient search query.
+A contacts application organized by **location**, not by name. The friction of conventional contact apps is that they require deliberate name+detail entry at the moment of meeting; the reality is that you accumulate repeated, casual encounters at recurring locations (the baseball field, the park, the school pickup line) and never capture them. Rando.id makes the location the anchor and the person a child of that anchor, so "I don't remember the name but they're a baseball parent" is a sufficient search query.
 
 ### Differentiators
 
@@ -167,7 +167,7 @@ Two-layer system: `mode` (light/dark/system, per user) × `theme` (palette pack)
 
 ### Avatars
 
-Five variants: photo (uploaded to Vercel Blob), gravatar (resolve email → md5 hash → URL), monogram (computed from name initials + deterministic color), emoji (single grapheme), random-design (paid; generative seeded by user_id). Stored as `(avatar_kind, avatar_value)` — value semantics depend on kind.
+Five variants: photo (uploaded to Vercel Blob), gravatar (resolve email → md5 hash → URL), monogram (computed from name initials + deterministic shade), emoji (single grapheme), random-design (paid; generative seeded by user_id). Stored as `(avatar_kind, avatar_value)` — value semantics depend on kind.
 
 ### Sharing (QR code)
 
@@ -204,7 +204,7 @@ QR payload is a signed `https://rando.id/v/<token>` URL. Scanning navigates to t
 
 - **Search**: Postgres full-text vs Typesense vs Algolia. Postgres is enough for MVP scale; revisit if relevance becomes a problem.
 - **Notifications**: do we want push notifications? Use case unclear yet — probably "X is near you" but needs product thought.
-- **Pets field**: confirm scope — is it just name + species, or do we want photo + dob + vet?
+- **Pets field**: confirm scope — is it only name + species, or do we want photo + dob + vet?
 - **Theme editor for "custom" themes**: paid feature, but UX not designed.
 - **Artist-curated lists**: needs a creator surface — who creates, how do they upload, how do users discover? Likely v0.3 design exercise.
 - **WhatsApp specifics**: deep-linking is fine; "connect a list to a WhatsApp group" probably means storing the group's invite URL per list. Confirm scope.

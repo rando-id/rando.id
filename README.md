@@ -46,7 +46,7 @@ rando secrets sync                 # re-pull from the local 1P vault into .env
 ```
 
 **Secrets live in 1Password, not `.env`.** Rando uses three 1P
-Environments (local / staging / prod) and the `.env` files are just
+Environments (local / staging / prod) and the `.env` files are only
 working caches populated by `rando secrets sync`. See
 [.github/CONTRIBUTING.md → 1Password integration](./.github/CONTRIBUTING.md#1password-integration-required-path)
 for the full convention + CI side.
