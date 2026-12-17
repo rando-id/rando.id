@@ -116,6 +116,16 @@ describe("ListDetailView", () => {
 		expect(screen.getByRole("button", { name: "Rename" })).toBeInTheDocument();
 	});
 
+	it("shows a thrown non-API value when a rename fails", async () => {
+		const user = userEvent.setup();
+		renderWithTamagui(<ListDetailView id="l1" />);
+		await user.click(screen.getByRole("button", { name: "Rename" }));
+		await user.type(screen.getByPlaceholderText("List name"), "2");
+		update.mockRejectedValueOnce("disk full");
+		await user.click(screen.getByRole("button", { name: "Save" }));
+		expect(await screen.findByText("disk full")).toBeInTheDocument();
+	});
+
 	it("cancel leaves rename mode", async () => {
 		const user = userEvent.setup();
 		renderWithTamagui(<ListDetailView id="l1" />);

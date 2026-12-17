@@ -49,7 +49,7 @@ export async function POST(req: Request) {
 					target: users.clerkId,
 					set: { displayName, updatedAt: new Date() },
 				});
-		} else if (event.type === "user.deleted") {
+		} else {
 			await db.delete(users).where(eq(users.clerkId, event.data.id));
 		}
 	} catch (e) {

@@ -10,9 +10,9 @@ import { isUuid } from "@/lib/validate-uuid";
 
 function parseNear(value: string | undefined): { lat: number; lng: number } | null {
 	if (!value) return null;
-	const [latStr, lngStr] = value.split(",");
-	const lat = parseFloat(latStr ?? "");
-	const lng = parseFloat(lngStr ?? "");
+	// parseFloat stops at the first comma, so this reads the latitude segment.
+	const lat = parseFloat(value);
+	const lng = parseFloat(value.split(",")[1] ?? "");
 	if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
 	if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
 	return { lat, lng };

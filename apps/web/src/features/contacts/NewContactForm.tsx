@@ -58,10 +58,11 @@ export function NewContactForm() {
 			setGeocoding(false);
 			if (result) setLocationName(result.displayName);
 		};
-		debounceRef.current = setTimeout(() => void lookUpName(), 600);
+		const timer = setTimeout(() => void lookUpName(), 600);
+		debounceRef.current = timer;
 		return () => {
 			controller.abort();
-			if (debounceRef.current) clearTimeout(debounceRef.current);
+			clearTimeout(timer);
 		};
 	}, [pin, locationNameTouched]);
 
