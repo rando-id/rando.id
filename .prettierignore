@@ -7,6 +7,8 @@ build
 coverage
 pnpm-lock.yaml
 AGENTS.md
+# Written by semantic-release on each release.
+CHANGELOG.md
 
 # Written by `holocron sync` (their own formatting is the contract: `probe generated check` compares the bytes).
 .editorconfig-checker.json

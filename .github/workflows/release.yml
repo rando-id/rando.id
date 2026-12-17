@@ -1,0 +1,44 @@
+# AUTO-GENERATED — do not edit directly.
+# Source:  theholocron/holocron · cli/astromech/src/generators/github-action-thin-callers/github-action-thin-callers.ts
+# Tool:    holocron sync
+# Changes: edit source in theholocron/holocron
+# Source package: .
+
+name: release
+
+run-name: "${{ github.event_name == 'workflow_dispatch' && 'Release (manual)' || 'Release' }}"
+
+on: # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - main
+      - alpha
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: >
+          Dry run — analyze commits and preview the release without git writes
+          or publish. Push-triggered runs always run fully; this only applies
+          to manual workflow_dispatch triggers.
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  id-token: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    uses: theholocron/holocron/.github/workflows/release.yml@ci-v1
+    with:
+      dry-run: ${{ inputs.dry_run == true }}
+      run-build: false
+    secrets: inherit
