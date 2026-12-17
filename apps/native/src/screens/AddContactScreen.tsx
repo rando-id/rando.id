@@ -7,7 +7,7 @@
 import { ApiError } from "@rando/api-client";
 import { osmAdapter } from "@rando/maps";
 import * as Location from "expo-location";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Input, Label, Paragraph, Text, XStack, YStack } from "tamagui";
 
 import { useCreateContact } from "../lib/hooks";
@@ -33,6 +33,9 @@ export function AddContactScreen({ onDone }: AddContactScreenProps) {
 	const [locating, setLocating] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const submitting = createMutation.isPending;
+	// The mount effect below runs once but must see whether the user has typed a name since.
+	const locationNameTouchedRef = useRef(false);
+	locationNameTouchedRef.current = locationNameTouched;
 
 	// Capture GPS on mount. expo-location asks for permission and resolves
 	// with the current position; on denial we keep the fallback and let
@@ -51,7 +54,7 @@ export function AddContactScreen({ onDone }: AddContactScreenProps) {
 				setLat(pos.coords.latitude);
 				setLng(pos.coords.longitude);
 				setLocating(false);
-				if (!locationNameTouched) {
+				if (!locationNameTouchedRef.current) {
 					const result = await osmAdapter.reverseGeocode({
 						lat: pos.coords.latitude,
 						lng: pos.coords.longitude,

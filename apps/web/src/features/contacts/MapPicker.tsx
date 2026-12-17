@@ -46,6 +46,8 @@ export function MapPicker({ lat, lng, onChange, height = 320 }: MapPickerProps) 
 	const markerRef = useRef<maplibregl.Marker | null>(null);
 	const onChangeRef = useRef(onChange);
 	onChangeRef.current = onChange;
+	// The map starts where the first render says; later changes of lat/lng are the next effect.
+	const initialCenterRef = useRef({ lat, lng });
 
 	// One-time map initialization. The container ref points at a plain
 	// div (below) — MapLibre is picky about its container, and routing
@@ -55,12 +57,14 @@ export function MapPicker({ lat, lng, onChange, height = 320 }: MapPickerProps) 
 		const map = new maplibregl.Map({
 			container: containerRef.current,
 			style: OSM_STYLE,
-			center: [lng, lat],
+			center: [initialCenterRef.current.lng, initialCenterRef.current.lat],
 			zoom: 14,
 		});
 		mapRef.current = map;
 
-		const marker = new maplibregl.Marker({ draggable: true, color: "#0aa" }).setLngLat([lng, lat]).addTo(map);
+		const marker = new maplibregl.Marker({ draggable: true, color: "#0aa" })
+			.setLngLat([initialCenterRef.current.lng, initialCenterRef.current.lat])
+			.addTo(map);
 		markerRef.current = marker;
 
 		marker.on("dragend", () => {
