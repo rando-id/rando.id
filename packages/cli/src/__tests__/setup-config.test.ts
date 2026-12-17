@@ -86,6 +86,10 @@ describe('hostnameFor', () => {
 	it('production puts apex apps at the apex', () => {
 		expect(hostnameFor(config, 'production', web)).toBe('rando.id')
 	})
+
+	it('rejects an env outside the three known ones', () => {
+		expect(() => hostnameFor(config, 'qa' as never, api)).toThrow('Unknown env: qa')
+	})
 })
 
 describe('vercelProjectName', () => {
