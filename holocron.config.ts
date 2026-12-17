@@ -161,6 +161,9 @@ export default defineConfig({
 		credentials: ["1password"],
 		vault: ["1password", { layer: "ci" }],
 		secrets: "github",
+		// GitHub deployment Environments (#577): without this provider `holocron setup` skips `repo.environments`, so the `production`
+		// reviewer rule is never applied (the `production` Environment already existed, with no reviewers).
+		environments: "github",
 		// Coverage goes to Codecov (not GitHub Code Quality): `codecov.yml` and the `test:unit` upload read this.
 		coverage: ["codecov", { requiredStatuses: ["codecov/patch"] }],
 		// `rando.config.json`: `dns.kind` and `tunnel.kind` are `cloudflare`, the tunnel is named `rando-dev`.
