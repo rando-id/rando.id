@@ -1,5 +1,20 @@
 # Rando.id
 
+<!-- holocron:description -->
+
+Rando.id — location-based contacts app
+
+<!-- /holocron:description -->
+
+<!-- holocron:installation -->
+
+## Installation
+
+This repository is a workspace root — it is not published. See the
+workspace packages for the tools it ships.
+
+<!-- /holocron:installation -->
+
 Contacts organized by **where you met them**, not by name.
 
 See [specs/apps.md](./specs/apps.md) for the product spec and locked technical decisions.
