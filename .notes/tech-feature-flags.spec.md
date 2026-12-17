@@ -129,7 +129,7 @@ The Variables-scoped PAT (or LaunchDarkly API token, etc.) lives
 in the staging 1Password Environment as `GH_VARIABLES_PAT` (or
 similar — name TBD). `rando` loads it through the existing
 secrets adapter — same pipe that delivers `VERCEL_TOKEN` and
-`NEON_API_KEY`. No new credential-management primitive needed.
+`NEON_API_KEY`. No new credential-management building block needed.
 
 ## Workflow consumption (the part that DOESN'T abstract away)
 
@@ -147,7 +147,7 @@ abstracts cleanly, but the consumption surface in workflow YAML
 is backend-specific. Swapping to LaunchDarkly later means a
 sweep through the workflows to replace `vars.X` with a flag
 evaluation step. The adapter pattern doesn't prevent that — it
-just makes the management half painless.
+makes the management half painless.
 
 For Rando's scale (small handful of binary flags), this is
 acceptable. If we ever needed user-targeted flags or percentage
@@ -157,7 +157,7 @@ on GH Vars until they too need richer semantics.
 
 ## Options considered
 
-- **Just use `gh variable set` directly.** Works for one-off
+- **Use `gh variable set` directly.** Works for one-off
   flips. Loses: declarative source-of-truth, audit trail,
   bootstrap story for fresh forks. Skip — the value of the
   abstraction starts paying off at the second flag.
@@ -166,7 +166,7 @@ on GH Vars until they too need richer semantics.
   uses the adapter pattern, and inconsistency would be
   surprising. The adapter cost is one extra file
   (`domain/feature-flags.ts`); negligible.
-- **Skip the spec file, just provide `rando flags set/list`
+- **Skip the spec file, provide `rando flags set/list`
   CLI.** Loses git-as-source-of-truth. Skip — half the value
   is review-via-PR.
 - **Use 1Password Environments to store flag VALUES too.**
@@ -196,7 +196,7 @@ on GH Vars until they too need richer semantics.
 ## What would make us reconsider
 
 - **A real feature flag service becomes worth it for
-  application code** (not just workflow gates). Building
+  application code** (not only workflow gates). Building
   `apps/web` user-targeting or percentage-rollout features
   is the moment to add a LaunchDarkly / PostHog adapter and
   start migrating consumers off `vars.X`.

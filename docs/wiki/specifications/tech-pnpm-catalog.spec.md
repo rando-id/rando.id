@@ -176,7 +176,7 @@ version drift causing bugs.
 
 Three things compound to make this the right moment:
 
-1. **The empirical pain just happened.** Three sweep rounds today
+1. **The empirical pain happened.** Three sweep rounds today
    on a single major bump is the concrete data point. Filing this
    in calmer water lets the spec reference exact numbers.
 2. **pnpm 10.4 + Dependabot support.** Both are mature now. Six
@@ -208,7 +208,7 @@ Single-PR migration, mechanical:
    forced bump (`@dependabot recreate` on any open PR).
 
 Single commit OR split into "catalog scaffold" + "per-package
-swap" — single commit is cleaner since the swap is invalid
+swap" — single commit is cleaner since the swap is not valid
 without the catalog defs.
 
 ## What we accept
@@ -225,7 +225,7 @@ list typescript` before/after and confirming the resolved
   compat). Catalog is the default, not a constraint.
 - **pnpm lock-in.** Catalog refs are pnpm-specific syntax. If we
   ever swap pnpm for npm/yarn/bun, every `"catalog:"` becomes
-  invalid. Acceptable — we're not planning the swap.
+  unusable. Acceptable — we're not planning the swap.
 - **Dependabot will rebuild its grouping.** First post-migration
   bump may produce a mixed PR (some catalog refs, some not).
   Acceptable; the second bump onwards is clean.

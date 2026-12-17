@@ -28,7 +28,7 @@ bump can land without its real validation gate running.
 `deploy-preview` label.** Non-Dependabot PRs continue to
 auto-deploy on every sync as today. A reviewer who wants to
 see a preview for a given Dependabot bump adds the
-`deploy-preview` label and the next sync (or a re-run) fires
+`deploy-preview` label and the next sync (or a re-run) triggers
 the deploy.
 
 Concretely, `branch-deploy`'s job-level `if:` becomes:
@@ -59,7 +59,7 @@ Some Dependabot bumps genuinely benefit from a preview:
 Hard-skipping Dependabot for ALL PRs would force a manual workaround
 (comment-bot-rerun, force-push, etc.) every time. Label opt-in puts
 the decision in the reviewer's hands at PR-review time, costs one
-click, and the deploy fires on the next sync without rebuilding.
+click, and the deploy runs on the next sync without rebuilding.
 
 ## Why label-based (not comment-based or workflow-dispatch)
 
@@ -69,7 +69,7 @@ click, and the deploy fires on the next sync without rebuilding.
 - **Comment trigger.** `/preview` slash-command via a separate
   workflow. More flexible (per-deploy decisions) but adds a new
   workflow file + comment-parsing logic. YAGNI for now.
-- **workflow_dispatch.** Manual fire from the Actions UI. No PR
+- **workflow_dispatch.** Manual trigger from the Actions UI. No PR
   context — you'd have to copy the branch name. Awkward.
 
 Label wins on simplicity + persistence.
