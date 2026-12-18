@@ -35,5 +35,9 @@ export default defineConfig({
 				source: "git",
 			},
 		],
+		// The DNS records the hosts above need (`holocron setup` makes the CNAME Vercel recommends when a host is not routed yet,
+		// `holocron doctor dns` checks it). The zones `rando.id` and `rando-id.dev` are on Cloudflare; the token is
+		// `HOLOCRON_CLOUDFLARE_TOKEN` in the same 1Password Environment as the Vercel token (Zone:DNS:Edit on both zones).
+		dns: "cloudflare",
 	},
 });
