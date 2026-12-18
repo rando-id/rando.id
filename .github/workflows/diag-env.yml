@@ -1,0 +1,20 @@
+# HAND-MAINTAINED: temporary diagnostic, removed again (#581). Reports only whether a secret is empty, never its value.
+name: diag-env
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  declared:
+    uses: theholocron/holocron/.github/workflows/diag-env-declared.yml@diag/env-secrets
+    with:
+      environment: preview
+    secrets: inherit
+  undeclared:
+    uses: theholocron/holocron/.github/workflows/diag-env-undeclared.yml@diag/env-secrets
+    with:
+      environment: preview
+    secrets: inherit
