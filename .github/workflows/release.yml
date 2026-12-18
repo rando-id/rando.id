@@ -34,11 +34,334 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
+# Inlined from release.yml (`inline: true`): the jobs run here, so this repository's own secrets and Environments are theirs.
+
 jobs:
   release:
-    name: release
-    uses: theholocron/holocron/.github/workflows/release.yml@ci-v1
-    with:
-      dry-run: ${{ inputs.dry_run == true }}
-      run-build: false
-    secrets: inherit
+    name: Semantic release
+    permissions:
+      contents: write
+      id-token: write
+      issues: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      # Read by the deploy job (holocron#930). Empty unless semantic-release
+      # published: `commit` is the release commit, `previous` the commit of
+      # the release before it (to diff against), `channel` the new version's
+      # prerelease identifier (`alpha`), empty for a stable release (`main`).
+      commit: ${{ steps.release.outputs.commit }}
+      previous: ${{ steps.release.outputs.previous }}
+      channel: ${{ steps.release.outputs.channel }}
+    env:
+      TURBO_TOKEN: ${{ secrets.HOLOCRON_TURBO_TOKEN || secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.HOLOCRON_TURBO_TEAM || vars.TURBO_TEAM }}
+    # Do not cancel in-progress releases — a partial release is worse than a slow one.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        name: Checkout repository
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          # A group's release commit moves the branch, so a later group's run must
+          # release from the branch's current tip, not the commit that triggered the
+          # workflow (semantic-release refuses to run behind its remote). Ungrouped,
+          # the default (the triggering commit) is unchanged, unless `from-branch-tip`
+          # says the groups ran first.
+          ref: ${{ ('' != '' || false) && github.ref || github.sha }}
+          # Use HOLOCRON_RELEASE_TOKEN when available: the built-in github.token cannot push through
+          # branch protection rulesets. The checkout keeps no credential (persist-credentials: false), so
+          # semantic-release pushes its tags and release commits with GITHUB_TOKEN from the step's env, and
+          # `publish tag` sends that same token with its own push of the major tag (ci-v1).
+          token: ${{ secrets.HOLOCRON_RELEASE_TOKEN || secrets.HOLOCRON_SYNC_TOKEN || github.token }}
+
+      # semantic-release 26 needs Node 26.13 or later. The frozen setup action ignores `.node-version` (its expression
+      # always falls through to this input, default 22.x), so the version is passed here.
+      - uses: theholocron/holocron/ci/actions/setup@ci-v1
+        name: Setup
+        with:
+          node-version: "26.x"
+
+      # The hosted reference, like the other actions: the action is new, so `theholocron/.github` has no copy and the reference
+      # is rewritten to `theholocron/holocron/ci/actions/git-identity@ci-v1` (a `./` path would resolve in the caller's checkout).
+      - uses: theholocron/holocron/ci/actions/git-identity@ci-v1
+        name: Configure git identity
+        with:
+          scope: global
+          resolve: "true"
+          signoff: "true"
+          token: ${{ secrets.HOLOCRON_READ_TOKEN || secrets.GH_TOKEN || github.token }}
+
+      - name: Upgrade npm for OIDC support
+        run: npm install -g npm@11 sigstore
+        # sigstore is required by libnpmpublish/provenance.js at module parse
+        # time — before any config takes effect. Some npm 11.x builds stopped
+        # bundling it; installing it globally into the same prefix ensures it
+        # resolves regardless of npm version. (Discovered 2026-07-09.)
+
+      - name: Release
+        id: release
+        run: |
+          BEFORE=$(git rev-parse HEAD)
+          # A group's tags are `<group>-v<version>`; without one, the repo-wide `v<version>` tags only: a
+          # `deployed/<package>` tag (the deploy step's marker) is nearer after a deploy and is not a release.
+          MATCH=(--match "v[0-9]*")
+          PREFIX="v"
+          if [ -n "$RELEASE_GROUP" ]; then
+            MATCH=(--match "${RELEASE_GROUP}-v*")
+            PREFIX="${RELEASE_GROUP}-v"
+          fi
+          PREVIOUS_TAG=$(git describe --tags --abbrev=0 "${MATCH[@]}" 2>/dev/null || true)
+          PREVIOUS=""
+          if [ -n "$PREVIOUS_TAG" ]; then PREVIOUS=$(git rev-list -n 1 "$PREVIOUS_TAG"); fi
+          if [ "$DRY_RUN" = "true" ]; then
+            npx semantic-release --dry-run
+          else
+            npx semantic-release
+          fi
+          AFTER=$(git rev-parse HEAD)
+          # semantic-release only commits (`chore(release): … [skip ci]`) when it
+          # actually publishes. That commit gets no CI (and so no coverage
+          # upload), which makes the next PR's `codecov/project` compare a full
+          # report against a stale ancestor — a phantom drop (holocron#644).
+          # Emit the new SHA so the steps below upload coverage for it.
+          if [ "$BEFORE" != "$AFTER" ]; then
+            echo "commit=$AFTER" >> "$GITHUB_OUTPUT"
+            echo "previous=$PREVIOUS" >> "$GITHUB_OUTPUT"
+            # The new version's channel: the prerelease identifier of its tag
+            # (v5.0.0-alpha.108 or cli-v5.0.0-alpha.108 -> alpha), empty for a stable release.
+            VERSION=$(git describe --tags --abbrev=0 "${MATCH[@]}")
+            VERSION=${VERSION#"$PREFIX"}
+            CHANNEL=""
+            case "$VERSION" in *-*) PRE=${VERSION#*-}; CHANNEL=${PRE%%.*} ;; esac
+            echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          DRY_RUN: ${{ (inputs.dry_run == true) }}
+          # Read by the repo's release config to release one version group.
+          RELEASE_GROUP: ${{ '' }}
+          # Prefer HOLOCRON_RELEASE_TOKEN (fine-grained PAT, Contents+Issues+PRs write,
+          # owned by an admin with ruleset bypass) so @semantic-release/git can
+          # push the version-bump commit through branch protection. Falls back to
+          # HOLOCRON_SYNC_TOKEN (legacy) then github.token for unprotected repos.
+          GITHUB_TOKEN: ${{ secrets.HOLOCRON_RELEASE_TOKEN || secrets.HOLOCRON_SYNC_TOKEN || github.token }}
+          HUSKY: "0"
+          NPM_CONFIG_PROVENANCE: true
+
+      # The `templates` group publishes nothing to npm: after its tag, each `templates/<type>/` folder goes to
+      # `<org>/<type>-template` and that repo gets `templates-v<version>` and the major tag `templates-v<major>`
+      # (`holocron sync templates`, #2934). It runs whether or not this run made a release, so a sync that failed
+      # after its tag is finished by the next run; with nothing to change it writes nothing.
+      # Only from `main`, like the group's release itself: the tags are what people pin, and an alpha tree must never
+      # reach them. A dry run only reads, so it may run from any branch; it previews the version in
+      # `templates/package.json`, which a dry run of the release does not bump, so the version the release will
+      # compute is the one semantic-release's own dry-run log names, not the tag shown here.
+      # One token, under the two names the CLI reads: the user-sync one is used for files outside this repository, and
+      # the GitHub source will not start without an admin or pulls token.
+      # A real publish writes to eight other repositories, so it is switched on on purpose: the repository variable
+      # `HOLOCRON_TEMPLATES_PUBLISH` set to `true`, or a manual run with `dry_run` off. Every other run (each push to
+      # `main`) is a dry run, which only reads and prints what a publish would write.
+      - name: Publish the templates
+        if: ${{ '' == 'templates' && (github.ref_name == 'main' || (inputs.dry_run == true) == true) }}
+        env:
+          DRY_RUN: ${{ (inputs.dry_run == true) }}
+          PUBLISH: ${{ vars.HOLOCRON_TEMPLATES_PUBLISH }}
+          EVENT: ${{ github.event_name }}
+          HOLOCRON_ADMIN_TOKEN: ${{ secrets.HOLOCRON_TEMPLATES_TOKEN }}
+          HOLOCRON_USER_SYNC_TOKEN: ${{ secrets.HOLOCRON_TEMPLATES_TOKEN }}
+        run: |
+          if [ "$DRY_RUN" != "true" ] && { [ "$PUBLISH" = "true" ] || [ "$EVENT" = "workflow_dispatch" ]; }; then
+            node cli/cli/dist/cli.mjs sync templates --yes
+          else
+            node cli/cli/dist/cli.mjs sync templates --dry-run
+          fi
+
+      # Browser-mode tests need Playwright's browser, which this job otherwise never installs (holocron#3181). A
+      # repository without Playwright skips it. Like the coverage step it prepares for, it must not fail the job: the
+      # packages are already published, and the announce and deploy jobs must still run.
+      - name: Install Playwright
+        if: ${{ steps.release.outputs.commit != '' }}
+        continue-on-error: true
+        run: |
+          if pnpm exec playwright --version >/dev/null 2>&1; then
+            pnpm exec playwright install chromium --with-deps
+          fi
+
+      - uses: theholocron/holocron/ci/actions/holocron@ci-v1
+        name: Coverage for the release commit
+        if: ${{ steps.release.outputs.commit != '' }}
+        continue-on-error: true
+        with:
+          task: test:unit
+
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        name: Upload release-commit coverage to Codecov
+        if: ${{ steps.release.outputs.commit != '' }}
+        # fail_ci_if_error makes a failed upload fail this step, so it is visible, but
+        # continue-on-error keeps it from failing the job: the release has already
+        # published, and the Sentry release steps below must still run (holocron#934).
+        continue-on-error: true
+        with:
+          use_oidc: true
+          fail_ci_if_error: true
+          override_commit: ${{ steps.release.outputs.commit }}
+          override_branch: ${{ github.ref_name }}
+
+      - name: Get release version
+        id: release_version
+        if: ${{ '' != '' && (inputs.dry_run == true) != true }}
+        env:
+          SENTRY_PROJECT: ${{ '' }}
+          RELEASE_GROUP: ${{ '' }}
+        run: |
+          MATCH=(--match "v[0-9]*")
+          PREFIX="v"
+          if [ -n "$RELEASE_GROUP" ]; then
+            MATCH=(--match "${RELEASE_GROUP}-v*")
+            PREFIX="${RELEASE_GROUP}-v"
+          fi
+          TAG=$(git describe --tags --abbrev=0 "${MATCH[@]}" 2>/dev/null || echo "")
+          if [ -n "$TAG" ]; then
+            echo "release=${SENTRY_PROJECT}@${TAG#"$PREFIX"}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create Sentry release
+        if: ${{ '' != '' && steps.release_version.outputs.release != '' && (inputs.dry_run == true) != true }}
+        # The packages are already published when this runs, and the release exists to help debugging: a Sentry error
+        # (a 429, an outage) must not turn the release red or make the deploy skip it (holocron#3138). The error still
+        # shows in the log.
+        continue-on-error: true
+        uses: getsentry/action-release@83a53cd388fe80bdcb17f99958e3639774b6df01 # v3
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.HOLOCRON_SENTRY_RELEASE_TOKEN || secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.HOLOCRON_SENTRY_ORG || vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ '' }}
+        with:
+          environment: production
+          version: ${{ steps.release_version.outputs.release }}
+          sourcemaps: ${{ '**/dist' }}
+
+  deploy:
+    name: Deploy
+    needs: release
+    # Only after a release that actually published (`commit` is empty on a dry
+    # run or when nothing was released). A failed deploy fails only this job:
+    # the release is already on npm, and this job re-runs on its own.
+    if: ${{ false == true && (inputs.dry_run == true) != true && needs.release.outputs.commit != '' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TURBO_TOKEN: ${{ secrets.HOLOCRON_TURBO_TOKEN || secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.HOLOCRON_TURBO_TEAM || vars.TURBO_TEAM }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        name: Checkout the release commit
+        with:
+          ref: ${{ needs.release.outputs.commit }}
+          fetch-depth: 0
+          # No credential is left in .git/config: the deploy script below runs with VERCEL_TOKEN and must not find a
+          # write token. Only the record step at the end is given one (holocron#2330).
+          persist-credentials: false
+
+      - uses: theholocron/holocron/ci/actions/setup@ci-v1
+        name: Setup
+
+      - uses: theholocron/holocron/ci/actions/holocron@ci-v1
+        name: Deploy packages that deploy on release
+        env:
+          VERCEL_TOKEN: ${{ secrets.HOLOCRON_VERCEL_TOKEN || secrets.VERCEL_TOKEN }}
+        with:
+          command: deploy on-release
+          args: >-
+            --channel=${{ needs.release.outputs.channel }}
+            --from=${{ needs.release.outputs.previous }}
+            --to=${{ needs.release.outputs.commit }}
+            --record-file=${{ runner.temp }}/deployed.json
+
+      # Records each package that deployed as a `deployed/<package>` tag, so a later release can make up a deploy this
+      # one missed (holocron#2330). It runs even after a failed deploy (for the packages that did deploy), deploys
+      # nothing, and is the only step that gets the job's token, in its own environment and never in .git/config.
+      - uses: theholocron/holocron/ci/actions/holocron@ci-v1
+        name: Record the deploys
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          command: deploy on-release
+          args: >-
+            --record
+            --record-file=${{ runner.temp }}/deployed.json
+
+  announce:
+    name: Announce release
+    needs: release
+    # Posts the release to #releases with a thread of its packages (holocron#2777, `holocron sync releases`). Only after
+    # a release that actually published, never on a dry run. Like the deploy job, a failure fails only this job: the
+    # release is already on npm. A repo without the two secrets gets a warning and no post.
+    if: ${{ (inputs.dry_run == true) != true && needs.release.outputs.commit != '' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HOLOCRON_DISCORD_BOT_TOKEN: ${{ secrets.HOLOCRON_DISCORD_BOT_TOKEN }}
+      # The `releases` channel's webhook (the layout's `webhook: true` stores it as this org secret); the Discord
+      # provider reads HOLOCRON_DISCORD_WEBHOOK as its default webhook.
+      HOLOCRON_DISCORD_WEBHOOK: ${{ secrets.HOLOCRON_NOTIFY_WEBHOOK_RELEASES }}
+    steps:
+      - name: Warn that the release is not announced
+        if: ${{ env.HOLOCRON_DISCORD_BOT_TOKEN == '' || env.HOLOCRON_DISCORD_WEBHOOK == '' }}
+        run: |
+          echo "::warning::HOLOCRON_DISCORD_BOT_TOKEN or HOLOCRON_NOTIFY_WEBHOOK_RELEASES is not set, so the release was not announced."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        name: Checkout the release commit
+        if: ${{ env.HOLOCRON_DISCORD_BOT_TOKEN != '' && env.HOLOCRON_DISCORD_WEBHOOK != '' }}
+        with:
+          ref: ${{ needs.release.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: theholocron/holocron/ci/actions/setup@ci-v1
+        name: Setup
+        if: ${{ env.HOLOCRON_DISCORD_BOT_TOKEN != '' && env.HOLOCRON_DISCORD_WEBHOOK != '' }}
+
+      # The release's tag, the way the release job names it: `<group>-v<version>` for a group, `v<version>` otherwise.
+      - name: Find the release tag
+        id: tag
+        if: ${{ env.HOLOCRON_DISCORD_BOT_TOKEN != '' && env.HOLOCRON_DISCORD_WEBHOOK != '' }}
+        env:
+          RELEASE_GROUP: ${{ '' }}
+        run: |
+          MATCH="v[0-9]*"
+          if [ -n "$RELEASE_GROUP" ]; then MATCH="${RELEASE_GROUP}-v*"; fi
+          echo "tag=$(git describe --tags --abbrev=0 --match "$MATCH" HEAD 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+
+      - uses: theholocron/holocron/ci/actions/holocron@ci-v1
+        name: Announce the release
+        if: ${{ env.HOLOCRON_DISCORD_BOT_TOKEN != '' && env.HOLOCRON_DISCORD_WEBHOOK != '' }}
+        with:
+          command: sync releases
+          args: >-
+            --from=${{ needs.release.outputs.previous }}
+            --to=${{ needs.release.outputs.commit }}
+            --tag=${{ steps.tag.outputs.tag }}
+            --yes
+
+  sync-readme:
+    name: Post-release readme sync
+    needs: release
+    if: ${{ false == true && (inputs.dry_run == true) != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger broadcast readme sync
+        run: |
+          gh workflow run sync-dispatch.yml \
+            --repo "$GITHUB_REPOSITORY_OWNER/.github" \
+            --field "steps=readme"
+        env:
+          GH_TOKEN: ${{ secrets.HOLOCRON_SYNC_TOKEN || secrets.GH_TOKEN }}

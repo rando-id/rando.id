@@ -73,18 +73,21 @@ export default defineConfig({
 				ruleset: ".spectral.yaml",
 			},
 		},
+		// `inline: true` (Holocron #3368, #585): the workflow is written into this repository instead of called from `theholocron`.
+		// GitHub passes a reusable workflow of another organization no secrets, and its Environment secrets arrive empty, so the
+		// release token and the per-Environment Vercel tokens only reach jobs that run here.
 		// `release` (#572): semantic-release on `main` from the Conventional Commit PR titles, like Holocron: a `vX.Y.Z` tag, a root
 		// CHANGELOG.md and a GitHub Release, nothing published to npm (the apps are deployed, not versioned). No build: nothing is
 		// published. The config is `release.config.js`; the job needs `HOLOCRON_RELEASE_TOKEN` (an admin-role token that can bypass
 		// the ruleset to push the release commit) and a `v0.1.0` baseline tag on `main` before the first run.
-		{ name: "release", with: { "run-build": false } },
+		{ name: "release", inline: true, with: { "run-build": false } },
 		// `deploy-app` and `deploy-main` (#577): Vercel builds the three apps from git, so Holocron deploys them by git source (each app's
 		// `deployment` entry sets `source: "git"`). `deploy-app` is production: by hand with a commit SHA, and after a `release`
 		// run that released; its job waits in the `production` Environment for the owner's approval, once for all three apps.
 		// `deploy-main` is the preview of `main` (what is merged and not yet released, the old "staging"): every push, no approval,
 		// in the `preview` Environment. Not required checks; they post nothing a pull request waits for.
-		{ name: "deploy-app", with: { apps: "api web admin", environment: "production" } },
-		{ name: "deploy-main", with: { apps: "api web admin" } },
+		{ name: "deploy-app", inline: true, with: { apps: "api web admin", environment: "production" } },
+		{ name: "deploy-main", inline: true, with: { apps: "api web admin" } },
 		{ name: "lint:commits", required: true, sentinel: true },
 		{ name: "lint:editorconfig", required: true, sentinel: true },
 		{ name: "lint:markdown", required: true, sentinel: true },
