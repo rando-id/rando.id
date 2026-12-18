@@ -88,6 +88,45 @@ export default defineConfig({
 		// in the `preview` Environment. Not required checks; they post nothing a pull request waits for.
 		{ name: "deploy-app", inline: true, with: { apps: "api web admin", environment: "production" } },
 		{ name: "deploy-main", inline: true, with: { apps: "api web admin" } },
+		// The pull request preview of each app (#579, Holocron #3375): one entry per app, each its own caller (`id`) and inlined, so the
+		// deploy job reads this repository's secrets (a thin caller of another organization's reusable gets none). A pull request gets a
+		// preview of an app only while it has the `deploy-preview` label.
+		{
+			name: "deploy-preview",
+			id: "deploy-preview-api",
+			inline: true,
+			with: {
+				cwd: "apps/api",
+				project: "rando-api",
+				app: "api",
+				label: "deploy-preview",
+				environment: "pr-preview",
+			},
+		},
+		{
+			name: "deploy-preview",
+			id: "deploy-preview-web",
+			inline: true,
+			with: {
+				cwd: "apps/web",
+				project: "rando-web",
+				app: "web",
+				label: "deploy-preview",
+				environment: "pr-preview",
+			},
+		},
+		{
+			name: "deploy-preview",
+			id: "deploy-preview-admin",
+			inline: true,
+			with: {
+				cwd: "apps/admin",
+				project: "rando-admin",
+				app: "admin",
+				label: "deploy-preview",
+				environment: "pr-preview",
+			},
+		},
 		{ name: "lint:commits", required: true, sentinel: true },
 		{ name: "lint:editorconfig", required: true, sentinel: true },
 		{ name: "lint:markdown", required: true, sentinel: true },
