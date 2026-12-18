@@ -17,12 +17,23 @@ export default defineConfig({
 		},
 	},
 	providers: {
+		// `holocron sync <app>` loads this file, not the root's, so it names where the values come from (the same
+		// 1Password Environments as the root: `rando-id/rando.id - <layer>`, the layer chosen by `--env`).
+		credentials: ["1password"],
+		vault: ["1password", { layer: "prod" }],
 		// The Vercel project is `rando-web`, named by `project` because the app's folder is `web`; the web app is the
 		// production apex (`prodApex` in `rando.config.json`), so its production host is `rando.id`. Its
 		// `staging-web.rando-id.dev` host stays with `rando deploy`. `source: "git"` (#577): Vercel builds this app from the commit.
 		deployment: [
 			"vercel",
-			{ teamId: "team_3Wcj4noSXN4b5ua9KleHrnV1", project: "rando-web", domain: "rando.id", source: "git" },
+			{
+				teamId: "team_3Wcj4noSXN4b5ua9KleHrnV1",
+				project: "rando-web",
+				domain: "rando.id",
+				// The preview of `main` (what `deploy-main` builds, the old "staging"): a stable host assigned to the branch (#581).
+				branchDomains: [{ domain: "web.preview.rando-id.dev", gitBranch: "main" }],
+				source: "git",
+			},
 		],
 	},
 });
