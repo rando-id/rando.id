@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "next build --webpack",
-    "deploy:preview": "pnpm -w exec holocron deploy web --env preview --ref \"$HOLOCRON_PREVIEW_REF\"",
+    "deploy:preview": "pnpm --workspace-root exec holocron deploy web --env preview --ref \"$HOLOCRON_PREVIEW_REF\"",
     "dev": "next dev --webpack --port 3000",
     "lint:code": "eslint .",
     "start": "next start --port 3000",
