@@ -22,7 +22,14 @@ export default defineConfig({
 		// `staging-web.rando-id.dev` host stays with `rando deploy`. `source: "git"` (#577): Vercel builds this app from the commit.
 		deployment: [
 			"vercel",
-			{ teamId: "team_3Wcj4noSXN4b5ua9KleHrnV1", project: "rando-web", domain: "rando.id", source: "git" },
+			{
+				teamId: "team_3Wcj4noSXN4b5ua9KleHrnV1",
+				project: "rando-web",
+				domain: "rando.id",
+				// The preview of `main` (what `deploy-main` builds, the old "staging"): a stable host assigned to the branch (#581).
+				branchDomains: [{ domain: "web.preview.rando-id.dev", gitBranch: "main" }],
+				source: "git",
+			},
 		],
 	},
 });

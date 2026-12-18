@@ -11,13 +11,16 @@ import { defineConfig } from "@theholocron/cli";
 // integrations write them into this project (Production and Preview each get their own), so a sync would only fight
 // them, and `doctor secrets` should not ask 1Password for a copy.
 const keys = ["CLERK_WEBHOOK_SECRET", "SENTRY_DSN"];
+// The preview layer also holds the origins the preview apps call the API from (`apps/api/proxy.ts` allows only listed ones): the
+// web and admin hosts of the preview of `main` (#581). Production's origins stay on the Vercel project.
+const previewKeys = [...keys, "CORS_ALLOWED_ORIGINS"];
 
 export default defineConfig({
 	repo: {
 		secrets: {
 			deploy: [
 				{ layer: "prod", keys },
-				{ layer: "preview", keys },
+				{ layer: "preview", keys: previewKeys },
 			],
 		},
 	},
@@ -33,6 +36,8 @@ export default defineConfig({
 				teamId: "team_3Wcj4noSXN4b5ua9KleHrnV1",
 				project: "rando-api",
 				domain: "api.rando.id",
+				// The preview of `main` (what `deploy-main` builds, the old "staging"): a stable host assigned to the branch (#581).
+				branchDomains: [{ domain: "api.preview.rando-id.dev", gitBranch: "main" }],
 				source: "git",
 			},
 		],
