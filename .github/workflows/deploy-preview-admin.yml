@@ -1,34 +1,455 @@
-# HAND-MAINTAINED: the pull request preview of the admin app (#579). Holocron generates one `deploy-preview` caller per repository
-# and Rando has three apps, so each has its own; the reusable is Holocron's (`theholocron/holocron`, `ci-v1`).
+# AUTO-GENERATED — do not edit directly.
+# Source:  theholocron/holocron · cli/astromech/src/generators/github-action-thin-callers/github-action-thin-callers.ts
+# Tool:    holocron sync
+# Changes: edit source in theholocron/holocron
+# Source package: .
+
 name: deploy-preview-admin
 
-run-name: "${{ github.event.pull_request.state == 'open' && format('Deploy Preview admin: {0}', github.event.pull_request.title) || 'Deploy Preview admin' }}"
+run-name: "${{ (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && format('Deploy Preview: {0}', github.event.pull_request.title) || 'Deploy Preview' }}"
 
 on: # yamllint disable-line rule:truthy
   pull_request:
-    # `closed` runs the reusable's cleanup, which deletes the pull request's previews of this app; its deploy and report
-    # jobs skip it. `labeled` deploys at once when the label is added.
+    # `closed` runs the reusable's cleanup job, which deletes the PR's previews; its deploy and report jobs skip it.
+    # `labeled` is for a `label` input: adding the label deploys at once. Without that input it deploys nothing.
     types: [opened, synchronize, reopened, labeled, closed]
-
-concurrency:
-  group: preview-deploy-admin-${{ github.event.pull_request.number }}
-  # Not true: a cancelled run could land between Vercel accepting the build and the report job posting a status. It also
-  # keeps the cleanup on `closed` behind a deploy still running.
-  cancel-in-progress: false
 
 permissions:
   contents: read
   deployments: write
+  # Must be a superset of what the reusable workflow's own job requests
+  # (holocron#1058) -- its new path-relevance check lists the PR's
+  # changed files via the API (holocron#1023).
   pull-requests: read
 
+concurrency:
+  group: deploy-preview-admin-${{ github.event.pull_request.number }}
+  # Not true: a cancelled run could land between Vercel accepting the
+  # upload and the report job posting a status, leaving a real preview
+  # deployment with no corresponding GitHub check — worse than letting an
+  # overlapping run for the same PR simply queue. It also keeps the cleanup on `closed` behind a deploy still running.
+  cancel-in-progress: false
+
+# Inlined from deploy-preview.yml (`inline: true`): the jobs run here, so this repository's own secrets and Environments are theirs.
+
 jobs:
-  deploy-preview:
-    name: deploy-preview
-    uses: theholocron/holocron/.github/workflows/deploy-preview.yml@ci-v1
-    with:
-      cwd: apps/admin
-      project: rando-admin
-      app: admin
-      label: deploy-preview
-      environment: pr-preview
-    secrets: inherit
+  # Two jobs, deliberately not one: "report" never checks out the repo at
+  # all, so it never runs a single line of this PR's own code. "deploy"
+  # does — it has to, to build and stage the preview — and runs with
+  # VERCEL_TOKEN present for that (tracked as a residual risk, #1020: the
+  # build step still runs this monorepo's own PR-affectable CLI build,
+  # pre-review). Without the split, a malicious build/stage script could
+  # persist a `gh` shim onto $GITHUB_PATH (or similar runner-state
+  # tampering) that a LATER step in the SAME job — the one that finally
+  # gets GH_TOKEN — would then execute instead of the real `gh` CLI,
+  # stealing that token too. Separate jobs run on separate, fresh
+  # runners; "report" has nothing of the first job's runner state to
+  # inherit.
+
+  deploy:
+    name: Deploy preview
+    # The caller also runs on `closed`, for the cleanup job below; a closed PR is never deployed.
+    # With a `label` input only a pull request carrying it deploys, and a `labeled` event only for that label (an
+    # area label being added must not deploy again). Without one, `labeled` never deploys.
+    if: >-
+      ${{ github.event.action != 'closed' && (
+        ('deploy-preview' == '' && github.event.action != 'labeled') ||
+        ('deploy-preview' != '' && contains(github.event.pull_request.labels.*.name, 'deploy-preview') &&
+          (github.event.action != 'labeled' || github.event.label.name == 'deploy-preview'))
+      ) }}
+    runs-on: ubuntu-latest
+    # Setup/build/stage, plus the deploy capability's own
+    # wait-for-ready polling (up to 10 minutes by itself) — 10 would kill
+    # this before that polling could even finish.
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # Listing the PR's changed files (below, via `gh api`) needs this —
+      # must be granted here too, not only on the thin caller: GitHub
+      # hard-fails the whole run at startup, zero jobs dispatched, if a
+      # called reusable workflow's job asks for more than the caller
+      # grants (holocron#1058).
+      pull-requests: read
+    outputs:
+      url: ${{ steps.extract.outputs.url }}
+    steps:
+      - name: Check whether the PR touches any watched path
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PATHS: ${{ '["apps/admin/","packages/api-client/","packages/auth/","packages/brand/","packages/config/","packages/observability/","tooling/tsconfig/"]' }}
+          LABEL: deploy-preview
+        run: |
+          # The label asked for this preview, whatever the pull request touches.
+          if [ -n "$LABEL" ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # No checkout needed — the PR's changed-file list comes from the
+          # API, not local git history (which this job's later shallow
+          # checkout, below, doesn't have enough of to diff against the
+          # base branch anyway).
+          #
+          # `jq -e` both parses PATHS and rejects anything that isn't a
+          # JSON array (holocron#1069 review) -- a malformed input (bad
+          # JSON, or valid JSON that isn't an array) fails the job loudly
+          # instead of the process-substitution loop below silently
+          # reading zero prefixes and skipping the deploy with a green
+          # check and no explanation.
+          paths=$(echo "$PATHS" | jq -e 'if type != "array" then error("paths input is not a JSON array") else . end') || {
+            echo "::error::deploy-preview's paths input is not a valid JSON array: $PATHS"
+            exit 1
+          }
+          # `jq 'length'` on the PARSED value, not a comparison against the
+          # literal string "[]" -- any valid JSON encoding of an empty
+          # array (e.g. " [ ] ") means the same "no filter" thing.
+          if [ "$(echo "$paths" | jq 'length')" = "0" ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Both the new name AND the old one for a rename -- a file
+          # renamed OUT of a watched package (old path matches, new
+          # doesn't) is still a real change to that package's tree.
+          files=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${{ github.event.pull_request.number }}/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
+          file_count=$(echo "$files" | grep -c . || true)
+          if [ "$file_count" -ge 3000 ]; then
+            # The pulls-files endpoint caps out at 3,000 entries even with
+            # --paginate -- past that, a watched path could be among the
+            # files we never saw. Can't prove the PR irrelevant, so fail
+            # safe to relevant rather than risk silently skipping a real
+            # deploy.
+            echo "::warning::PR has >= 3000 changed files -- can't reliably determine path relevance, treating as relevant"
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          relevant=false
+          while IFS= read -r prefix; do
+            [ -z "$prefix" ] && continue
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              # Unquoted $prefix (deliberately) -- case pattern-matches it
+              # as a glob, anchored at the START of the repo-relative path
+              # (holocron#1069 review: grep -F matched the prefix as a
+              # literal substring anywhere in the filename, and couldn't
+              # match a configured glob like "custom/**" at all). The
+              # trailing `*` covers a plain directory prefix like
+              # "apps/sentinel/"; a caller-supplied prefix that already
+              # has its own wildcards (e.g. "custom/**") just gets one
+              # more, harmlessly.
+              case "$file" in
+                $prefix*) relevant=true; break 2 ;;
+              esac
+            done <<< "$files"
+          done < <(echo "$paths" | jq -r '.[]')
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        name: Checkout repository
+        if: ${{ steps.filter.outputs.relevant == 'true' }}
+        with:
+          # The PR's exact head SHA, not the default pull_request
+          # merge-commit ref — what gets built and deployed must be the
+          # exact commit the PR actually points at.
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - uses: theholocron/holocron/ci/actions/setup@ci-v1
+        name: Setup
+        if: ${{ steps.filter.outputs.relevant == 'true' }}
+
+      - name: Check deploy credentials are available
+        if: ${{ steps.filter.outputs.relevant == 'true' }}
+        id: creds
+        env:
+          VERCEL_TOKEN: ${{ secrets.HOLOCRON_VERCEL_TOKEN || secrets.VERCEL_TOKEN }}
+        run: |
+          # `secrets` isn't valid in a step `if:` (actionlint-enforced) —
+          # a fork PR never receives this secret, so the deploy step below
+          # skips cleanly on an empty token instead of failing on a
+          # missing credential -- correct, and must stay that way: a
+          # fork-triggered pull_request run never gets a write-scoped
+          # token either, so there's no way to post a PR comment or check
+          # run from here regardless (that needs a separate,
+          # pull_request_target-triggered job in the base repo's
+          # context -- a real feature with its own review surface, not
+          # this step; holocron#1027 explicitly scoped this fix to
+          # observability only). The ::notice:: below needs no extra
+          # permission -- it's a log annotation the runner itself renders,
+          # not an API write -- so it's the cheap half of #1027 that IS
+          # worth doing here: a visible, on-PR explanation instead of
+          # silence.
+          if [ -n "$VERCEL_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=No preview deployed::This run has no VERCEL_TOKEN available, so no preview was deployed -- most commonly because GitHub withholds repository secrets from a pull_request run triggered by a fork, though any run missing this secret ends up here the same way. Since this run creates no deployment, it won't trigger check-preview for this PR. A maintainer can deploy one manually if needed."
+          fi
+
+      - name: Deploy preview
+        id: deploy
+        if: ${{ steps.creds.outputs.available == 'true' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.HOLOCRON_VERCEL_TOKEN || secrets.VERCEL_TOKEN }}
+          # Tags the preview with the PR it belongs to (`<repo>-pr-<number>`, the alias `deploy cleanup-preview` derives from
+          # a PR), so the cleanup on close finds it without depending on anything this workflow records afterwards.
+          HOLOCRON_PREVIEW_KEY: ${{ github.event.repository.name }}-pr-${{ github.event.pull_request.number }}
+          # The pull request's head commit, for a package script that deploys an app the provider builds from git
+          # (`holocron deploy <app> --env preview --ref "$HOLOCRON_PREVIEW_REF"`): the run's own commit is the merge commit,
+          # which the provider cannot build.
+          HOLOCRON_PREVIEW_REF: ${{ github.event.pull_request.head.sha }}
+        uses: theholocron/holocron/ci/actions/holocron@ci-v1
+        with:
+          command: run deploy-preview
+          args: --cwd=apps/admin
+
+      - name: Extract and validate the preview URL
+        id: extract
+        # Only after a real deploy — false both when the step above
+        # failed and when it skipped cleanly (fork PR, no credential).
+        if: ${{ steps.deploy.outcome == 'success' }}
+        env:
+          LOG_FILE: ${{ steps.deploy.outputs.log-file }}
+          SUFFIXES: .vercel.app
+        run: |
+          # A loose https://\S+ grab would match whatever text follows an
+          # attacker-chosen URL this log happens to contain; grabbing
+          # candidate text here and separately requiring the PARSED
+          # hostname end in an allowed domain (below, .vercel.app by default) closes that regardless of
+          # how the candidate text is shaped — e.g. a userinfo trick like
+          # "https://x.vercel.app@127.0.0.1/" would satisfy almost any
+          # hand-written regex character class while actually parsing to
+          # host 127.0.0.1, which a naive regex-only check already missed
+          # once.
+          candidate=$(grep -oE 'https://[^[:space:]"]+' "$LOG_FILE" | tail -1)
+          if [ -z "$candidate" ]; then
+            echo "::error::deploy succeeded but no https:// URL was found in its output"
+            exit 1
+          fi
+          host=$(node -e 'try { process.stdout.write(new URL(process.argv[1]).hostname) } catch { process.exit(1) }' "$candidate") || host=""
+          # `url-suffixes` is the caller's own list, each entry a dot and at least two labels, so it can never be just a TLD.
+          allowed=false
+          for suffix in $SUFFIXES; do
+            [[ "$suffix" =~ ^(\.[a-z0-9-]+){2,}$ ]] || { echo "::error::url-suffixes entry '$suffix' is not a domain like .vercel.app"; exit 1; }
+            [[ "$host" == *"$suffix" ]] && allowed=true
+          done
+          if [ "$allowed" != "true" ]; then
+            echo "::error::extracted URL '$candidate' does not parse to a host ending in one of: $SUFFIXES (parsed host: '${host:-<unparseable>}')"
+            exit 1
+          fi
+          echo "url=$candidate" >> "$GITHUB_OUTPUT"
+
+  report:
+    name: Report deployment status
+    needs: deploy
+    if: ${{ github.event.action != 'closed' && needs.deploy.outputs.url != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      deployments: write
+    steps:
+      - name: Create GitHub deployment and report status
+        env:
+          # gh reads GH_TOKEN as its auto-auth env var by its own
+          # convention -- the secret feeding it is named
+          # HOLOCRON_DEPLOYMENTS_TOKEN, matching this org's
+          # HOLOCRON_<FEATURE>_TOKEN naming (docs/tokens.md).
+          GH_TOKEN: ${{ secrets.HOLOCRON_DEPLOYMENTS_TOKEN }}
+          # The PR's head BRANCH, not its SHA — GitHub's PR "Environments"
+          # widget associates a Deployment with a PR by matching `ref` to
+          # the PR's own branch name, not by SHA. GitHub resolves the
+          # branch to whatever commit it points to AT CREATION TIME,
+          # though, which is a separate moment from the deploy job's own
+          # checkout (below, SHA) -- cross-checked after creation rather
+          # than assumed.
+          REF: ${{ github.event.pull_request.head.ref }}
+          # The exact commit the deploy job checked out and built,
+          # captured from the same frozen event payload this whole run
+          # was triggered by -- stays constant for the run's lifetime
+          # even if the PR branch itself moves while this job is running.
+          SHA: ${{ github.event.pull_request.head.sha }}
+          URL: ${{ needs.deploy.outputs.url }}
+          ENVIRONMENT: pr-preview
+          APP: admin
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::HOLOCRON_DEPLOYMENTS_TOKEN secret is not set -- posting this status with the default GITHUB_TOKEN would not trigger a deployment_status-triggered check"
+            exit 1
+          fi
+
+          post_status() {
+            gh api "repos/${GITHUB_REPOSITORY}/deployments/${deploy_id}/statuses" \
+              --method POST --field state="$1" --field environment_url="$URL" >/dev/null
+          }
+          latest_status() {
+            gh api "repos/${GITHUB_REPOSITORY}/deployments/${deploy_id}/statuses" --jq '.[0].state // empty' 2>/dev/null
+          }
+          # A deployment this very run may have already created
+          # server-side on an earlier attempt whose client-side response
+          # got lost (e.g. a dropped connection) -- reused instead of
+          # creating a second one, which would leave the first
+          # permanently pending (nothing ever posts its status). Scoped
+          # to the last 2 minutes so an OLDER deployment for the same
+          # ref/environment (a previous, unrelated run) is never
+          # mistaken for this one.
+          # Sentinel's wording when no `app` is named; an app's own description keeps one app from reusing another's.
+          DESCRIPTION="Vercel Preview (file deploy)"
+          if [ -n "$APP" ]; then DESCRIPTION="Vercel Preview ($APP)"; fi
+          find_recent_deployment() {
+            gh api "repos/${GITHUB_REPOSITORY}/deployments" --method GET -f ref="$REF" -f environment="$ENVIRONMENT" 2>/dev/null | jq -r --arg desc "$DESCRIPTION" '
+              [.[] | select((now - (.created_at | fromdateiso8601)) < 120 and .description == $desc)] | sort_by(.created_at) | last | .id // empty'
+          }
+
+          # jq, not a hand-built string -- a branch name containing a
+          # literal double quote (git allows it; GitHub's branch-naming
+          # rules don't forbid it either) would otherwise break out of a
+          # printf-constructed JSON string and produce an invalid payload
+          # gh api can't send.
+          payload=$(jq -n --arg ref "$REF" --arg environment "$ENVIRONMENT" --arg description "$DESCRIPTION" '{
+            ref: $ref,
+            environment: $environment,
+            description: $description,
+            production_environment: false,
+            auto_merge: false,
+            required_contexts: []
+          }')
+          deploy_id=""
+          for attempt in 1 2 3; do
+            deploy_id=$(find_recent_deployment)
+            if [ -n "$deploy_id" ]; then
+              echo "reusing deployment ${deploy_id} created by an earlier attempt of this run" >&2
+              break
+            fi
+            deploy_id=$(echo "$payload" | gh api "repos/${GITHUB_REPOSITORY}/deployments" --method POST --input - | jq -r '.id // empty')
+            if [ -n "$deploy_id" ]; then break; fi
+            echo "deployment creation failed (attempt ${attempt}/3) -- retrying..." >&2
+            sleep 5
+          done
+          if [ -z "$deploy_id" ]; then
+            echo "::error::failed to create a GitHub deployment after 3 attempts -- Vercel already has the preview, but nothing will report or check it"
+            exit 1
+          fi
+
+          # `ref` resolves to the branch's CURRENT tip at creation time --
+          # only guaranteed to be the commit this job actually built if
+          # the branch hasn't moved since the triggering push. A push to
+          # the same PR while this job was still running would otherwise
+          # silently associate the preview URL (built from the OLD
+          # commit) with the NEW commit's deployment. A newer workflow
+          # run already covers that new commit (cancel-in-progress:
+          # false queues rather than cancels), so failing this stale one
+          # loses nothing.
+          deployed_sha=$(gh api "repos/${GITHUB_REPOSITORY}/deployments/${deploy_id}" --jq '.sha // empty')
+          if [ "$deployed_sha" != "$SHA" ]; then
+            echo "::error::deployment ${deploy_id} resolved to ${deployed_sha}, not the deployed commit ${SHA} -- the PR branch moved while this job was running; a newer run already covers the new commit"
+            exit 1
+          fi
+
+          for attempt in 1 2 3; do
+            if post_status success; then
+              exit 0
+            fi
+            # The POST may have actually succeeded server-side even though
+            # this client call reported failure (e.g. a dropped connection
+            # after GitHub processed it) — checked before retrying, so a
+            # transient client-side error never posts a second success and
+            # fires check-preview twice for the same preview.
+            if [ "$(latest_status)" = "success" ]; then
+              exit 0
+            fi
+            echo "status POST failed (attempt ${attempt}/3) for deployment ${deploy_id} -- retrying..." >&2
+            sleep 5
+          done
+
+          # Exhausted retries — one last attempt to mark the deployment
+          # failed rather than leaving it permanently "pending" in GitHub's
+          # UI; best-effort, its own failure doesn't change this step's
+          # already-failed outcome.
+          post_status error || true
+          echo "::error::failed to post a success status for deployment ${deploy_id} after 3 attempts -- marked it failed instead of leaving it pending"
+          exit 1
+
+  # When the PR closes (merged or not), its previews go: `holocron deploy cleanup-preview` finds the Vercel deployments
+  # the deploy job tagged for this PR (HOLOCRON_PREVIEW_KEY, `<repo>-pr-<number>`) in the project and deletes them, then
+  # the GitHub deployments that pointed at them are marked inactive (not deleted, so the PR keeps its history). The
+  # CLI is the base branch's, never the PR's: the checkout is the commit the PR targets, so none of the PR's own code
+  # runs with the Vercel token (holocron#1021, #1020).
+
+  cleanup:
+    name: Clean up previews
+    if: ${{ github.event.action == 'closed' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: write
+      pull-requests: read
+    steps:
+      - name: Check what the cleanup needs
+        id: needs
+        env:
+          VERCEL_TOKEN: ${{ secrets.HOLOCRON_VERCEL_TOKEN || secrets.VERCEL_TOKEN }}
+          PROJECT: rando-admin
+        run: |
+          if [ -z "$PROJECT" ]; then
+            echo "::warning title=No previews deleted::This workflow was called without its \`project\` input (the Vercel project the previews are deployed to), so there is nothing to look in."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$VERCEL_TOKEN" ]; then
+            # A fork PR never receives this secret (and never had a preview made), so there is nothing to delete.
+            echo "::notice title=No previews deleted::This run has no VERCEL_TOKEN available, so no Vercel preview was deleted -- most commonly a pull_request run triggered by a fork, which never had one deployed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        name: Checkout the base branch
+        if: ${{ steps.needs.outputs.ready == 'true' }}
+        with:
+          # The commit the PR targets, not its head: the CLI that runs below is code already reviewed and merged.
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - uses: theholocron/holocron/ci/actions/setup@ci-v1
+        name: Setup
+        if: ${{ steps.needs.outputs.ready == 'true' }}
+
+      - name: Delete the PR's Vercel previews
+        id: cleanup
+        if: ${{ steps.needs.outputs.ready == 'true' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.HOLOCRON_VERCEL_TOKEN || secrets.VERCEL_TOKEN }}
+          # The pull request is looked up through the `source` provider.
+          GITHUB_TOKEN: ${{ github.token }}
+        uses: theholocron/holocron/ci/actions/holocron@ci-v1
+        with:
+          command: deploy cleanup-preview ${{ github.event.pull_request.number }}
+          args: --cwd=apps/admin --project=rando-admin --repo=${{ github.repository }} --closed --yes
+
+      - name: Mark the PR's GitHub deployments inactive
+        # Only after the previews are confirmed deleted (or there were none): a deployment whose preview is still live
+        # keeps saying so.
+        if: ${{ steps.cleanup.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # The PR's head branch: how the "report" job named the GitHub deployments it made.
+          REF: ${{ github.event.pull_request.head.ref }}
+          ENVIRONMENT: pr-preview
+          APP: admin
+        run: |
+          # An `app` closes only its own deployments (found by the description the report job gave them); none closes
+          # every one of the Environment's, as before.
+          DESCRIPTION="Vercel Preview (file deploy)"
+          if [ -n "$APP" ]; then DESCRIPTION="Vercel Preview ($APP)"; fi
+          deploy_ids=$(gh api "repos/${GITHUB_REPOSITORY}/deployments" --method GET --paginate -f ref="$REF" -f environment="$ENVIRONMENT" | jq -r --arg desc "$DESCRIPTION" --arg app "$APP" '.[] | select($app == "" or .description == $desc) | .id') || {
+            echo "::error::could not list the GitHub deployments for ${REF}"
+            exit 1
+          }
+          failed=0
+          for deploy_id in $deploy_ids; do
+            gh api "repos/${GITHUB_REPOSITORY}/deployments/${deploy_id}/statuses" \
+              --method POST --field state=inactive >/dev/null || {
+              echo "::error::could not mark deployment ${deploy_id} inactive"
+              failed=1
+            }
+          done
+          exit "$failed"
