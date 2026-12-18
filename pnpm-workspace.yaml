@@ -132,14 +132,14 @@ catalogs:
     conventional-changelog-conventionalcommits: ^10.0.0
     semantic-release: ^26.0.0
   holocron:
-    "@theholocron/astromech": ^6.16.0
-    "@theholocron/cli": ^6.16.0
+    "@theholocron/astromech": ^6.16.1
+    "@theholocron/cli": ^6.16.1
     "@theholocron/eslint-config": ^9.2.0
     "@theholocron/holocron-plugin-1password": ^6.16.0
-    "@theholocron/holocron-plugin-bruno": ^6.16.0
-    "@theholocron/holocron-plugin-clerk": ^6.16.0
+    "@theholocron/holocron-plugin-bruno": ^6.16.1
+    "@theholocron/holocron-plugin-clerk": ^6.16.1
     "@theholocron/holocron-plugin-cloudflare": ^6.16.0
-    "@theholocron/holocron-plugin-codecov": ^6.16.0
+    "@theholocron/holocron-plugin-codecov": ^6.16.1
     "@theholocron/holocron-plugin-github": ^6.16.0
     "@theholocron/holocron-plugin-neon": ^6.16.0
     "@theholocron/holocron-plugin-vercel": ^6.16.0
