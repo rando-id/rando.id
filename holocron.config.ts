@@ -73,6 +73,18 @@ export default defineConfig({
 				ruleset: ".spectral.yaml",
 			},
 		},
+		// `release` (#572): semantic-release on `main` from the Conventional Commit PR titles, like Holocron: a `vX.Y.Z` tag, a root
+		// CHANGELOG.md and a GitHub Release, nothing published to npm (the apps are deployed, not versioned). No build: nothing is
+		// published. The config is `release.config.js`; the job needs `HOLOCRON_RELEASE_TOKEN` (an admin-role token that can bypass
+		// the ruleset to push the release commit) and a `v0.1.0` baseline tag on `main` before the first run.
+		{ name: "release", with: { "run-build": false } },
+		// `deploy-app` and `deploy-main` (#577): Vercel builds the three apps from git, so Holocron deploys them by git source (each app's
+		// `deployment` entry sets `source: "git"`). `deploy-app` is production: by hand with a commit SHA, and after a `release`
+		// run that released; its job waits in the `production` Environment for the owner's approval, once for all three apps.
+		// `deploy-main` is the preview of `main` (what is merged and not yet released, the old "staging"): every push, no approval,
+		// in the `preview` Environment. Not required checks; they post nothing a pull request waits for.
+		{ name: "deploy-app", with: { apps: "api web admin", environment: "production" } },
+		{ name: "deploy-main", with: { apps: "api web admin" } },
 		{ name: "lint:commits", required: true, sentinel: true },
 		{ name: "lint:editorconfig", required: true, sentinel: true },
 		{ name: "lint:markdown", required: true, sentinel: true },
@@ -97,7 +109,6 @@ export default defineConfig({
 			HOLOCRON_SECRETS_TOKEN: {
 				reason: "Rando writes repository secrets with the admin token, not organization ones",
 			},
-			HOLOCRON_RELEASE_TOKEN: { reason: "Rando has no release workflow" },
 			HOLOCRON_DEPLOY_TOKEN: { reason: "Rando has no GitHub Pages site" },
 			HOLOCRON_USER_SYNC_TOKEN: { reason: "no organization user sync in Rando" },
 			HOLOCRON_ORG_TOKEN: { reason: "no organization-level setup in Rando" },
@@ -122,6 +133,29 @@ export default defineConfig({
 		// Custom properties are an organization definition (`lifecycle`, `holocron_stack`, ...) that `theholocron` owns
 		// for searching its fleet; `rando-id` defines none and has one repository, so there is nothing to sync (#540).
 		properties: { sync: false },
+		// The one repository secret `holocron sync secrets --env ci` writes (#574): the release job's token (#572), an admin's
+		// token that may bypass the ruleset to push the release commit. `OP_SERVICE_ACCOUNT_TOKEN` is set by hand (`doctor.manualSecrets`).
+		secrets: {
+			sync: [
+				{ layer: "ci", scope: "repo", keys: ["HOLOCRON_RELEASE_TOKEN", "HOLOCRON_DEPLOYMENTS_TOKEN"] },
+				// The deploy jobs' Vercel tokens (#577): each Environment's own secret, written by `holocron sync secrets --env prod`
+				// and `--env preview`, so only a job a reviewer approved (production) or a push to `main` (preview) reads it.
+				{ layer: "prod", scope: "env=production", keys: ["HOLOCRON_VERCEL_TOKEN"] },
+				{ layer: "preview", scope: "env=preview", keys: ["HOLOCRON_VERCEL_TOKEN"] },
+				// The pull request previews (#579): the reusable's deploy job names no Environment, so it reads repository secrets only.
+				// The preview layer's Vercel token again, at repository scope, and `HOLOCRON_DEPLOYMENTS_TOKEN` (ci layer, above), a
+				// fine-grained PAT with Deployments read and write: GitHub starts no run for a deployment status made with a run's own token.
+				{ layer: "preview", scope: "repo", keys: ["HOLOCRON_VERCEL_TOKEN"] },
+			],
+		},
+		// The deployment Environments `holocron setup` makes (#577). `production` holds the production deploy until its reviewer
+		// approves; the reviewer is GitHub's numeric user id (`gh api users/<login> --jq .id`), and the one maintainer may approve
+		// a deploy they started. `preview` (the preview of `main`) has no reviewer. The per-pull-request preview needs no entry: its
+		// deployment record names an Environment, and GitHub makes that Environment the first time a deployment uses it.
+		environments: [
+			{ name: "production", reviewers: [{ type: "User", id: 5769156 }], preventSelfReview: false },
+			{ name: "preview" },
+		],
 	},
 	providers: {
 		...preset.providers,
@@ -131,6 +165,9 @@ export default defineConfig({
 		credentials: ["1password"],
 		vault: ["1password", { layer: "ci" }],
 		secrets: "github",
+		// GitHub deployment Environments (#577): without this provider `holocron setup` skips `repo.environments`, so the `production`
+		// reviewer rule is never applied (the `production` Environment already existed, with no reviewers).
+		environments: "github",
 		// Coverage goes to Codecov (not GitHub Code Quality): `codecov.yml` and the `test:unit` upload read this.
 		coverage: ["codecov", { requiredStatuses: ["codecov/patch"] }],
 		// `rando.config.json`: `dns.kind` and `tunnel.kind` are `cloudflare`, the tunnel is named `rando-dev`.
