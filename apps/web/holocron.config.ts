@@ -17,6 +17,10 @@ export default defineConfig({
 		},
 	},
 	providers: {
+		// `holocron sync <app>` loads this file, not the root's, so it names where the values come from (the same
+		// 1Password Environments as the root: `rando-id/rando.id - <layer>`, the layer chosen by `--env`).
+		credentials: ["1password"],
+		vault: ["1password", { layer: "prod" }],
 		// The Vercel project is `rando-web`, named by `project` because the app's folder is `web`; the web app is the
 		// production apex (`prodApex` in `rando.config.json`), so its production host is `rando.id`. Its
 		// `staging-web.rando-id.dev` host stays with `rando deploy`. `source: "git"` (#577): Vercel builds this app from the commit.
