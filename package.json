@@ -59,6 +59,7 @@
     "@theholocron/lint-staged-config": "catalog:holocron",
     "@theholocron/prettier-config": "catalog:holocron",
     "@theholocron/semantic-release-config": "catalog:holocron",
+    "@theholocron/vercel-client": "catalog:holocron",
     "@types/node": "catalog:",
     "@vitest/eslint-plugin": "catalog:eslint",
     "conventional-changelog-conventionalcommits": "catalog:release",
