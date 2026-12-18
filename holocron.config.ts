@@ -137,11 +137,15 @@ export default defineConfig({
 		// token that may bypass the ruleset to push the release commit. `OP_SERVICE_ACCOUNT_TOKEN` is set by hand (`doctor.manualSecrets`).
 		secrets: {
 			sync: [
-				{ layer: "ci", scope: "repo", keys: ["HOLOCRON_RELEASE_TOKEN"] },
+				{ layer: "ci", scope: "repo", keys: ["HOLOCRON_RELEASE_TOKEN", "HOLOCRON_DEPLOYMENTS_TOKEN"] },
 				// The deploy jobs' Vercel tokens (#577): each Environment's own secret, written by `holocron sync secrets --env prod`
 				// and `--env preview`, so only a job a reviewer approved (production) or a push to `main` (preview) reads it.
 				{ layer: "prod", scope: "env=production", keys: ["HOLOCRON_VERCEL_TOKEN"] },
 				{ layer: "preview", scope: "env=preview", keys: ["HOLOCRON_VERCEL_TOKEN"] },
+				// The pull request previews (#579): the reusable's deploy job names no Environment, so it reads repository secrets only.
+				// The preview layer's Vercel token again, at repository scope, and `HOLOCRON_DEPLOYMENTS_TOKEN` (ci layer, above), a
+				// fine-grained PAT with Deployments read and write: GitHub starts no run for a deployment status made with a run's own token.
+				{ layer: "preview", scope: "repo", keys: ["HOLOCRON_VERCEL_TOKEN"] },
 			],
 		},
 		// The deployment Environments `holocron setup` makes (#577). `production` holds the production deploy until its reviewer

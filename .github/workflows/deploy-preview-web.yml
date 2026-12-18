@@ -1,0 +1,34 @@
+# HAND-MAINTAINED: the pull request preview of the web app (#579). Holocron generates one `deploy-preview` caller per repository
+# and Rando has three apps, so each has its own; the reusable is Holocron's (`theholocron/holocron`, `ci-v1`).
+name: deploy-preview-web
+
+run-name: "${{ github.event.pull_request.state == 'open' && format('Deploy Preview web: {0}', github.event.pull_request.title) || 'Deploy Preview web' }}"
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+    # `closed` runs the reusable's cleanup, which deletes the pull request's previews of this app; its deploy and report
+    # jobs skip it. `labeled` deploys at once when the label is added.
+    types: [opened, synchronize, reopened, labeled, closed]
+
+concurrency:
+  group: preview-deploy-web-${{ github.event.pull_request.number }}
+  # Not true: a cancelled run could land between Vercel accepting the build and the report job posting a status. It also
+  # keeps the cleanup on `closed` behind a deploy still running.
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  deployments: write
+  pull-requests: read
+
+jobs:
+  deploy-preview:
+    name: deploy-preview
+    uses: theholocron/holocron/.github/workflows/deploy-preview.yml@ci-v1
+    with:
+      cwd: apps/web
+      project: rando-web
+      app: web
+      label: deploy-preview
+      environment: pr-preview
+    secrets: inherit
