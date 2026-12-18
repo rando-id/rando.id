@@ -132,8 +132,8 @@ catalogs:
     conventional-changelog-conventionalcommits: ^10.0.0
     semantic-release: ^26.0.0
   holocron:
-    "@theholocron/astromech": ^6.17.0
-    "@theholocron/cli": ^6.17.0
+    "@theholocron/astromech": ^6.18.2
+    "@theholocron/cli": ^6.18.2
     "@theholocron/eslint-config": ^9.2.0
     "@theholocron/holocron-plugin-1password": ^6.17.0
     "@theholocron/holocron-plugin-bruno": ^6.17.0
