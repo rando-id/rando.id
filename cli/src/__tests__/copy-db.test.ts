@@ -106,5 +106,9 @@ describe("copy db", () => {
 		const b = await copy(["--from-conn", "a", "--to-conn", "b"], { dump: 0, restore: null });
 		await expect(b.promise).rejects.toThrow(/exit 1/);
 		expect(b.io.stderr.join("\n")).toMatch(/pg_restore exited with code 1/);
+		for (const k of Object.keys(procs)) delete procs[k];
+		const c = await copy(["--from-conn", "a", "--to-conn", "b"], { dump: null, restore: 0 });
+		await expect(c.promise).rejects.toThrow(/exit 1/);
+		expect(c.io.stderr.join("\n")).toMatch(/pg_dump exited with code 1/);
 	});
 });

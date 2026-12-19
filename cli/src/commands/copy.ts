@@ -47,7 +47,7 @@ export function copyCommand(io: Io): Command {
 					});
 					sp.succeed("db copy complete");
 				} catch (e) {
-					sp.fail(`db copy failed: ${(e as Error).message ?? e}`);
+					sp.fail(`db copy failed: ${(e as Error).message}`);
 					throw e;
 				}
 			}
