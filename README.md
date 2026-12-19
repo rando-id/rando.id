@@ -101,7 +101,7 @@ on the Clerk webhook tunnel and the smoke test.
 
 ## Layout
 
-```
+```text
 apps/
   api/         Next.js — public REST/OpenAPI surface (port 4000)
   web/         Next.js — user-facing web app (port 3000)

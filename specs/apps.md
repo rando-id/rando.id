@@ -39,7 +39,7 @@ A contacts application organized by **location**, not by name. The friction of c
 
 ## 3. Proposed monorepo layout
 
-```
+```text
 rando/
 ├── apps/
 │   ├── web/            # Next.js — main user-facing web app
@@ -64,7 +64,7 @@ rando/
 
 ## 4. Data model (v1 sketch)
 
-```
+```text
 users
   id, clerk_id, display_name, avatar_kind, avatar_value,
   subscription_tier ('free' | 'pro'), created_at, updated_at

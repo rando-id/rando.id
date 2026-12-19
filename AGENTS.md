@@ -12,7 +12,7 @@ end, which `holocron sync agents` keeps current. Where the two differ, the organ
 - **`.env.example` is the per-context contract.** The keys an app declares in its `.env.example` determine what gets synced from 1P locally AND what gets pushed to Vercel for that app's deploy. No hardcoded variable lists.
 - **Future: centralize fetch in a single `packages/clients` package.** Not built yet — direction only. Today's `packages/cli/src/adapters/*` and `packages/api-client/*` should converge there. See `.notes/tech-clients-monorepo.spec.md` for the phased plan (in-repo first, then extract to `@theholocron/clients-*`). When writing new fetch code, ask whether it belongs in the central package first; if you build it elsewhere, leave a comment noting the eventual move.
 
-## Workflow
+## Working in this repository
 
 - **Discuss → spec → issue.** Non-trivial decisions (library choice, approach, infra option) get a spec before any
   code, one topic per file, named with a category prefix (`tech-` vendor, library or framework; `tool-` developer, AI or
@@ -33,7 +33,7 @@ end, which `holocron sync agents` keeps current. Where the two differ, the organ
 ## Quality
 
 - **Run lint + typecheck + tests-with-coverage before declaring work done OR drafting a commit message.** This is non-negotiable — CI runs the same checks and finding out from a failed CI run after pushing wastes a round trip. The canonical form is:
-  ```
+  ```text
   pnpm typecheck && pnpm lint:code && pnpm test:unit
   ```
   **Use `test:unit`.** It runs `vitest run --coverage` in each package, so it enforces the per-package thresholds in each vitest config; CI runs `pnpm test:unit` (via the generated `test-unit.yml`, which uploads coverage to Codecov). The root `pnpm test` is an alias for it. All three commands go through Turbo at the workspace root, which only re-runs affected packages (cache hits for everything else). Lint + typecheck + tests are NOT all wired as per-package scripts — only some packages have a `lint:code` script — so `pnpm --filter <pkg> lint:code` may error with "no script". Root-level is the safe default. For test files with `vi.fn(async () => ...)`, explicitly type the mock signature (`vi.fn(async (_a: X, _b?: Y) => ...)`) — implicit 0-arg inference breaks `.mock.calls[i][n]` access and tsc only catches it at typecheck time, not at `vitest run`. **Failing local checks (including coverage thresholds) = not done. Do not announce success, do not draft a commit message, until everything is green.**
