@@ -22,7 +22,7 @@ if (!existsSync(tsxEsm)) {
 }
 
 // Prepend the workspace's `node_modules/.bin` to PATH so adapters that
-// shell out to workspace-pinned CLIs (vercel, postman, etc.) resolve
+// shell out to workspace-pinned CLIs resolve
 // to the version we depend on, regardless of where `rando` was invoked
 // from. Global installs still win if the workspace doesn't ship the
 // binary — the prepend is additive.

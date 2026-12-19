@@ -3,7 +3,7 @@
 # `brew bundle --file .humans/Brewfile` also works on its own.
 # The 1Password desktop app, `gh auth login` and `op` sign-in cannot be installed or automated: see the README.
 
-# `rando secrets push`, the issue and pull request commands, and the GitHub plugin's own checks.
+# the issue and pull request commands, and the GitHub plugin's own checks.
 brew "gh"
 
 # The local `holocron run ci` linters the pre-push hook runs (lint:code, lint:data, lint:editorconfig, scan:secrets).

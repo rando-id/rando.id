@@ -41,15 +41,15 @@ and 1Password, `OP_ACCOUNT`, filling `.env`) at the end; see [`.humans/README.md
 After it finishes:
 
 ```bash
-rando dev                          # local orchestrator: tunnel + 3 apps
+pnpm dev                           # the three apps (turbo); `holocron dev` runs one behind its dev tunnel
 pnpm --filter @rando/db db:seed    # (optional) load sample data — 1 user, 5 places, 10 contacts, 2 lists
-rando doctor                       # re-check health anytime
-rando secrets sync                 # re-pull from the local 1P vault into .env
+pnpm exec holocron doctor secrets  # re-check the secrets any time
+op environment read <id> > .env    # re-pull `.env` from the dev 1Password Environment (`op environment list`)
 ```
 
-**Secrets live in 1Password, not `.env`.** Rando uses three 1P
-Environments (local / staging / prod) and the `.env` files are only
-working caches populated by `rando secrets sync`. See
+**Secrets live in 1Password, not `.env`.** Rando keeps one 1P
+Environment per layer (dev / ci / preview / prod) and the `.env` files are only
+working caches filled from them with `op environment read`. See
 [.github/CONTRIBUTING.md → 1Password integration](./.github/CONTRIBUTING.md#1password-integration-required-path)
 for the full convention + CI side.
 
@@ -58,8 +58,8 @@ for the full convention + CI side.
 `DATABASE_URL=postgres://rando:rando@localhost:5432/rando pnpm --filter @rando/db db:migrate` yourself.
 
 **Per-app `.env` files** (Clerk keys, app-specific config) are
-written by `rando secrets sync` — one per app under `apps/*`,
-scoped by each app's `.env.example`. See
+filled from the matching 1Password Environment — one per app under `apps/*`,
+with the keys each app's `.env.example` lists. See
 [.github/CONTRIBUTING.md](./.github/CONTRIBUTING.md) for the deeper details
 on the Clerk webhook tunnel and the smoke test.
 

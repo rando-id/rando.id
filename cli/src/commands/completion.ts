@@ -7,34 +7,14 @@ import { Command } from "commander";
 
 import type { Io } from "../output";
 
-const TOP_LEVEL = [
-	"db",
-	"tunnel",
-	"deploy",
-	"dns",
-	"infra",
-	"infrastructure",
-	"dev",
-	"doctor",
-	"completion",
-	"help",
-] as const;
+const TOP_LEVEL = ["sync", "copy", "create", "enable", "completion", "help"] as const;
 
 /** subcommand structure for each top-level group, indexed by name. */
 const SUBCOMMANDS: Record<string, string[]> = {
-	db: ["project", "branch", "connection-string", "extension-enable", "sync"],
-	"db project": ["create", "list", "delete"],
-	"db branch": ["create", "list", "delete"],
-	tunnel: ["create", "list", "delete", "token", "route"],
-	"tunnel route": ["add", "list", "remove"],
-	deploy: ["app", "env", "domain", "branch", "teardown", "promote"],
-	"deploy app": ["create", "list", "delete"],
-	"deploy env": ["set", "list"],
-	"deploy domain": ["add", "remove"],
-	dns: ["record"],
-	"dns record": ["add", "list", "remove"],
-	infra: ["setup", "destroy"],
-	infrastructure: ["setup", "destroy"],
+	sync: ["db"],
+	copy: ["db"],
+	create: ["users"],
+	enable: ["extension"],
 	completion: ["bash", "zsh", "fish"],
 };
 

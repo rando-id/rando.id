@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { CloudflareDnsProvider } from "../adapters/cloudflare-dns";
-import { CloudflareTunnelProvider } from "../adapters/cloudflare-tunnel";
+import { ClerkCliAdapter } from "../adapters/clerk-cli";
 import { NeonDbProvider } from "../adapters/neon";
-import { VercelDeployProvider } from "../adapters/vercel";
 import { createAdapters } from "../config";
 import { MissingConfigError } from "../domain/errors";
 
@@ -18,27 +16,27 @@ describe("createAdapters", () => {
 		expect(() => adapters.db()).toThrowError(MissingConfigError);
 	});
 
-	it("tunnel + dns getters share Cloudflare env, each validates separately", () => {
-		const adapters = createAdapters({
-			CLOUDFLARE_API_TOKEN: "t",
-			CLOUDFLARE_ACCOUNT_ID: "a",
-		} as NodeJS.ProcessEnv);
-		expect(adapters.tunnel()).toBeInstanceOf(CloudflareTunnelProvider);
-		expect(adapters.dns()).toBeInstanceOf(CloudflareDnsProvider);
+	it("clerk getter returns a ClerkCliAdapter when CLERK_SECRET_KEY is set", () => {
+		const adapters = createAdapters({ CLERK_SECRET_KEY: "sk_test_x" } as NodeJS.ProcessEnv);
+		expect(adapters.clerk()).toBeInstanceOf(ClerkCliAdapter);
 	});
 
-	it("deploy getter accepts VERCEL_TEAM_ID as optional", () => {
-		const adapters = createAdapters({ VERCEL_TOKEN: "tok" } as NodeJS.ProcessEnv);
-		expect(adapters.deploy()).toBeInstanceOf(VercelDeployProvider);
+	it("clerk getter names CLERK_SECRET_KEY when it is unset", () => {
+		const adapters = createAdapters({} as NodeJS.ProcessEnv);
+		const error = (() => {
+			try {
+				adapters.clerk();
+			} catch (e) {
+				return e;
+			}
+		})();
+		expect(error).toBeInstanceOf(MissingConfigError);
+		expect((error as MissingConfigError).variable).toBe("CLERK_SECRET_KEY");
 	});
 
-	it("one missing var does not break the other adapters", () => {
-		const adapters = createAdapters({
-			NEON_API_KEY: "k",
-		} as NodeJS.ProcessEnv);
-		// db is fine
+	it("one missing var does not break the other adapter", () => {
+		const adapters = createAdapters({ NEON_API_KEY: "k" } as NodeJS.ProcessEnv);
 		expect(adapters.db()).toBeDefined();
-		// tunnel needs Cloudflare creds; should throw
-		expect(() => adapters.tunnel()).toThrowError(MissingConfigError);
+		expect(() => adapters.clerk()).toThrowError(MissingConfigError);
 	});
 });

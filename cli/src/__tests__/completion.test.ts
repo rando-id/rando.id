@@ -13,7 +13,8 @@ describe("completion command", () => {
 	it("prints a bash script that registers the completer", async () => {
 		const out = await emit("bash");
 		expect(out).toContain("complete -F _rando_completion rando");
-		expect(out).toContain('compgen -W "create list delete token route"');
+		expect(out).toContain('compgen -W "sync copy create enable completion help"');
+		expect(out).toContain('compgen -W "users"');
 	});
 
 	it("prints a zsh script", async () => {
@@ -24,8 +25,8 @@ describe("completion command", () => {
 
 	it("prints fish completions for top-level and nested commands", async () => {
 		const out = await emit("fish");
-		expect(out).toContain('complete -c rando -n "__fish_use_subcommand" -a "db"');
-		expect(out).toContain('__fish_seen_subcommand_from dns record" -a "add"');
+		expect(out).toContain('complete -c rando -n "__fish_use_subcommand" -a "sync"');
+		expect(out).toContain('__fish_seen_subcommand_from sync" -a "db"');
 	});
 
 	it("rejects an unknown shell", async () => {

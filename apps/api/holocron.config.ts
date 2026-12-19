@@ -5,7 +5,7 @@ import { defineConfig } from "@theholocron/cli";
 // leaves the repository-wide settings to the root `holocron.config.ts`.
 //
 // `deploy` is an allow-list of names, never values: what the Environment `rando-id/rando.id - <layer>` holds beyond
-// these stays in 1Password. They are this app's `.env.example` keys, the contract `rando secrets sync` reads too.
+// these stays in 1Password. They are this app's `.env.example` keys, the contract each app's `.env` is filled against.
 // `prod` is Vercel's Production scope and `preview` its Preview scope.
 // `DATABASE_URL`, `CLERK_SECRET_KEY` and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` are not listed: the Vercel Neon and Clerk
 // integrations write them into this project (Production and Preview each get their own), so a sync would only fight
@@ -30,10 +30,9 @@ export default defineConfig({
 		credentials: ["1password"],
 		vault: ["1password", { layer: "prod" }],
 		// The Vercel project is `rando-api` (`<project>-<app>` in `rando.config.json`), named by `project` because the app's
-		// folder is `api`, and its production host is `api.rando.id`. Rando's `staging` host (`staging-api.rando-id.dev`, a
-		// branch domain on the same project) has no equivalent here yet and stays with `rando deploy`. `source: "git"` (#577):
-		// Vercel builds this Next app from the commit itself, so `holocron deploy api --env production --ref <sha>` starts that
-		// build and waits for it, with no build or file upload of its own.
+		// folder is `api`, and its production host is `api.rando.id`. `source: "git"` (#577): Vercel builds this Next app
+		// from the commit itself, so `holocron deploy api --env production --ref <sha>` starts that build and waits for
+		// it, with no build or file upload of its own.
 		deployment: [
 			"vercel",
 			{

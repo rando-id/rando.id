@@ -315,7 +315,7 @@ step "Environment values"
 if [ -f .env ]; then
 	ok ".env exists"
 else
-	todo "Create .env from .env.example (cp .env.example .env) and fill it from the 1Password Environment rando-id/rando.id - dev (rando secrets sync does it once you are signed in to op)"
+	todo "Create .env from .env.example (cp .env.example .env) and fill it from the 1Password Environment rando-id/rando.id - dev (op environment read <id> > .env once you are signed in to op; op environment list shows the ids)"
 fi
 
 printf '\n'
@@ -328,4 +328,4 @@ if [ "${#failed[@]}" -gt 0 ]; then
 	printf '  - %s\n' "${failed[@]}"
 	exit 1
 fi
-echo "Ready. Next: rando dev"
+echo "Ready. Next: pnpm dev"
