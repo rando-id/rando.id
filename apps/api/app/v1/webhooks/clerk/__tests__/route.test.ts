@@ -109,6 +109,17 @@ describe("POST /v1/webhooks/clerk", () => {
 		spy.mockRestore();
 	});
 
+	it("logs the cause of a wrapped database error", async () => {
+		const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+		onConflictDoUpdate.mockRejectedValueOnce(
+			new Error("Failed query: insert into users", { cause: new Error('relation "users" does not exist') })
+		);
+		const res = await POST(req({ type: "user.created", data: { id: "u_clerk_5" } }));
+		expect(res.status).toBe(500);
+		expect(spy).toHaveBeenCalledWith(expect.stringContaining('caused by: relation "users" does not exist'));
+		spy.mockRestore();
+	});
+
 	it("500s and logs when the delete throws a non-Error value", async () => {
 		const spy = vi.spyOn(console, "error").mockImplementation(() => {});
 		deleteWhere.mockRejectedValueOnce("boom");
