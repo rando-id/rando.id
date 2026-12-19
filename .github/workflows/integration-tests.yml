@@ -1,31 +1,26 @@
-# HAND-MAINTAINED: Postman collection and spec lint against a deployed preview or staging. No Holocron task runs these; it moves with the deploy step (#475).
+# HAND-MAINTAINED: Postman collection and spec lint against the preview of `main`. No Holocron task runs these; it moves with the deploy step (#475).
 name: Integration tests
 
 # Runs the Postman collection (postman/rando-api.postman_collection.json)
-# via the official Postman CLI against a deployed API. Smart targeting
-# picks the PR's preview when one is expected, falls back to staging
-# otherwise — see docs/wiki/specifications/ci-integration-tests-smart-target.spec.md.
+# via the official Postman CLI against a deployed API: the preview of `main`
+# (https://api.preview.rando-id.dev), which `deploy-main` updates on every
+# push to `main` and which holds what is merged and not yet released. The
+# release ships that same commit to production, so this is the check that
+# what is about to ship works with the rest of the merged code.
 #
-# Target matrix (pull_request events):
-#   - API workspace NOT affected            → skip (existing gate)
-#   - API affected, no `deploy-preview`     → staging (smoke test; no polling)
-#   - API affected, `deploy-preview` label  → preview URL (poll, fallback to staging)
+# Targets:
+#   - pull_request, API workspace NOT affected → skip (existing gate)
+#   - pull_request, API affected               → the main preview (smoke test
+#     of what is merged; a PR's own `deploy-preview` URL is not predictable)
+#   - schedule (nightly cron)                  → the main preview
+#   - workflow_dispatch with inputs.baseUrl    → that URL
 #
-# Other events:
-#   - schedule (nightly cron)                → staging
-#   - workflow_dispatch with inputs.baseUrl  → that URL
-#
-# When the preview path falls back to staging, the workflow still
-# succeeds but emits a ::warning::. The underlying deploy failure
-# shows up on the `Vercel – rando-api` check and the `Deploy preview`
-# workflow rollup — those are the sources of truth for deploy health,
-# not this workflow.
-#
-# Items expected in the staging 1Password Environment (loaded by
-# `op-env` before resolve-target so the bypass header is available):
+# Items expected in the preview 1Password Environment (loaded by `op-env`
+# before resolve-target):
+#   - VERCEL_AUTOMATION_BYPASS_SECRET — passes Vercel Deployment Protection
+#     on the preview host; see docs/wiki/specifications/ci-vercel-protection-bypass.spec.md
+# and in the default (test) Environment:
 #   - POSTMAN_API_KEY                — `collection run` + `api lint` auth
-#   - VERCEL_AUTOMATION_BYPASS_SECRET — passes Vercel Deployment
-#     Protection on preview URLs; see docs/wiki/specifications/ci-vercel-protection-bypass.spec.md
 #
 # vars.POSTMAN_ENABLED=false disables the workflow without removing
 # it (matches the issues.yml + deploy-preview.yml pattern).
@@ -39,7 +34,7 @@ on:
   workflow_dispatch:
     inputs:
       baseUrl:
-        description: "Override target URL (defaults to staging)"
+        description: "Override target URL (defaults to the main preview)"
         required: false
         type: string
 
@@ -66,7 +61,7 @@ jobs:
 
       # Skip on PR events when nothing API-relevant changed. Scheduled
       # nightly runs and workflow_dispatch always proceed — they're
-      # against staging or a user-specified URL, not the PR's preview.
+      # against the main preview or a user-specified URL.
       - name: Skip when no API code touched
         id: gate
         env:
@@ -85,7 +80,7 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Load the staging 1Password Environment BEFORE resolving the
+      # Load the default 1Password Environment BEFORE resolving the
       # target URL so $VERCEL_AUTOMATION_BYPASS_SECRET is available to
       # the /v1/health poll. The poll has to send the bypass header to
       # get past Vercel's Deployment Protection on preview URLs (which
@@ -97,12 +92,15 @@ jobs:
         with:
           service-account-token: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
-      # Resolve the target URL: preview when a preview will exist
-      # (PR has the `deploy-preview` label — same gate as
-      # deploy-preview.yml). Falls back to staging if the preview never
-      # comes up (deploy failure, Vercel quota hit) so we still get a
-      # smoke test instead of a misleading SUCCESS-with-skip. Spec:
-      # docs/wiki/specifications/ci-integration-tests-smart-target.spec.md
+      # The preview Environment holds the bypass secret for the preview host; loaded second so its values win.
+      - name: Load 1Password preview Environment
+        if: steps.gate.outputs.skip != 'true'
+        uses: ./.github/actions/op-env
+        with:
+          service-account-token: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          environment-id: 2gazy2ogdouzyo67dfsibzxr6i
+
+      # Resolve the target URL: the preview of `main`, or the dispatch input.
       - name: Resolve target URL
         if: steps.gate.outputs.skip != 'true'
         id: target
@@ -114,18 +112,13 @@ jobs:
         # template-resolution time — a single-quote in the value
         # breaks out of the quoted string and runs arbitrary commands
         # BEFORE the URL parser / allowlist ever fires (CWE-77). Same
-        # goes for github.event_name + vars.DEPLOY_PREVIEW_ENABLED,
-        # kept in env for consistency even though they're enum-class
-        # values we control.
+        # goes for github.event_name, an enum-class value we control.
         env:
           DISPATCH_URL: ${{ inputs.baseUrl }}
           EVENT_NAME: ${{ github.event_name }}
-          DEPLOY_PREVIEW_ENABLED: ${{ vars.DEPLOY_PREVIEW_ENABLED }}
-          LABELS_JSON: ${{ toJson(github.event.pull_request.labels.*.name) }}
-          HEAD_REF: ${{ github.head_ref }}
         run: |
           set -e
-          STAGING="https://staging-api.rando-id.dev"
+          MAIN_PREVIEW="https://api.preview.rando-id.dev"
           if [ -n "$DISPATCH_URL" ]; then
             # workflow_dispatch accepts an arbitrary baseUrl. Validate
             # the host against an allowlist of trusted Vercel-bound
@@ -232,83 +225,10 @@ jobs:
             echo "mode=dispatch" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Non-PR events with no explicit URL → staging. Covers both
-          # the nightly cron AND `workflow_dispatch` triggered without
-          # a `baseUrl` input. Without this, dispatch-without-input
-          # would fall through to the PR path where `github.head_ref`
-          # is empty, producing an invalid `https://-api.rando-id.dev`
-          # URL that polls for 5 minutes before falling back.
-          if [ "$EVENT_NAME" != "pull_request" ]; then
-            echo "url=${STAGING}" >> "$GITHUB_OUTPUT"
-            echo "mode=staging" >> "$GITHUB_OUTPUT"
-            printf 'Target: %s (%s without explicit URL)\n' "$STAGING" "$EVENT_NAME"
-            exit 0
-          fi
-          # PR event with API workspace affected. Predict whether
-          # deploy-preview.yml will fire a preview using the same label
-          # gate, then poll if so; fall back to staging on timeout. The
-          # staging path skips polling entirely.
-          #
-          # Parity with deploy-preview.yml: include the
-          # DEPLOY_PREVIEW_ENABLED toggle so flipping it to 'false'
-          # (used during a Vercel daily-quota incident) routes straight
-          # to staging instead of polling for a preview that won't be
-          # coming. Uses a distinct `mode=staging-disabled` so the
-          # failure-comment renders the right hint.
-          if [ "$DEPLOY_PREVIEW_ENABLED" = "false" ]; then
-            echo "url=${STAGING}" >> "$GITHUB_OUTPUT"
-            echo "mode=staging-disabled" >> "$GITHUB_OUTPUT"
-            echo "Target: ${STAGING} (vars.DEPLOY_PREVIEW_ENABLED=false; no preview will fire)"
-            exit 0
-          fi
-          HAS_DEPLOY_PREVIEW_LABEL=$(jq -e '. | index("deploy-preview")' <<<"$LABELS_JSON" >/dev/null 2>&1 && echo true || echo false)
-          if [ "$HAS_DEPLOY_PREVIEW_LABEL" != "true" ]; then
-            # No preview will fire (PR lacks the `deploy-preview` label
-            # — post-D3, every author opts in explicitly). Smoke test
-            # staging instead — catches contract regressions on merged
-            # main without burning 5 min of polling.
-            echo "url=${STAGING}" >> "$GITHUB_OUTPUT"
-            echo "mode=staging" >> "$GITHUB_OUTPUT"
-            echo "Target: ${STAGING} (no 'deploy-preview' label — smoke test)"
-            exit 0
-          fi
-          # Preview is expected. Same slug logic as
-          # packages/cli/src/commands/deploy.ts:slugifyBranch.
-          # HEAD_REF is a branch name — git generally restricts these
-          # to safe chars, but we run it through `tr` + `sed` which
-          # collapse anything non-alphanumeric to '-' before it ends
-          # up in a URL, so even an injection-style value couldn't
-          # produce an attacker-controlled URL here.
-          SLUG=$(printf '%s' "$HEAD_REF" \
-            | tr '[:upper:]' '[:lower:]' \
-            | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
-          PREVIEW="https://${SLUG}-api.rando-id.dev"
-          echo "Polling preview ${PREVIEW} for up to 5 minutes…"
-          # x-vercel-protection-bypass lets us through Vercel's
-          # Deployment Protection (otherwise we'd 302 to vercel.com/
-          # sso-api on every probe). If the secret is unset locally
-          # or in a fork PR, the empty-value header is ignored by
-          # Vercel and we fall through to the staging-fallback path
-          # naturally — see docs/wiki/specifications/ci-vercel-protection-bypass.spec.md.
-          if [ -z "${VERCEL_AUTOMATION_BYPASS_SECRET:-}" ]; then
-            echo "::warning::VERCEL_AUTOMATION_BYPASS_SECRET unset — preview poll will hit Deployment Protection (302) and fall back to staging. See docs/wiki/specifications/ci-vercel-protection-bypass.spec.md for the one-time setup."
-          fi
-          for i in $(seq 1 30); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" \
-              -H "x-vercel-protection-bypass: ${VERCEL_AUTOMATION_BYPASS_SECRET:-}" \
-              --max-time 5 "${PREVIEW}/v1/health" || echo "000")
-            if [ "$code" = "200" ]; then
-              echo "url=${PREVIEW}" >> "$GITHUB_OUTPUT"
-              echo "mode=preview" >> "$GITHUB_OUTPUT"
-              echo "Target: ${PREVIEW} (responding on attempt $i)"
-              exit 0
-            fi
-            echo "attempt $i: ${PREVIEW}/v1/health → ${code}, retrying in 10s..."
-            sleep 10
-          done
-          echo "::warning::Preview ${PREVIEW} never responded 200 on /v1/health within 5 minutes — falling back to ${STAGING}. Check the 'Vercel – rando-api' check / 'Deploy preview' workflow for the underlying cause."
-          echo "url=${STAGING}" >> "$GITHUB_OUTPUT"
-          echo "mode=staging-fallback" >> "$GITHUB_OUTPUT"
+          # Everything else (PRs that touch the API, the nightly cron, a dispatch with no URL): the preview of `main`.
+          echo "url=${MAIN_PREVIEW}" >> "$GITHUB_OUTPUT"
+          echo "mode=main-preview" >> "$GITHUB_OUTPUT"
+          printf 'Target: %s (%s)\n' "$MAIN_PREVIEW" "$EVENT_NAME"
 
       - name: Run Postman collection against target
         if: steps.gate.outputs.skip != 'true'
@@ -360,19 +280,15 @@ jobs:
             const mode = process.env.MODE
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
             // Help the author distinguish "your bump broke something"
-            // from "main / staging is broken and your PR ran against
+            // from "main is broken and your PR ran against
             // it." The body of the comment changes based on which
             // target mode resolve-target picked.
             const modeNote =
-              mode === 'staging'
-                ? `> _Tested against **staging** (no \`deploy-preview\` label on this PR — preview deploys are opt-in). Failures may reflect main's state, not this PR. Check the [nightly Postman cron run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/workflows/integration-tests.yml) and recent merges before assuming this PR broke it. To target the preview instead, add the \`deploy-preview\` label and re-push._`
-                : mode === 'staging-disabled'
-                  ? `> _Tested against **staging** because \`vars.DEPLOY_PREVIEW_ENABLED\` is set to \`false\` repo-wide (used when the Vercel projects don't exist yet — see deploy-preview.yml's header re: #75 — or during a daily-deploy-quota incident). Failures may reflect staging's state, not this PR. Flip \`DEPLOY_PREVIEW_ENABLED\` back on once the situation clears._`
-                  : mode === 'staging-fallback'
-                    ? `> _Targeted this PR's preview but it never came up; **fell back to staging**. The real deploy failure lives in the [\`Deploy preview\`](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/workflows/deploy-preview.yml) workflow rollup (filter by this PR's branch) and the \`Vercel – rando-api\` check — that's where to look before debugging Postman failures._`
-                    : mode === 'dispatch'
-                      ? `> _Workflow was dispatched manually against a custom URL._`
-                      : null // preview / staging (cron) — no extra note
+              mode === 'main-preview'
+                ? `> _Tested against the **preview of \`main\`** (\`${target}\`), not this PR's own deployment. Failures may reflect what is already merged, not this PR. Check the [nightly Postman cron run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/workflows/integration-tests.yml) and recent merges before assuming this PR broke it._`
+                : mode === 'dispatch'
+                  ? `> _Workflow was dispatched manually against a custom URL._`
+                  : null
             const body = [
               `## Integration tests failed`,
               ``,
