@@ -7,10 +7,10 @@
     "build": "next build",
     "deploy:preview": "pnpm --workspace-root exec holocron deploy admin --env preview --ref \"$HOLOCRON_PREVIEW_REF\"",
     "dev": "next dev --port 3100",
-    "lint:code": "eslint .",
+    "lint:code": "next typegen && eslint .",
     "start": "next start --port 3100",
     "test:unit": "vitest run --coverage",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@clerk/nextjs": "catalog:clerk",

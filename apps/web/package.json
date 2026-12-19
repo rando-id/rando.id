@@ -7,11 +7,11 @@
     "build": "next build --webpack",
     "deploy:preview": "pnpm --workspace-root exec holocron deploy web --env preview --ref \"$HOLOCRON_PREVIEW_REF\"",
     "dev": "next dev --webpack --port 3000",
-    "lint:code": "eslint .",
+    "lint:code": "next typegen && eslint .",
     "start": "next start --port 3000",
     "test:unit": "vitest run --coverage",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@clerk/nextjs": "catalog:clerk",
