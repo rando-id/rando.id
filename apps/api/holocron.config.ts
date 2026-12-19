@@ -42,6 +42,11 @@ export default defineConfig({
 				// The preview of `main` (what `deploy-main` builds, the old "staging"): a stable host assigned to the `preview` branch, which `sync-preview.yml` keeps level with `main` (Vercel refuses a branch domain on `main`, the Production Branch, #581).
 				branchDomains: [{ domain: "api.preview.rando-id.dev", gitBranch: "preview" }],
 				source: "git",
+				// The schema is migrated before the code that needs it is deployed (Holocron #3383): `holocron deploy` runs this once, ahead of
+				// the first build, with `DATABASE_URL` set to the Environment's `DATABASE_URL` secret (the root config's `migrate-secret`), the
+				// pooled connection string of the database that Environment deploys to. A failed migration deploys nothing. Only the API reads the
+				// database, so it is the one app that names a migration; `web` and `admin` deploy in the same run and wait for it.
+				migrate: { run: "pnpm --filter @rando/db db:migrate", env: "DATABASE_URL" },
 			},
 		],
 		// The DNS records the hosts above need (`holocron setup` makes the CNAME Vercel recommends when a host is not routed yet,

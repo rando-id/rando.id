@@ -85,8 +85,16 @@ export default defineConfig({
 		// run that released; its job waits in the `production` Environment for the owner's approval, once for all three apps.
 		// `deploy-main` is the preview of `main` (what is merged and not yet released, the old "staging"): every push, no approval,
 		// in the `preview` Environment. Not required checks; they post nothing a pull request waits for.
-		{ name: "deploy-app", inline: true, with: { apps: "api web admin", environment: "production" } },
-		{ name: "deploy-main", inline: true, with: { apps: "api web admin" } },
+		// `migrate-secret` (Holocron #3383): the Environment secret the API's migration (`apps/api/holocron.config.ts`, `migrate`)
+		// reads its database from, so the migration runs in the same approved job, before the first deploy: production's
+		// `DATABASE_URL` after the owner approves, the preview Environment's on every push to `main`. `sync secrets` writes it
+		// (below); with none in the Environment the run fails before anything deploys, rather than migrating a guessed database.
+		{
+			name: "deploy-app",
+			inline: true,
+			with: { apps: "api web admin", environment: "production", "migrate-secret": "DATABASE_URL" },
+		},
+		{ name: "deploy-main", inline: true, with: { apps: "api web admin", "migrate-secret": "DATABASE_URL" } },
 		// The pull request preview of each app (#579, Holocron #3375): one entry per app, each its own caller (`id`) and inlined, so the
 		// deploy job reads this repository's secrets (a thin caller of another organization's reusable gets none). A pull request gets a
 		// preview of an app only while it has the `deploy-preview` label.
@@ -181,8 +189,10 @@ export default defineConfig({
 				{ layer: "ci", scope: "repo", keys: ["HOLOCRON_RELEASE_TOKEN", "HOLOCRON_DEPLOYMENTS_TOKEN"] },
 				// The deploy jobs' Vercel tokens (#577): each Environment's own secret, written by `holocron sync secrets --env prod`
 				// and `--env preview`, so only a job a reviewer approved (production) or a push to `main` (preview) reads it.
-				{ layer: "prod", scope: "env=production", keys: ["HOLOCRON_VERCEL_TOKEN"] },
-				{ layer: "preview", scope: "env=preview", keys: ["HOLOCRON_VERCEL_TOKEN"] },
+				// `DATABASE_URL` too: the pooled connection string of the database each Environment deploys to, read only by the
+				// migration step (`migrate-secret` above), never sent to Vercel (the Neon integration owns the apps' own).
+				{ layer: "prod", scope: "env=production", keys: ["HOLOCRON_VERCEL_TOKEN", "DATABASE_URL"] },
+				{ layer: "preview", scope: "env=preview", keys: ["HOLOCRON_VERCEL_TOKEN", "DATABASE_URL"] },
 				// The pull request previews (#579): the reusable's deploy job names no Environment, so it reads repository secrets only.
 				// The preview layer's Vercel token again, at repository scope, and `HOLOCRON_DEPLOYMENTS_TOKEN` (ci layer, above), a
 				// fine-grained PAT with Deployments read and write: GitHub starts no run for a deployment status made with a run's own token.

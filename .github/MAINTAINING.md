@@ -79,6 +79,16 @@ What Holocron reads to manage Rando is named with Holocron's prefix and held in 
 Metadata read; `holocron probe github token --token-name HOLOCRON_ADMIN_TOKEN` shows what it reaches). Rando's own
 values keep their own names, and a name a third-party tool reads itself stays bare.
 
+**Database migrations run before a deploy.** The API's `deployment` option `migrate` (`apps/api/holocron.config.ts`) is
+`pnpm --filter @rando/db db:migrate`, and the `deploy-app` and `deploy-main` tasks name `migrate-secret: DATABASE_URL`
+(Holocron #3383). The deploy job runs the migration once, before the first build, with `DATABASE_URL` set to the
+Environment secret of that name; a failed migration, or an Environment with no `DATABASE_URL`, deploys nothing. The
+secret is the pooled connection string of the database the Environment deploys to: the `prod` layer's `DATABASE_URL`
+reaches the `production` Environment (after the reviewer approves) and the `preview` layer's the `preview` one, both
+written by `holocron sync secrets --env prod` and `--env preview` (they are not sent to Vercel, whose Neon integration
+owns the apps' own). To migrate by hand, run `DATABASE_URL=<connection string> pnpm --filter @rando/db db:migrate`, or
+`holocron deploy api --env <layer> --ref <sha>`, which runs it first (`--no-migrate` skips it).
+
 The doctor only reads a layer's names when the config declares something to compare with, so `preview`, `prod` and
 `ci` are not confirmed either way. Making or renaming an Environment (Rando's `staging` becomes `preview`; `ci` is
 new) is a maintainer's step in 1Password: nothing in this repository creates or changes one. The doctor reports what
