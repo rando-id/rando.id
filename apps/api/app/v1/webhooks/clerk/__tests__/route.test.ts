@@ -1,5 +1,5 @@
 // Clerk webhook handler tests. svix's signature verifier is mocked
-// directly; @rando/db's `users` + `insert`/`delete` chain is mocked to
+// directly (and, like svix 2's, returns nothing: the handler reads the payload from the body); @rando/db's `users` + `insert`/`delete` chain is mocked to
 // capture what the handler tries to write.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -39,6 +39,8 @@ const HEADERS = {
 
 beforeEach(() => {
 	vi.clearAllMocks();
+	// `clearAllMocks` keeps an implementation (the "verify throws" test's); svix 2's verify() returns nothing.
+	verify.mockReset();
 	process.env.CLERK_WEBHOOK_SECRET = "whsec_test";
 });
 
@@ -75,33 +77,33 @@ describe("POST /v1/webhooks/clerk", () => {
 	});
 
 	it("400s when the payload does not match clerkWebhookSchema", async () => {
-		verify.mockReturnValue({ type: "something.unknown", data: {} });
 		const res = await POST(req({ type: "something.unknown", data: {} }));
 		expect(res.status).toBe(400);
 	});
 
+	it("400s when the verified body is not JSON", async () => {
+		const res = await POST(req("not json"));
+		expect(res.status).toBe(400);
+	});
+
 	it("upserts on user.created with values + onConflictDoUpdate", async () => {
-		verify.mockReturnValue({
-			type: "user.created",
-			data: { id: "u_clerk_1", first_name: "Jane", last_name: "Smith" },
-		});
-		const res = await POST(req({ type: "user.created" }));
+		const res = await POST(
+			req({ type: "user.created", data: { id: "u_clerk_1", first_name: "Jane", last_name: "Smith" } })
+		);
 		expect(res.status).toBe(200);
 		expect(insertValues).toHaveBeenCalledWith(expect.objectContaining({ clerkId: "u_clerk_1" }));
 		expect(onConflictDoUpdate).toHaveBeenCalled();
 	});
 
 	it("deletes on user.deleted", async () => {
-		verify.mockReturnValue({ type: "user.deleted", data: { id: "u_clerk_2" } });
-		const res = await POST(req({ type: "user.deleted" }));
+		const res = await POST(req({ type: "user.deleted", data: { id: "u_clerk_2" } }));
 		expect(res.status).toBe(200);
 		expect(deleteWhere).toHaveBeenCalled();
 	});
 	it("500s and logs when the upsert throws an Error", async () => {
 		const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-		verify.mockReturnValue({ type: "user.updated", data: { id: "u_clerk_3" } });
 		onConflictDoUpdate.mockRejectedValueOnce(new Error("db down"));
-		const res = await POST(req({ type: "user.updated" }));
+		const res = await POST(req({ type: "user.updated", data: { id: "u_clerk_3" } }));
 		expect(res.status).toBe(500);
 		expect(spy).toHaveBeenCalledWith(expect.stringContaining("db down"));
 		spy.mockRestore();
@@ -109,9 +111,8 @@ describe("POST /v1/webhooks/clerk", () => {
 
 	it("500s and logs when the delete throws a non-Error value", async () => {
 		const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-		verify.mockReturnValue({ type: "user.deleted", data: { id: "u_clerk_4" } });
 		deleteWhere.mockRejectedValueOnce("boom");
-		const res = await POST(req({ type: "user.deleted" }));
+		const res = await POST(req({ type: "user.deleted", data: { id: "u_clerk_4" } }));
 		expect(res.status).toBe(500);
 		expect(spy).toHaveBeenCalledWith(expect.stringContaining("boom"));
 		spy.mockRestore();
