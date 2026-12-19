@@ -8,6 +8,10 @@ ignore:
   # The secret scan's config (#542) holds no code: without this a pull request that changes only it uploads nothing and
   # `codecov/patch` fails with "This is an empty upload".
   - "betterleaks.toml"
+  # Workflows, composite actions and CODEOWNERS (`.github/`) and `.env.example` hold no coverable code either; the same
+  # empty-upload failure hit a pull request that only removed unused actions and an example variable.
+  - ".github/**"
+  - ".env.example"
 
 coverage:
   precision: 2
