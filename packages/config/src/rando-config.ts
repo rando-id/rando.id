@@ -12,7 +12,7 @@
 //
 // Adding a new vendor (e.g. GitLab in place of GitHub for `vc`) means adding
 // to the matching `kind` enum and wiring the new adapter in
-// `packages/cli/src/config.ts`. No file-by-file grep required.
+// `cli/src/config.ts`. No file-by-file grep required.
 //
 // Pure schema — no file I/O. Lives in @rando/config so apps can import the
 // type without dragging in the CLI's runtime dependencies. The CLI's

@@ -6,4 +6,4 @@ useDefault = true
 
 [[allowlists]]
 description = "GitHub secrets API test fixture: `encrypted_value` is the base64 of the word `encrypted`, not a key"
-paths = ['''packages/cli/src/__tests__/gh-rest\.test\.ts''']
+paths = ['''cli/src/__tests__/gh-rest\.test\.ts''']

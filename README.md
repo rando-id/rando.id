@@ -91,7 +91,7 @@ on the Clerk webhook tunnel and the smoke test.
   testing, end-to-end smoke test.
 - [.github/MAINTAINING.md](./.github/MAINTAINING.md) — environments,
   GitHub, Vercel, Neon, Clerk, DNS, CI, deploy strategy.
-- [packages/cli/README.md](./packages/cli/README.md) — the `rando`
+- [cli/README.md](./cli/README.md) — the `rando`
   CLI surface (`init`, `doctor`, `issues`, `db`, `deploy`, `dev`,
   `infrastructure`, `tunnel`, `dns`, `clerk`).
 - [CLAUDE.md](./CLAUDE.md) — conventions and patterns we work by.

@@ -125,7 +125,7 @@ export function envChecks(adapters: Adapters, env: NodeJS.ProcessEnv = process.e
 					: {
 							status: "fail",
 							subject: "unset",
-							hint: `${spec.label} — see packages/cli/README.md`,
+							hint: `${spec.label} — see cli/README.md`,
 							fix: `env:${spec.name}`,
 						};
 			}

@@ -126,7 +126,7 @@ const TOKEN_HELP: Record<string, string> = {
 	GITHUB_TOKEN:
 		"GitHub fine-grained PAT on this repo — Contents / Issues / Pull requests R+W, Secrets W, Workflows + Actions R (see .notes/security-github-pat.md) — or `gh auth token`",
 	NEON_API_KEY: "Neon console → Settings → API keys (https://console.neon.tech)",
-	CLOUDFLARE_API_TOKEN: "Cloudflare scoped token — see packages/cli/README.md → CLOUDFLARE_API_TOKEN",
+	CLOUDFLARE_API_TOKEN: "Cloudflare scoped token — see cli/README.md → CLOUDFLARE_API_TOKEN",
 	CLOUDFLARE_ACCOUNT_ID: "Account ID from the Cloudflare dashboard right-hand sidebar",
 	VERCEL_TOKEN: "Vercel → Account Settings → Tokens (https://vercel.com/account/tokens)",
 	VERCEL_TEAM_ID: "Team ID — only if your Vercel projects live in a team",

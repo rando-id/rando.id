@@ -30,7 +30,7 @@ is production only.
 
 ## Automating setup with the `rando` CLI
 
-The `rando` CLI ([`packages/cli`](../packages/cli/README.md)) wraps
+The `rando` CLI ([`cli`](../cli/README.md)) wraps
 Neon, Cloudflare, Vercel, Clerk, 1Password, and GitHub so
 most of the manual dashboard work below can be scripted. End-to-end
 provisioning of an environment is one command:
@@ -606,7 +606,7 @@ pnpm rando clerk webhook setup --env prod
 
 ## Branching workflow
 
-```
+```text
                                    sync-staging.yml (push:main)
 main ◄────── PR ────── <feature>            ───────────────────► staging
   │                                                                 │

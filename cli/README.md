@@ -64,10 +64,10 @@ Without the symlink, two fallbacks still work:
 
 ```bash
 pnpm rando <subcommand>             # via root package.json script
-./packages/cli/bin/rando.mjs <cmd>  # explicit path
+./cli/bin/rando.mjs <cmd>  # explicit path
 ```
 
-The bin (`packages/cli/bin/rando.mjs`) is a tiny Node wrapper that locates
+The bin (`cli/bin/rando.mjs`) is a tiny Node wrapper that locates
 the repo root from its own path, then re-execs Node with absolute paths to
 `tsx` and `.env`. Result: `rando` works regardless of your current working
 directory.
@@ -176,7 +176,7 @@ Reference: <https://developers.cloudflare.com/fundamentals/api/get-started/creat
 
 Verify by running the following:
 
-```
+```text
 curl -X GET "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/tokens/verify" \
      -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}"
 ```
@@ -349,7 +349,7 @@ chaining commands).
 
 ### `db` — database
 
-```
+```text
 rando db project create <name> [--region <id>]                   [-y/--yes]  ⚠ escape-hatch
 rando db project list
 rando db project delete <projectId>                              [-y/--yes]  ⚠ escape-hatch
@@ -391,7 +391,7 @@ projects unrelated to the orchestrated Rando stack.
 
 ### `tunnel` — dev tunnel
 
-```
+```text
 rando tunnel create <name>
 rando tunnel list
 rando tunnel delete <name>                                       [-y/--yes]
@@ -403,7 +403,7 @@ rando tunnel route remove <tunnel> <hostname>                    [-y/--yes]
 
 ### `deploy` — app deploys
 
-```
+```text
 rando deploy app create <name> --root <path> --repo <owner/name>
 rando deploy app list
 rando deploy app delete <name>                                   [-y/--yes]
@@ -418,7 +418,7 @@ rando deploy branch [<branch>] [--apps <names>] [--no-wait] [-s/--stable-url]
 
 #### `deploy branch` — preview deploys
 
-```
+```text
 rando deploy branch                       # current git branch, all apps
 rando deploy branch feat/something        # specific branch
 rando deploy branch main --apps web       # subset
@@ -442,7 +442,7 @@ names are slugified for DNS: `feat/x` → `feat-x`.
 
 #### `deploy teardown` — PR cleanup
 
-```
+```text
 rando deploy teardown [<branch>] [--apps <names>] [-y/--yes]
 ```
 
@@ -511,7 +511,7 @@ branches.
 
 ### `dev` — local dev orchestrator
 
-```
+```text
 rando dev                              # all apps + cloudflared + preflight
 rando dev web                          # api auto-starts as dep, web runs on top
 rando dev web admin                    # same — api auto-starts once
@@ -542,7 +542,7 @@ the supervisor exits non-zero too.
 
 ### `api` — API surface tooling
 
-```
+```text
 rando api postman sync     [--spec <urlOrPath>] [--workspace <id>] [--name <name>] [--config <path>] [--json]
 rando api postman generate [--spec <urlOrPath>] [--out <path>] [--name <name>] [-f/--force] [--json]
 rando api postman push     [--collection <path>] [--env-dir <path>] [--no-envs] [--workspace <id>] [--config <path>] [--json]
@@ -623,7 +623,7 @@ UI convenience.
 
 ### `dns` — DNS records
 
-```
+```text
 rando dns record add <zone> <type> <name> <content> [--ttl <sec>] [--proxied]
 rando dns record list <zone>
 rando dns record remove <zone> <recordId>                        [-y/--yes]
@@ -634,7 +634,7 @@ TTL `1` = "auto".
 
 ### `issues` — issue-tracker integration (GitHub Issues)
 
-```
+```text
 rando issues list [--mine] [--all] [--limit <n>]
 rando issues show <KEY>
 rando issues create [summary] [-d <text>] [--label <label>...] [-m <milestone>]
@@ -763,7 +763,7 @@ state.
 
 ### `secrets` — 1Password ↔ `.env` bridge
 
-```
+```text
 rando secrets sync [--env <local|staging|prod>] [--env-file <path>] [--config <path>] [-f/--force]
 rando secrets set  <VAR> [--value <v>] [--env <list>|--all] [--config <path>]
 rando secrets push <VAR> [--from <env>] [--ref <op-ref>] [--repo <owner/name>] [--config <path>]
@@ -830,7 +830,7 @@ disable.
 
 ### `init` and `doctor`
 
-```
+```text
 rando init [--no-1password]               # interactive bootstrap (first clone)
 rando doctor [--skip-tracker]             # full read-only health check
 ```
@@ -864,7 +864,7 @@ tracker probe in environments where it isn't configured.
 
 ### `completion`
 
-```
+```text
 rando completion <bash|zsh|fish>          # shell tab-completion script
 ```
 
@@ -881,7 +881,7 @@ section below.
 
 ### `version-control` (alias `vc`) — GitHub repo provisioning
 
-```
+```text
 rando vc setup --token "$PAT"           # ruleset + env + repo-settings + security + CODEOWNERS
 rando vc ruleset --token "$PAT"         # just the branch ruleset
 rando vc repo-settings --token "$PAT"   # squash-only, auto-merge, etc.
@@ -903,7 +903,7 @@ the cleanup link on its way out.
 
 ### `infrastructure` — one-shot orchestration
 
-```
+```text
 rando infrastructure setup [--env <envs>] [--apps <names>] [--config <path>] [--dry-run]
 rando infra setup …             # alias
 ```
@@ -979,7 +979,7 @@ Done) because the matching transition ids aren't predictable per-project.
 
 #### Tear down
 
-```
+```text
 rando infra destroy --env <dev|staging> [--apps <names>] [--yes] [--dry-run]
 ```
 
@@ -1044,7 +1044,7 @@ rando deploy domain add rando-api api.rando.id
 
 ## Architecture
 
-```
+```text
 src/
 ├── cli.ts            commander entry; dispatches subcommands
 ├── config.ts         lazy adapter factory + env validation

@@ -1,5 +1,5 @@
 // Root ESLint config: what `eslint` uses for a file with no `eslint.config.js` in a closer folder (ESLint 10 looks the
-// config up from each linted file, so the apps and `packages/cli` use their own): `packages/*` except `cli`,
+// config up from each linted file, so the apps and `cli` use their own): `packages/*`,
 // `scripts/` and `tooling/`, and what the pre-commit hook (lint-staged) runs from here. It is Holocron's shared config
 // as its README composes it for a React package.
 import { fileURLToPath } from "node:url";

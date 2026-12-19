@@ -25,7 +25,7 @@
     "lint:editorconfig": "editorconfig-checker",
     "lint:markdown": "markdownlint-cli2 \"**/*.md\"",
     "prepare": "husky",
-    "rando": "packages/cli/bin/rando.mjs",
+    "rando": "cli/bin/rando.mjs",
     "scan": "turbo run scan",
     "scan:secrets": "betterleaks fs --no-banner --confidence=medium --redact .",
     "setup:cli": "node scripts/setup-cli.mjs",
