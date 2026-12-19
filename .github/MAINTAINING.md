@@ -90,7 +90,9 @@ owns the apps' own). The `preview` layer's is the long-lived Neon `preview` bran
 A preview deployment's own database is another matter: the Neon integration forks a branch from `main` for each one
 when it deploys, so it exists only inside that deployment, and the API's `buildCommand` (`apps/api/vercel.json`)
 migrates it during a preview build (`VERCEL_ENV=preview`), which also covers a pull request that changes the schema.
-Production is migrated by the approved deploy job, never by a build. To migrate by hand, run `DATABASE_URL=<connection string> pnpm --filter @rando/db db:migrate`, or
+The per-pull-request preview therefore deploys with `--no-migrate` (`deploy:preview` in `apps/api/package.json`): it has no
+database value of its own to hand the command, and its build does the work. Production is migrated by the approved
+deploy job, never by a build. To migrate by hand, run `DATABASE_URL=<connection string> pnpm --filter @rando/db db:migrate`, or
 `holocron deploy api --env <layer> --ref <sha>`, which runs it first (`--no-migrate` skips it).
 
 The doctor only reads a layer's names when the config declares something to compare with, so `preview`, `prod` and
