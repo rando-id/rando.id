@@ -1,3 +1,19 @@
+## [0.1.5](https://github.com/rando-id/rando.id/compare/v0.1.4...v0.1.5) (2026-12-19)
+
+### Refactoring
+
+* ♻️ move the rando CLI to a top-level cli/ ([#605](https://github.com/rando-id/rando.id/issues/605)) ([03275f6](https://github.com/rando-id/rando.id/commit/03275f668ef473ae042cb02ea9f0579ea1591253)), references [#470](https://github.com/rando-id/rando.id/issues/470) [#597](https://github.com/rando-id/rando.id/issues/597)
+
+### Chores
+
+* **config:** 🔧 doctor expects only HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN ([#603](https://github.com/rando-id/rando.id/issues/603)) ([3d313fe](https://github.com/rando-id/rando.id/commit/3d313fec4231ff40a8d1c5c84f22ee4f0a1875d9)), references [#470](https://github.com/rando-id/rando.id/issues/470) [#597](https://github.com/rando-id/rando.id/issues/597)
+
+### CI
+
+* 👷 🔥 remove the staging and production deploy workflows ([#588](https://github.com/rando-id/rando.id/issues/588)) ([5cd1b00](https://github.com/rando-id/rando.id/commit/5cd1b0079369c229c02d398e3b70c0af40ec3089)), closes [#587](https://github.com/rando-id/rando.id/issues/587), references [#470](https://github.com/rando-id/rando.id/issues/470)
+* 👷 name the 1Password Environment in every op-env use ([#602](https://github.com/rando-id/rando.id/issues/602)) ([3a8f968](https://github.com/rando-id/rando.id/commit/3a8f968b82878416feef9951da2d17de09b6d138)), references [#470](https://github.com/rando-id/rando.id/issues/470) [#599](https://github.com/rando-id/rando.id/issues/599)
+* 👷 replace Postman with Bruno for the API integration tests ([#599](https://github.com/rando-id/rando.id/issues/599)) ([a869a4e](https://github.com/rando-id/rando.id/commit/a869a4eef2dd2a9eb648c5fd1c03f5d03190c173)), references [#470](https://github.com/rando-id/rando.id/issues/470) [#595](https://github.com/rando-id/rando.id/issues/595) [#595](https://github.com/rando-id/rando.id/issues/595)
+
 ## [0.1.4](https://github.com/rando-id/rando.id/compare/v0.1.3...v0.1.4) (2026-12-19)
 
 ### Bug Fixes
