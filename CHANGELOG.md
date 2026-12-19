@@ -1,3 +1,13 @@
+## [0.1.6](https://github.com/rando-id/rando.id/compare/v0.1.5...v0.1.6) (2026-12-19)
+
+### Bug Fixes
+
+* **api:** 🐛 log the cause of a failed webhook database write ([#606](https://github.com/rando-id/rando.id/issues/606)) ([87bb013](https://github.com/rando-id/rando.id/commit/87bb01337d5a8e651dbeeb660ab81a813fe0da0b)), references [#470](https://github.com/rando-id/rando.id/issues/470)
+
+### Chores
+
+* 🔥 remove the dead rando callers ([#604](https://github.com/rando-id/rando.id/issues/604)) ([28dea95](https://github.com/rando-id/rando.id/commit/28dea9548518b025364f25cfaa34f4bd5b92e2e5)), references [#597](https://github.com/rando-id/rando.id/issues/597) [#470](https://github.com/rando-id/rando.id/issues/470) [#470](https://github.com/rando-id/rando.id/issues/470)
+
 ## [0.1.5](https://github.com/rando-id/rando.id/compare/v0.1.4...v0.1.5) (2026-12-19)
 
 ### Refactoring
