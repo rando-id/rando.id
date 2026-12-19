@@ -8,11 +8,9 @@
     ".": "./src/index.ts",
     "./themes": "./src/themes/index.ts",
     "./env": "./src/env.ts",
-    "./feature-flags": "./src/feature-flags.ts",
-    "./rando-config": "./src/rando-config.ts"
+    "./feature-flags": "./src/feature-flags.ts"
   },
   "scripts": {
-    "generate:schema": "tsx scripts/generate-schema.ts",
     "test:unit": "vitest run --coverage",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
@@ -28,8 +26,7 @@
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:vitest",
-    "zod-to-json-schema": "^3.24.5"
+    "vitest": "catalog:vitest"
   },
   "engines": {
     "node": ">=22"

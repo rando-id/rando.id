@@ -29,7 +29,7 @@ export default defineConfig({
 		// 1Password Environments as the root: `rando-id/rando.id - <layer>`, the layer chosen by `--env`).
 		credentials: ["1password"],
 		vault: ["1password", { layer: "prod" }],
-		// The Vercel project is `rando-api` (`<project>-<app>` in `rando.config.json`), named by `project` because the app's
+		// The Vercel project is `rando-api` (`<project>-<app>`), named by `project` because the app's
 		// folder is `api`, and its production host is `api.rando.id`. `source: "git"` (#577): Vercel builds this Next app
 		// from the commit itself, so `holocron deploy api --env production --ref <sha>` starts that build and waits for
 		// it, with no build or file upload of its own.
