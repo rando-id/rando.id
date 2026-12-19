@@ -1,3 +1,14 @@
+## [0.1.7](https://github.com/rando-id/rando.id/compare/v0.1.6...v0.1.7) (2026-12-19)
+
+### Refactoring
+
+* ♻️ delete rando.config.json and the schema that described it ([#609](https://github.com/rando-id/rando.id/issues/609)) ([0bf15c9](https://github.com/rando-id/rando.id/commit/0bf15c9f81d7aa42a2726d24f54c5bf255d18880)), references [#470](https://github.com/rando-id/rando.id/issues/470) [#597](https://github.com/rando-id/rando.id/issues/597) [#608](https://github.com/rando-id/rando.id/issues/608) [#608](https://github.com/rando-id/rando.id/issues/608) [#597](https://github.com/rando-id/rando.id/issues/597)
+* ♻️ slim the rando CLI to sync db, copy db, create users and enable extension ([#608](https://github.com/rando-id/rando.id/issues/608)) ([9eba384](https://github.com/rando-id/rando.id/commit/9eba384899d513dfee84f10f85531be8af01dcb0)), references [#470](https://github.com/rando-id/rando.id/issues/470) [#597](https://github.com/rando-id/rando.id/issues/597) [#597](https://github.com/rando-id/rando.id/issues/597)
+
+### Chores
+
+* 🔧 add .humans/setup.sh and replace scripts/bootstrap ([#607](https://github.com/rando-id/rando.id/issues/607)) ([3207e73](https://github.com/rando-id/rando.id/commit/3207e736322d49509d75f9b845c63c03d213ac74)), references [#470](https://github.com/rando-id/rando.id/issues/470) [#597](https://github.com/rando-id/rando.id/issues/597) [#597](https://github.com/rando-id/rando.id/issues/597)
+
 ## [0.1.6](https://github.com/rando-id/rando.id/compare/v0.1.5...v0.1.6) (2026-12-19)
 
 ### Bug Fixes
