@@ -6,9 +6,8 @@ inputs:
     description: 1Password service account token. The calling workflow must pass the OP_SERVICE_ACCOUNT_TOKEN secret in explicitly (composite actions can't access the `secrets` context themselves — wire the value through this input).
     required: true
   environment-id:
-    description: 1Password Environment to read. Defaults to the staging environment.
-    required: false
-    default: ftd3n4l5egcfjai7f7tm2f7ytq
+    description: The ID of the 1Password Environment to read (`op environment list`). Required, with no default, so a workflow names the layer it reads.
+    required: true
   version:
     description: op CLI version. Pinned to the >= 2.35 beta that ships `op environment read` (TODO(#73) drop the pin once stable).
     required: false
