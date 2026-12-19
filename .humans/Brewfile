@@ -1,0 +1,25 @@
+# The tools a clone of this repo needs beyond Node and pnpm. `.humans/setup.sh` installs the ones whose command is not
+# already on the PATH (however it got there), so a line names the command when it differs: `# bin: op`.
+# `brew bundle --file .humans/Brewfile` also works on its own.
+# The 1Password desktop app, `gh auth login` and `op` sign-in cannot be installed or automated: see the README.
+
+# `rando secrets push`, the issue and pull request commands, and the GitHub plugin's own checks.
+brew "gh"
+
+# The local `holocron run ci` linters the pre-push hook runs (lint:code, lint:data, lint:editorconfig, scan:secrets).
+brew "actionlint"
+brew "editorconfig-checker"
+brew "yamllint"
+# The scan:secrets task needs betterleaks v2, which only the project's tap ships (Homebrew core has v1).
+cask "betterleaks/tap/betterleaks" # bin: betterleaks
+
+# The vault and credentials providers read 1Password Environments (`rando-id/rando.id - <layer>`) through `op`. The
+# desktop app that `op` signs in through is installed by hand (see the README).
+cask "1password-cli" # bin: op
+
+# `.envrc` loads `.env` into the shell when you cd into the repo (the Neon MCP server reads NEON_API_KEY from it).
+brew "direnv"
+
+# The local Postgres + PostGIS container (`docker compose up -d`) and the tunnel run in Docker, so `cloudflared` and
+# `postgresql` are not needed on the host. OrbStack is the lighter default; any runtime that provides `docker` works.
+cask "orbstack" # bin: docker

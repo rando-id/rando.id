@@ -64,7 +64,7 @@ export function localChecks(): Check[] {
 				return {
 					status: "warn",
 					subject: "not on PATH",
-					hint: "run `pnpm setup:cli` to symlink ~/.local/bin/rando — or use `pnpm rando` as a fallback",
+					hint: "run `./.humans/setup.sh` to symlink ~/.local/bin/rando — or use `pnpm rando` as a fallback",
 					fix: "local:rando-symlink",
 				};
 			},

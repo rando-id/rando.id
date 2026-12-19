@@ -29,34 +29,21 @@ See [specs/apps.md](./specs/apps.md) for the product spec and locked technical d
 
 # Per-clone:
 git clone https://github.com/rando-id/rando.id.git && cd rando.id
-./scripts/bootstrap
+./.humans/setup.sh
 ```
 
-`./scripts/bootstrap` chains six idempotent steps into one command:
+`./.humans/setup.sh` is the one script that sets up a clone. It is safe to run again, and `./.humans/setup.sh doctor`
+reports what is missing without changing anything. It installs the tools in [`.humans/Brewfile`](./.humans/Brewfile),
+checks Node and pnpm, runs `pnpm install`, links `rando` into `~/.local/bin` with its shell completion, allows `.envrc`
+for direnv, and starts Postgres + PostGIS with the schema applied. It lists what only you can do (signing in to `gh`
+and 1Password, `OP_ACCOUNT`, filling `.env`) at the end; see [`.humans/README.md`](./.humans/README.md).
 
-1. **`brew bundle install`** — system deps from `scripts/Brewfile`
-   (gh, pnpm, node@22, 1password-cli, orbstack — plus a couple of
-   optional commented-out lines).
-2. **`pnpm install`** — JS deps + husky regenerates the git hook
-   shims via the `prepare` script.
-3. **Symlinks `rando`** into `~/.local/bin` so subsequent commands
-   work without the `pnpm` prefix.
-4. **`docker compose up -d`** — Postgres + PostGIS container.
-5. **`pnpm --filter @rando/db db:migrate`** — applies the schema +
-   enables PostGIS.
-6. **`rando init`** — pulls every configured env-var from your local
-   1Password vault (after `op signin`), or prompts interactively for
-   anything missing. Validates each by calling the vendor API,
-   writes to `.env`, then ends with a doctor sweep + "next steps"
-   menu. Pass `--no-1password` to skip the vault entirely.
-
-After `init` finishes:
+After it finishes:
 
 ```bash
 rando dev                          # local orchestrator: tunnel + 3 apps
 pnpm --filter @rando/db db:seed    # (optional) load sample data — 1 user, 5 places, 10 contacts, 2 lists
 rando doctor                       # re-check health anytime
-rando secrets set NEW_VAR --all    # add a new secret to every env vault at once
 rando secrets sync                 # re-pull from the local 1P vault into .env
 ```
 
@@ -66,17 +53,9 @@ working caches populated by `rando secrets sync`. See
 [.github/CONTRIBUTING.md → 1Password integration](./.github/CONTRIBUTING.md#1password-integration-required-path)
 for the full convention + CI side.
 
-**Linux / Windows**: skip the Brewfile, install equivalents however
-you manage packages, then run the inner steps manually:
-
-```bash
-pnpm install
-node scripts/setup-cli.mjs
-docker compose up -d
-DATABASE_URL=postgres://rando:rando@localhost:5432/rando \
-  pnpm --filter @rando/db db:migrate
-rando init
-```
+**Linux / Windows**: the Brewfile is Homebrew's, so install the tools in it however you manage packages, then run
+`pnpm install`, `docker compose up -d` and
+`DATABASE_URL=postgres://rando:rando@localhost:5432/rando pnpm --filter @rando/db db:migrate` yourself.
 
 **Per-app `.env` files** (Clerk keys, app-specific config) are
 written by `rando secrets sync` — one per app under `apps/*`,

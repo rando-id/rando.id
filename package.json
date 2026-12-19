@@ -28,7 +28,6 @@
     "rando": "cli/bin/rando.mjs",
     "scan": "turbo run scan",
     "scan:secrets": "betterleaks fs --no-banner --confidence=medium --redact .",
-    "setup:cli": "node scripts/setup-cli.mjs",
     "spec:lint": "node scripts/spec-lint.mjs",
     "spec:lint:static": "tsx scripts/render-spec.ts && spectral lint --ruleset .spectral.yaml --fail-severity error apps/api/.openapi-rendered.json",
     "test": "turbo run test",

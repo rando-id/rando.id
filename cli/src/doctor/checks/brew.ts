@@ -2,7 +2,7 @@
 // won't be on PATH so we warn (rather than fail) and let the user
 // install the deps however they want.
 //
-// Smart-detection: many tools in scripts/Brewfile can also come from
+// Smart-detection: many tools in .humans/Brewfile can also come from
 // elsewhere (pnpm via corepack, op via the 1Password desktop app,
 // docker via Docker Desktop, node via nvm/n). The check filters out
 // formulae whose primary command is already on PATH so users with
@@ -92,9 +92,13 @@ function brewBundleStatus(brewfilePath: string): {
 }
 
 export function brewChecks(repoRoot = process.cwd()): Check[] {
-	// Brewfile lives under scripts/ for tidy repo-root organization.
-	// Older clones may still have it at the root; check both.
-	const candidates = [resolve(repoRoot, "scripts/Brewfile"), resolve(repoRoot, "Brewfile")];
+	// The Brewfile lives in .humans/ with the setup script. Older clones may still have it under scripts/ or at the
+	// root; check all three.
+	const candidates = [
+		resolve(repoRoot, ".humans/Brewfile"),
+		resolve(repoRoot, "scripts/Brewfile"),
+		resolve(repoRoot, "Brewfile"),
+	];
 	const brewfilePath = candidates.find((p) => existsSync(p)) ?? candidates[0]!;
 	const hasBrewfile = existsSync(brewfilePath);
 
