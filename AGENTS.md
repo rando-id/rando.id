@@ -6,11 +6,11 @@ end, which `holocron sync agents` keeps current. Where the two differ, the organ
 
 ## Code patterns
 
-- **Adapter pattern for any 3rd-party service.** `domain/X.ts` (interface) + `adapters/X.ts` (impl) + register in the `Adapters` factory in `packages/cli/src/config.ts`. Applies to vendor APIs/CLIs (Vercel, Neon, Clerk, 1P, GitHub). Skip for pure utility libs (zod, lodash) where the swap risk is essentially zero.
+- **Adapter pattern for any 3rd-party service.** `domain/X.ts` (interface) + `adapters/X.ts` (impl) + register in the `Adapters` factory in `cli/src/config.ts`. Applies to vendor APIs/CLIs (Vercel, Neon, Clerk, 1P, GitHub). Skip for pure utility libs (zod, lodash) where the swap risk is essentially zero.
 - **Soft-skip over hard-fail when a dependency is missing or optional.** The orchestrator never blocks on auth issues, missing `.env.example`, or missing 1P keys — it emits a note and continues so the rest of the pipeline still runs.
 - **Idempotent orchestrator steps.** Check-then-create, treat "already exists" / 409 as success, never blow up on re-runs.
 - **`.env.example` is the per-context contract.** The keys an app declares in its `.env.example` determine what gets synced from 1P locally AND what gets pushed to Vercel for that app's deploy. No hardcoded variable lists.
-- **Future: centralize fetch in a single `packages/clients` package.** Not built yet — direction only. Today's `packages/cli/src/adapters/*` and `packages/api-client/*` should converge there. See `.notes/tech-clients-monorepo.spec.md` for the phased plan (in-repo first, then extract to `@theholocron/clients-*`). When writing new fetch code, ask whether it belongs in the central package first; if you build it elsewhere, leave a comment noting the eventual move.
+- **Future: centralize fetch in a single `packages/clients` package.** Not built yet — direction only. Today's `cli/src/adapters/*` and `packages/api-client/*` should converge there. See `.notes/tech-clients-monorepo.spec.md` for the phased plan (in-repo first, then extract to `@theholocron/clients-*`). When writing new fetch code, ask whether it belongs in the central package first; if you build it elsewhere, leave a comment noting the eventual move.
 
 ## Working in this repository
 

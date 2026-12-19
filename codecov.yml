@@ -115,6 +115,12 @@ component_management:
       paths:
         - apps/web/**
 
+    # cli
+    - component_id: cli
+      name: "cli"
+      paths:
+        - cli/**
+
     # packages
     - component_id: api-client
       name: "api-client"
@@ -130,11 +136,6 @@ component_management:
       name: "brand"
       paths:
         - packages/brand/**
-
-    - component_id: cli
-      name: "cli"
-      paths:
-        - packages/cli/**
 
     - component_id: config
       name: "config"

@@ -14,8 +14,8 @@ import type { Io } from "../output";
 
 /** Resolve the repo root from the bin script's location. */
 function findRepoRoot(): string {
-	// src/commands/dev.ts → up three: src/commands, src, packages/cli, repo root
-	return resolve(fileURLToPath(import.meta.url), "..", "..", "..", "..", "..");
+	// src/commands/dev.ts → up: commands, src, cli, repo root
+	return resolve(fileURLToPath(import.meta.url), "..", "..", "..", "..");
 }
 
 export function devCommand(io: Io): Command {

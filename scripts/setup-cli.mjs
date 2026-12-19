@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One-shot setup: symlink `packages/cli/bin/rando.mjs` into a directory on
+// One-shot setup: symlink `cli/bin/rando.mjs` into a directory on
 // the user's PATH so they can run `rando ...` directly (no `pnpm rando`).
 // Idempotent — running again just re-points the symlink.
 
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..");
-const binSource = resolve(repoRoot, "packages/cli/bin/rando.mjs");
+const binSource = resolve(repoRoot, "cli/bin/rando.mjs");
 
 if (!existsSync(binSource)) {
 	console.error(`error: cannot find ${binSource}`);

@@ -1,7 +1,7 @@
 # `rando` CLI — spec
 
 A unified CLI for driving Rando.id's infrastructure (DB, tunnel, deploy, DNS)
-without touching vendor dashboards. Lives in `packages/cli`.
+without touching vendor dashboards. Lives in `cli`.
 
 ## Architecture
 
@@ -9,8 +9,8 @@ Port-and-adapter. Domain interfaces describe operations (`db`, `tunnel`,
 `deploy`, `dns`); vendor-specific adapters implement them. Swapping Neon →
 Supabase later only changes one file.
 
-```
-packages/cli/
+```text
+cli/
 ├── bin/rando.js                       # shebang entrypoint
 ├── package.json                       # @rando/cli, exposes `rando` bin
 ├── tsconfig.json
@@ -38,7 +38,7 @@ packages/cli/
 
 ## Commands
 
-```
+```text
 rando db project create <name>
 rando db project list
 rando db branch create <name> [--from <src>]
@@ -106,4 +106,4 @@ After build:
 
 - New section in `MAINTAINING.md` showing how each manual step in that
   doc maps to a `rando` command.
-- New `packages/cli/README.md` with full command reference.
+- New `cli/README.md` with full command reference.

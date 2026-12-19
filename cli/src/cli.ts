@@ -93,7 +93,7 @@ function handleError(error: unknown, io: Io, exit: (code: number) => never): voi
 	if (error instanceof SetupConfigError) {
 		io.stderr(`${errLabel} ${error.message}`);
 		io.stderr(
-			`${hintLabel} check that rando.config.json exists at the repo root and matches the schema in packages/cli/README.md`
+			`${hintLabel} check that rando.config.json exists at the repo root and matches the schema in cli/README.md`
 		);
 		exit(2);
 	}

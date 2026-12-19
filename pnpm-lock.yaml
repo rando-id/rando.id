@@ -745,6 +745,79 @@ importers:
         specifier: catalog:vitest
         version: 5.1.2(@edge-runtime/vm@3.2.0)(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@22.20.8)(graphql@16.14.1)(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.3(@types/node@22.20.8)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1))
 
+  cli:
+    dependencies:
+      '@inquirer/prompts':
+        specifier: ^10.0.0
+        version: 10.0.0(@types/node@22.20.8)
+      '@rando/config':
+        specifier: workspace:*
+        version: link:../packages/config
+      chalk:
+        specifier: ^6.0.1
+        version: 6.0.1
+      commander:
+        specifier: ^15.1.0
+        version: 15.1.0
+      libsodium-wrappers:
+        specifier: ^0.8.4
+        version: 0.8.4
+      openapi-to-postmanv2:
+        specifier: ^6.4.6
+        version: 6.4.6
+      ora:
+        specifier: ^10.0.0
+        version: 10.0.0
+      zod:
+        specifier: 'catalog:'
+        version: 3.25.76
+    devDependencies:
+      '@eslint/js':
+        specifier: catalog:eslint
+        version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
+      '@rando/tsconfig':
+        specifier: workspace:*
+        version: link:../tooling/tsconfig
+      '@theholocron/eslint-config':
+        specifier: catalog:holocron
+        version: 9.2.0(@eslint/js@10.0.1(eslint@10.17.0(jiti@2.7.0)))(@next/eslint-plugin-next@16.5.2(eslint@10.17.0(jiti@2.7.0)))(@vitest/eslint-plugin@1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(vitest@5.1.2))(eslint-plugin-n@18.6.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-plugin-react-hooks@7.1.1(eslint@10.17.0(jiti@2.7.0)))(eslint-plugin-react@7.37.5(eslint@10.17.0(jiti@2.7.0)))(eslint-plugin-simple-import-sort@14.0.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(globals@17.15.0)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      '@vitest/coverage-v8':
+        specifier: catalog:vitest
+        version: 5.1.2(vitest@5.1.2)
+      '@vitest/eslint-plugin':
+        specifier: catalog:eslint
+        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(vitest@5.1.2)
+      eslint:
+        specifier: catalog:eslint
+        version: 10.17.0(jiti@2.7.0)
+      eslint-plugin-n:
+        specifier: catalog:eslint
+        version: 18.6.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
+      eslint-plugin-simple-import-sort:
+        specifier: catalog:eslint
+        version: 14.0.0(eslint@10.17.0(jiti@2.7.0))
+      globals:
+        specifier: catalog:eslint
+        version: 17.15.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.16
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      typescript-eslint:
+        specifier: catalog:eslint
+        version: 8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.3(@types/node@22.20.8)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1)
+      vitest:
+        specifier: catalog:vitest
+        version: 5.1.2(@edge-runtime/vm@3.2.0)(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@22.20.8)(graphql@16.14.1)(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1))
+
   packages/api-client:
     dependencies:
       '@ts-rest/core':
@@ -812,79 +885,6 @@ importers:
       vitest:
         specifier: catalog:vitest
         version: 5.1.2(@edge-runtime/vm@3.2.0)(@opentelemetry/api@1.10.0)(@types/node@26.0.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.0.0)(graphql@16.14.1)(typescript@6.0.3)(vite@8.4.3(@types/node@26.0.0)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.3(@types/node@26.0.0)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1))
-
-  packages/cli:
-    dependencies:
-      '@inquirer/prompts':
-        specifier: ^10.0.0
-        version: 10.0.0(@types/node@22.20.8)
-      '@rando/config':
-        specifier: workspace:*
-        version: link:../config
-      chalk:
-        specifier: ^6.0.1
-        version: 6.0.1
-      commander:
-        specifier: ^15.1.0
-        version: 15.1.0
-      libsodium-wrappers:
-        specifier: ^0.8.4
-        version: 0.8.4
-      openapi-to-postmanv2:
-        specifier: ^6.4.6
-        version: 6.4.6
-      ora:
-        specifier: ^10.0.0
-        version: 10.0.0
-      zod:
-        specifier: 'catalog:'
-        version: 3.25.76
-    devDependencies:
-      '@eslint/js':
-        specifier: catalog:eslint
-        version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
-      '@rando/tsconfig':
-        specifier: workspace:*
-        version: link:../../tooling/tsconfig
-      '@theholocron/eslint-config':
-        specifier: catalog:holocron
-        version: 9.2.0(@eslint/js@10.0.1(eslint@10.17.0(jiti@2.7.0)))(@next/eslint-plugin-next@16.5.2(eslint@10.17.0(jiti@2.7.0)))(@vitest/eslint-plugin@1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(vitest@5.1.2))(eslint-plugin-n@18.6.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint-plugin-react-hooks@7.1.1(eslint@10.17.0(jiti@2.7.0)))(eslint-plugin-react@7.37.5(eslint@10.17.0(jiti@2.7.0)))(eslint-plugin-simple-import-sort@14.0.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(globals@17.15.0)(typescript-eslint@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))
-      '@types/node':
-        specifier: 'catalog:'
-        version: 22.20.8
-      '@vitest/coverage-v8':
-        specifier: catalog:vitest
-        version: 5.1.2(vitest@5.1.2)
-      '@vitest/eslint-plugin':
-        specifier: catalog:eslint
-        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)(vitest@5.1.2)
-      eslint:
-        specifier: catalog:eslint
-        version: 10.17.0(jiti@2.7.0)
-      eslint-plugin-n:
-        specifier: catalog:eslint
-        version: 18.6.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
-      eslint-plugin-simple-import-sort:
-        specifier: catalog:eslint
-        version: 14.0.0(eslint@10.17.0(jiti@2.7.0))
-      globals:
-        specifier: catalog:eslint
-        version: 17.15.0
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.16
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      typescript-eslint:
-        specifier: catalog:eslint
-        version: 8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.3(@types/node@22.20.8)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1)
-      vitest:
-        specifier: catalog:vitest
-        version: 5.1.2(@edge-runtime/vm@3.2.0)(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@22.20.8)(graphql@16.14.1)(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.0)(jiti@2.7.0)(terser@5.48.0)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/config:
     dependencies:
@@ -12313,10 +12313,6 @@ packages:
     resolution: {integrity: sha512-4LCcse/U2MHZ63HAJVE+v71o7yOdIe4cZ70Wpf8D/IyjDKYQLV5GD46B+hSTjJsvV5PztjvHoU580EftxjDZFQ==}
     engines: {node: '>=12.20'}
 
-  yoctocolors@2.1.2:
-    resolution: {integrity: sha512-CzhO+pFNo8ajLM2d2IW/R93ipy99LWjtwblvC1RsoSUMZgyLbYFr221TnSNT7GjGdYui6P459mw9JH/g/zW2ug==}
-    engines: {node: '>=18'}
-
   yoctocolors@2.2.0:
     resolution: {integrity: sha512-xYqdZFUK/VYazNl/oCDYN+3WloWQwMfZxBoiNt6qNyk+xfOdi598muWE42rNZFp1kNOiqW936q5RhUdnpqElSg==}
     engines: {node: '>=18'}
@@ -20925,7 +20921,7 @@ snapshots:
       pretty-ms: 9.3.1
       signal-exit: 4.1.0
       strip-final-newline: 4.0.0
-      yoctocolors: 2.1.2
+      yoctocolors: 2.2.0
 
   expect-type@1.4.0: {}
 
@@ -22528,7 +22524,7 @@ snapshots:
   log-symbols@7.0.1:
     dependencies:
       is-unicode-supported: 2.1.0
-      yoctocolors: 2.1.2
+      yoctocolors: 2.2.0
 
   long@5.3.2: {}
 
@@ -26169,8 +26165,6 @@ snapshots:
   yocto-queue@0.1.0: {}
 
   yocto-queue@1.2.2: {}
-
-  yoctocolors@2.1.2: {}
 
   yoctocolors@2.2.0: {}
 

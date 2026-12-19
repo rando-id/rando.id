@@ -10,7 +10,7 @@ import { delimiter, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, "..", "..", "..");
+const repoRoot = resolve(here, "..", "..");
 const tsxEsm = resolve(repoRoot, "node_modules/tsx/dist/esm/index.mjs");
 const envFile = resolve(repoRoot, ".env");
 const entry = resolve(here, "_run.mjs");

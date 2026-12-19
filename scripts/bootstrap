@@ -115,4 +115,4 @@ echo "▶ rando init"
 echo ""
 # Use the bin directly so we don't depend on the just-created symlink
 # being on this shell's PATH yet.
-exec packages/cli/bin/rando.mjs init
+exec cli/bin/rando.mjs init
