@@ -1,3 +1,9 @@
+## [0.1.3](https://github.com/rando-id/rando.id/compare/v0.1.2...v0.1.3) (2026-12-19)
+
+### Bug Fixes
+
+* **ci:** 🔒 mask the 1Password Environment values before they reach GITHUB_ENV ([#600](https://github.com/rando-id/rando.id/issues/600)) ([a92a978](https://github.com/rando-id/rando.id/commit/a92a978cb002e67d164348c34380a4c2920afff5)), references [#470](https://github.com/rando-id/rando.id/issues/470)
+
 ## [0.1.2](https://github.com/rando-id/rando.id/compare/v0.1.1...v0.1.2) (2026-12-19)
 
 ### Bug Fixes
