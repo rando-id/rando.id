@@ -1,3 +1,17 @@
+## [0.1.2](https://github.com/rando-id/rando.id/compare/v0.1.1...v0.1.2) (2026-12-19)
+
+### Bug Fixes
+
+* **deploy:** 🐛 drop the turbo-ignore ignoreCommand from the apps ([#598](https://github.com/rando-id/rando.id/issues/598)) ([0436cb5](https://github.com/rando-id/rando.id/commit/0436cb5d452bd16fdc509cf3bdefbdb9a3b0d879)), references [#470](https://github.com/rando-id/rando.id/issues/470) [#597](https://github.com/rando-id/rando.id/issues/597) [#594](https://github.com/rando-id/rando.id/issues/594) [#588](https://github.com/rando-id/rando.id/issues/588)
+
+### CI
+
+* 👷 🌐 add the Cloudflare dns provider to the app configs ([#587](https://github.com/rando-id/rando.id/issues/587)) ([af4eb43](https://github.com/rando-id/rando.id/commit/af4eb43add7d51299787a29ea7ab10418e3b177b)), references [#470](https://github.com/rando-id/rando.id/issues/470)
+* 👷 🌐 serve the main preview hosts from a preview branch ([#592](https://github.com/rando-id/rando.id/issues/592)) ([a855035](https://github.com/rando-id/rando.id/commit/a85503584a8ab6f9328dcfad8713cdb0b7229da0)), references [#470](https://github.com/rando-id/rando.id/issues/470) [theholocron/holocron#3378](https://github.com/theholocron/holocron/issues/3378) [#591](https://github.com/rando-id/rando.id/issues/591)
+* 👷 inline the per-app pull request preview workflows ([#590](https://github.com/rando-id/rando.id/issues/590)) ([d2ee172](https://github.com/rando-id/rando.id/commit/d2ee17243a5c717c680116eee5a54319dafc521c)), references [#470](https://github.com/rando-id/rando.id/issues/470) [#3375](https://github.com/rando-id/rando.id/issues/3375) [#580](https://github.com/rando-id/rando.id/issues/580) [#587](https://github.com/rando-id/rando.id/issues/587) [#588](https://github.com/rando-id/rando.id/issues/588)
+* 👷 read the preview 1Password Environment with its own service account ([#595](https://github.com/rando-id/rando.id/issues/595)) ([6c49fd4](https://github.com/rando-id/rando.id/commit/6c49fd43c30b3c541f4d09c1f2a4fdac9977c663)), references [#470](https://github.com/rando-id/rando.id/issues/470)
+* 👷 run the integration tests against the main preview host ([#594](https://github.com/rando-id/rando.id/issues/594)) ([35aedea](https://github.com/rando-id/rando.id/commit/35aedea3aa268b6fef5c8c2eb4bf2235b396308f)), references [#470](https://github.com/rando-id/rando.id/issues/470)
+
 ## [0.1.1](https://github.com/rando-id/rando.id/compare/v0.1.0...v0.1.1) (2026-12-18)
 
 ### Chores
