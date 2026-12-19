@@ -4,4 +4,4 @@
 # `Brewfile` is a Ruby DSL, so linguist tags this repo as containing
 # Ruby and CodeQL's default setup then tries (and fails) to enable a
 # Ruby analyzer. We have no Ruby source. Hide it from detection.
-scripts/Brewfile linguist-detectable=false
+.humans/Brewfile linguist-detectable=false

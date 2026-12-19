@@ -15,43 +15,18 @@ implement them.
 
 # Per-clone:
 git clone https://github.com/rando-id/rando.id.git && cd rando.id
-./scripts/bootstrap
+./.humans/setup.sh
 ```
 
-That's it. `scripts/bootstrap` is a shell script that:
+That's it. `.humans/setup.sh` installs the tools in `.humans/Brewfile`, runs `pnpm install`, links `rando` into
+`~/.local/bin`, installs the shell completion, and starts the local database. Re-running it is safe, and
+`./.humans/setup.sh doctor` reports what is missing. See [`.humans/README.md`](../.humans/README.md).
 
-1. **`brew bundle install`** — installs every system dep listed in
-   `scripts/Brewfile` (gh, pnpm, node@22, 1password-cli, orbstack).
-2. **`pnpm install`** — JS deps + husky regenerates the hook shims via
-   the `prepare` script.
-3. **`node scripts/setup-cli.mjs`** — symlinks `rando` into
-   `~/.local/bin` so subsequent commands work without the `pnpm`
-   prefix.
-4. **`rando init`** — interactive walkthrough that prompts for each
-   env-var token, validates the value by calling the vendor API,
-   writes to `.env`, then ends with a doctor sweep + a "next steps"
-   menu.
-
-Idempotent — re-running `./scripts/bootstrap` on an already-
-bootstrapped machine is safe (every step is a no-op when already
-done).
-
-**Linux / Windows**: skip the Brewfile, install equivalents however you
-manage packages, then run the remaining steps manually:
-
-```bash
-pnpm install
-node scripts/setup-cli.mjs
-rando init
-```
-
-Node 22+ is required. `pnpm setup:cli` is idempotent — re-run any time.
-If `~/.local/bin` isn't on your PATH, the script will tell you what to add
-to your shell rc.
+Node 22+ is required. If `~/.local/bin` isn't on your PATH, the script tells you what to add to your shell rc.
 
 ## Invoking the CLI
 
-After `pnpm setup:cli`:
+After `./.humans/setup.sh`:
 
 ```bash
 rando <subcommand>                  # works from any directory
@@ -470,10 +445,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: "pnpm" }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm setup:cli
       # Optional: spin up a fresh Neon branch off main for this PR.
-      - run: rando db branch create $RANDO_PROJECT pr-${{ github.event.number }} --from main
-      - run: rando deploy branch ${{ github.head_ref }} --stable-url --yes
+      - run: pnpm rando db branch create $RANDO_PROJECT pr-${{ github.event.number }} --from main
+      - run: pnpm rando deploy branch ${{ github.head_ref }} --stable-url --yes
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -489,8 +463,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: "pnpm" }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm setup:cli
-      - run: rando deploy teardown ${{ github.head_ref }} --yes
+      - run: pnpm rando deploy teardown ${{ github.head_ref }} --yes
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

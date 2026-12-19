@@ -10,40 +10,30 @@ by — adapter pattern, soft-skip orchestration, commit conventions — see
 
 ## Prereqs
 
-- **Node 22**, **pnpm 10** — installed by `brew bundle install` (Brewfile at `scripts/Brewfile`)
-- **Docker Desktop or OrbStack** — also from the Brewfile
+- **Node 22 or newer**, **pnpm 10** — `./.humans/setup.sh` checks them (see [`.humans/README.md`](../.humans/README.md))
+- **Docker Desktop or OrbStack** — OrbStack comes from `.humans/Brewfile`
 - **Clerk dev account** — free at [clerk.com](https://clerk.com), used for the per-app `.env` keys
 
 ## Quickstart
 
 ```bash
 git clone https://github.com/rando-id/rando.id.git && cd rando.id
-./scripts/bootstrap
+./.humans/setup.sh
 ```
 
-`./scripts/bootstrap` chains seven idempotent steps:
+`./.humans/setup.sh` installs the tools in `.humans/Brewfile`, checks Node and pnpm, runs `pnpm install`, links the
+`rando` command and its shell completion, allows `.envrc` for direnv, and starts Postgres with its schema. Re-running is
+safe: every step does nothing when it is already done. `./.humans/setup.sh doctor` reports what is missing and changes
+nothing. What it cannot do for you (signing in to `gh` and 1Password, `OP_ACCOUNT`, `.env`) it lists at the end.
 
-1. `brew bundle install` — system deps (includes `direnv` for step 3a)
-2. `pnpm install` — JS deps + husky hook regeneration
-3. Symlink `rando` into `~/.local/bin`
-   3a. `direnv allow` — authorize `.envrc` so `.env` auto-exports when you `cd` into the repo
-4. `docker compose up -d` — Postgres + PostGIS
-5. `pnpm --filter @rando/db db:migrate` — schema + PostGIS enable
-6. `rando init` — env var setup, ends with a doctor sweep
-
-Re-running is safe — every step is a no-op when already done.
-
-**Linux/Windows:** skip the Brewfile, install equivalents however you
-manage packages, then run the inner steps manually:
+**Linux/Windows:** the Brewfile is Homebrew's, so install the tools in it however you manage packages, then:
 
 ```bash
 pnpm install
-node scripts/setup-cli.mjs
 direnv allow .                       # if you installed direnv — see below
 docker compose up -d
 DATABASE_URL=postgres://rando:rando@localhost:5432/rando \
   pnpm --filter @rando/db db:migrate
-rando init
 ```
 
 ### Shell hook for direnv
@@ -61,8 +51,8 @@ echo 'direnv hook fish | source'  >> ~/.config/fish/config.fish
 Restart your shell after. From then on, `cd rando.id` auto-exports
 every variable in your `.env` — required for the Neon MCP server (and
 any direct `pnpm exec …` calls that need `NEON_API_KEY` /
-`VERCEL_TOKEN` / etc. outside the `rando` bin wrapper). The bootstrap
-script prints the same hint when it detects the hook isn't installed.
+`VERCEL_TOKEN` / etc. outside the `rando` bin wrapper). `./.humans/setup.sh`
+prints the same hint when it detects the hook isn't installed.
 
 Once the hook is loaded, you'll see a `direnv: loading …/.envrc` line
 every time you start a shell inside the repo (or `cd` into it). That's

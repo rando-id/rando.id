@@ -170,7 +170,7 @@ push to a branch cancels the previous run.
 Repeated patterns live in composite actions under `.github/actions/`,
 so each workflow's YAML only describes what's unique to it:
 
-- **`setup`** — checkout + pnpm + Node 22 + frozen-lockfile install. Optional `install-cli: 'true'` runs `pnpm setup:cli` so `rando` resolves from PATH. Used by every workflow.
+- **`setup`** — checkout + pnpm + Node 22 + frozen-lockfile install. Used by every workflow.
 - **`changes`** — returns per-workspace booleans (`cli`, `db`, `api`, `web`, ...) plus aggregates (`code`, `docs`, `shared`). Per-workspace booleans come from Turbo's `--filter='...[base]'` so the dep graph is sourced from each package's `package.json` (single source of truth — adding a `@rando/*` runtime dep is automatically reflected, no YAML edit). Aggregates come from `dorny/paths-filter` for file-pattern questions Turbo can't easily express. Workflows gate their real work on these so unrelated PRs don't re-run everything.
 - **`op-env`** — install the `op` CLI + dump a 1Password Environment's KEY=VALUE pairs into `$GITHUB_ENV`. Takes the service-account token + an environment ID (required; no default). Used by `integration-tests`, `deploy`, `issues` (Jira-only).
 - **`issue-refs`** — scan the PR's commit range for `Refs: <KEY>` footers via `rando issues refs`. Outputs `keys` (multiline). Used by `deploy` (for the In Review transition + comment) and `issues` (for the In Progress / Done transitions).
