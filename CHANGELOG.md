@@ -1,3 +1,9 @@
+## [0.1.4](https://github.com/rando-id/rando.id/compare/v0.1.3...v0.1.4) (2026-12-19)
+
+### Bug Fixes
+
+* **api:** 🐛 read the Clerk webhook payload from the verified body ([#601](https://github.com/rando-id/rando.id/issues/601)) ([d597ab9](https://github.com/rando-id/rando.id/commit/d597ab994235ba5c44b5542c2c21beae53d9785b)), references [#470](https://github.com/rando-id/rando.id/issues/470)
+
 ## [0.1.3](https://github.com/rando-id/rando.id/compare/v0.1.2...v0.1.3) (2026-12-19)
 
 ### Bug Fixes
