@@ -24,4 +24,17 @@ runs:
     - shell: bash
       env:
         OP_SERVICE_ACCOUNT_TOKEN: ${{ inputs.service-account-token }}
-      run: op environment read "${{ inputs.environment-id }}" >> "$GITHUB_ENV"
+      # Every value is registered as a mask BEFORE it reaches $GITHUB_ENV: a value that arrives through $GITHUB_ENV is not
+      # a secret to GitHub, so a later step's `env:` listing and any command that echoes it print it in the clear (and this
+      # repository's logs are public). `op environment read` writes one `KEY=value` per line.
+      run: |
+        set -euo pipefail
+        file="$(mktemp)"
+        op environment read "${{ inputs.environment-id }}" > "$file"
+        while IFS= read -r line; do
+          value="${line#*=}"
+          # Values under 8 characters (`preview`, `ci`, `true`) are settings, and masking them would blank them everywhere.
+          if [ "${#value}" -ge 8 ]; then printf '::add-mask::%s\n' "$value"; fi
+        done < "$file"
+        cat "$file" >> "$GITHUB_ENV"
+        rm -f "$file"
