@@ -1,7 +1,7 @@
 // Neon (https://neon.tech) implementation of DbProvider.
 // API reference: https://api-docs.neon.tech/reference/getting-started-with-neon-api
 
-import type { DbBranch, DbConnectionString, DbProject, DbProvider } from "../domain/db";
+import type { DbBranch, DbProject, DbProvider } from "../domain/db";
 import { ProviderApiError } from "../domain/errors";
 
 const BASE_URL = "https://console.neon.tech/api/v2";
@@ -23,36 +23,9 @@ export class NeonDbProvider implements DbProvider {
 		this.baseUrl = options.baseUrl ?? BASE_URL;
 	}
 
-	async createProject(input: { name: string; region?: string }): Promise<DbProject> {
-		const body = await this.request<{ project: NeonProjectShape }>("POST", "/projects", {
-			project: {
-				name: input.name,
-				region_id: input.region ?? "aws-us-east-2",
-				pg_version: 16,
-			},
-		});
-		return mapProject(body.project);
-	}
-
 	async listProjects(): Promise<DbProject[]> {
 		const body = await this.request<{ projects: NeonProjectShape[] }>("GET", "/projects");
 		return body.projects.map(mapProject);
-	}
-
-	async createBranch(input: { projectId: string; name: string; fromBranchId?: string }): Promise<DbBranch> {
-		// Provision a read_write compute endpoint as part of the branch
-		// create — without it Neon returns "endpoint not found" when you
-		// later ask for a connection URI. The API accepts an `endpoints`
-		// array on the same call; doing it inline avoids a second request
-		// + the inconsistent state if it fails after the branch lands.
-		const body = await this.request<{ branch: NeonBranchShape }>("POST", `/projects/${input.projectId}/branches`, {
-			branch: {
-				name: input.name,
-				...(input.fromBranchId ? { parent_id: input.fromBranchId } : {}),
-			},
-			endpoints: [{ type: "read_write" }],
-		});
-		return mapBranch(body.branch);
 	}
 
 	async listBranches(input: { projectId: string }): Promise<DbBranch[]> {
@@ -61,46 +34,6 @@ export class NeonDbProvider implements DbProvider {
 			`/projects/${input.projectId}/branches`
 		);
 		return body.branches.map(mapBranch);
-	}
-
-	async getConnectionString(input: {
-		projectId: string;
-		branchId: string;
-		pooled: boolean;
-	}): Promise<DbConnectionString> {
-		// Neon exposes connection URIs via /connection_uri. We need the default
-		// database name + role name to ask for one.
-		const databases = await this.request<{ databases: NeonDbShape[] }>(
-			"GET",
-			`/projects/${input.projectId}/branches/${input.branchId}/databases`
-		);
-		const database = databases.databases[0];
-		if (!database) {
-			throw new ProviderApiError(
-				"neon",
-				404,
-				"no databases on branch",
-				`branch ${input.branchId} has no databases — initialize the branch first`
-			);
-		}
-		const params = new URLSearchParams({
-			database_name: database.name,
-			role_name: database.owner_name,
-			pooled: input.pooled ? "true" : "false",
-		});
-		const body = await this.request<{ uri: string }>(
-			"GET",
-			`/projects/${input.projectId}/connection_uri?branch_id=${encodeURIComponent(input.branchId)}&${params.toString()}`
-		);
-		return { branch: input.branchId, pooled: input.pooled, url: body.uri };
-	}
-
-	async deleteBranch(input: { projectId: string; branchId: string }): Promise<void> {
-		await this.request("DELETE", `/projects/${input.projectId}/branches/${input.branchId}`);
-	}
-
-	async deleteProject(input: { projectId: string }): Promise<void> {
-		await this.request("DELETE", `/projects/${input.projectId}`);
 	}
 
 	async resetBranch(input: { projectId: string; branchId: string; sourceBranchId: string }): Promise<void> {

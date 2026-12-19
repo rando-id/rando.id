@@ -60,7 +60,7 @@ To undo it, delete the lines between `# >>> rando completion (./.humans/setup.sh
   `prod`), held in the account `iamnewton.1password.com`. Set it in your shell rc:
   `export OP_ACCOUNT=iamnewton.1password.com`. It is an account name, not a secret.
 - **`gh auth login`.**
-- **`.env`**: copy `.env.example` and fill it from the `dev` Environment (`rando secrets sync` does it once `op` is
-  signed in).
+- **`.env`**: copy `.env.example` and fill it from the `dev` Environment (`op environment read <id> > .env`, once `op` is
+  signed in; `op environment list` shows the ids).
 - **A container runtime** (OrbStack is in the Brewfile) if Docker is not installed or not running yet; run the script
   again for the database.

@@ -17,7 +17,7 @@ body:
     attributes:
       label: Summary
       description: One sentence on what's wrong.
-      placeholder: e.g. "rando secrets sync writes empty values when the 1P env contains spaces"
+      placeholder: e.g. "rando sync db fails when the destination branch name contains a slash"
     validations:
       required: true
 
@@ -27,7 +27,7 @@ body:
       label: Steps to reproduce
       description: A minimal, deterministic sequence.
       placeholder: |
-        1. Run `rando secrets sync --env staging`
+        1. Run `rando sync db --from main --to preview`
         2. Inspect `apps/api/.env`
         3. Observe NEXT_PUBLIC_FOO is empty
     validations:
