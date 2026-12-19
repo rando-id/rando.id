@@ -92,12 +92,13 @@ jobs:
         with:
           service-account-token: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
-      # The preview Environment holds the bypass secret for the preview host; loaded second so its values win.
+      # The preview Environment holds the bypass secret for the preview host; loaded second so its values win. It is read with
+      # its own service account (HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN), which is attached to the Environments it reads.
       - name: Load 1Password preview Environment
         if: steps.gate.outputs.skip != 'true'
         uses: ./.github/actions/op-env
         with:
-          service-account-token: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          service-account-token: ${{ secrets.HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN }}
           environment-id: 2gazy2ogdouzyo67dfsibzxr6i
 
       # Resolve the target URL: the preview of `main`, or the dispatch input.
