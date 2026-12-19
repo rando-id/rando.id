@@ -1,8 +1,9 @@
-# HAND-MAINTAINED: Postman collection and spec lint against the preview of `main`. No Holocron task runs these; it moves with the deploy step (#475).
+# HAND-MAINTAINED: Bruno collection and spec lint against the preview of `main`. No Holocron task runs these; it moves with the deploy step (#475).
 name: Integration tests
 
-# Runs the Postman collection (postman/rando-api.postman_collection.json)
-# via the official Postman CLI against a deployed API: the preview of `main`
+# Runs the Bruno collection (.bruno/collections/rando-api, kept in step with
+# apps/api/requests/rando-api.collection.json by `holocron sync requests`)
+# with the Bruno CLI against a deployed API: the preview of `main`
 # (https://api.preview.rando-id.dev), which `deploy-main` updates on every
 # push to `main` and which holds what is merged and not yet released. The
 # release ships that same commit to production, so this is the check that
@@ -19,10 +20,8 @@ name: Integration tests
 # before resolve-target):
 #   - VERCEL_AUTOMATION_BYPASS_SECRET — passes Vercel Deployment Protection
 #     on the preview host; see docs/wiki/specifications/ci-vercel-protection-bypass.spec.md
-# and in the default (test) Environment:
-#   - POSTMAN_API_KEY                — `collection run` + `api lint` auth
-#
-# vars.POSTMAN_ENABLED=false disables the workflow without removing
+
+# vars.INTEGRATION_TESTS_ENABLED=false disables the workflow without removing
 # it (matches the issues.yml + deploy-preview.yml pattern).
 
 on:
@@ -44,10 +43,10 @@ concurrency:
 
 jobs:
   test:
-    name: Postman collection + spec lint against preview
+    name: Bruno collection + spec lint against preview
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: ${{ vars.POSTMAN_ENABLED != 'false' }}
+    if: ${{ vars.INTEGRATION_TESTS_ENABLED != 'false' }}
     permissions:
       contents: read
       pull-requests: write
@@ -125,7 +124,7 @@ jobs:
             # the host against an allowlist of trusted Vercel-bound
             # domains (and localhost for local debug). For anything
             # else, scrub VERCEL_AUTOMATION_BYPASS_SECRET from
-            # GITHUB_ENV so downstream steps (curl poll, Postman run,
+            # GITHUB_ENV so downstream steps (curl poll, Bruno run,
             # spec-lint fetch) can't leak the bypass to a third-party
             # host — even if a maintainer dispatches with a malicious
             # baseUrl.
@@ -135,7 +134,7 @@ jobs:
             # everything up to the first `:` or `/`, which a userinfo
             # URL like `https://trusted.rando-id.dev:443@evil.example`
             # can bypass — the regex returns the trusted-looking
-            # userinfo, but curl/Postman actually connect to
+            # userinfo, but curl/Bruno actually connect to
             # `evil.example`. node's WHATWG URL parser puts the host
             # in `u.hostname` regardless of userinfo, and we
             # explicitly reject any userinfo / non-http(s) scheme so
@@ -206,7 +205,7 @@ jobs:
               *)
                 printf "::warning::Dispatch target host '%s' is NOT in the trusted allowlist (*.rando-id.dev, *.rando.id, localhost). Stripping VERCEL_AUTOMATION_BYPASS_SECRET to prevent credential leakage; tests will run without the bypass header.\n" "$HOST"
                 # Empty the var in GITHUB_ENV so subsequent steps
-                # (curl / Postman / spec-lint) read an empty value
+                # (curl / Bruno / spec-lint) read an empty value
                 # and skip the header. This overrides the value
                 # loaded by op-env above.
                 echo "VERCEL_AUTOMATION_BYPASS_SECRET=" >> "$GITHUB_ENV"
@@ -231,10 +230,11 @@ jobs:
           echo "mode=main-preview" >> "$GITHUB_OUTPUT"
           printf 'Target: %s (%s)\n' "$MAIN_PREVIEW" "$EVENT_NAME"
 
-      - name: Run Postman collection against target
+      - name: Run Bruno collection against target
         if: steps.gate.outputs.skip != 'true'
         env:
           BASE_URL: ${{ steps.target.outputs.url }}
+          API_ENV: Rando (preview)
           FORCE_COLOR: "1"
         run: pnpm api:test
 
@@ -249,8 +249,8 @@ jobs:
         if: always() && steps.gate.outputs.skip != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: postman-results
-          path: test-results/postman.xml
+          name: api-results
+          path: test-results/api.xml
           retention-days: 7
           if-no-files-found: ignore
 
@@ -273,7 +273,7 @@ jobs:
             let failures = 0
             let total = 0
             try {
-              const xml = fs.readFileSync('test-results/postman.xml', 'utf8')
+              const xml = fs.readFileSync('test-results/api.xml', 'utf8')
               failures = (xml.match(/<failure /g) || []).length
               total = (xml.match(/<testcase /g) || []).length
             } catch {}
@@ -286,19 +286,19 @@ jobs:
             // target mode resolve-target picked.
             const modeNote =
               mode === 'main-preview'
-                ? `> _Tested against the **preview of \`main\`** (\`${target}\`), not this PR's own deployment. Failures may reflect what is already merged, not this PR. Check the [nightly Postman cron run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/workflows/integration-tests.yml) and recent merges before assuming this PR broke it._`
+                ? `> _Tested against the **preview of \`main\`** (\`${target}\`), not this PR's own deployment. Failures may reflect what is already merged, not this PR. Check the [nightly integration-tests run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/workflows/integration-tests.yml) and recent merges before assuming this PR broke it._`
                 : mode === 'dispatch'
                   ? `> _Workflow was dispatched manually against a custom URL._`
                   : null
             const body = [
               `## Integration tests failed`,
               ``,
-              `**${failures} of ${total} assertion(s) failed** running the Postman collection against \`${target}\`.`,
+              `**${failures} of ${total} assertion(s) failed** running the Bruno collection against \`${target}\`.`,
               ...(modeNote ? [``, modeNote] : []),
               ``,
               `Full output: ${run}`,
               ``,
-              `<sub>Tests live in \`postman/rando-api.postman_collection.json\` — edit there and re-push to update.</sub>`,
+              `<sub>Requests live in \`apps/api/requests/rando-api.collection.json\`; edit there, run \`holocron sync requests\` and re-push to update.</sub>`,
             ].join('\n')
             await github.rest.issues.createComment({
               owner: context.repo.owner,

@@ -1,0 +1,7 @@
+name: Rando (local)
+variables:
+  - name: baseUrl
+    value: http://localhost:4000
+  - secret: true
+    name: authToken
+    disabled: true

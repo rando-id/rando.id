@@ -1,0 +1,34 @@
+opencollection: 1.0.0
+
+info:
+  name: Rando API
+  version: "0.1.1"
+
+request:
+  variables:
+    - name: baseUrl
+      value: https://api.rando.id
+  scripts:
+    - type: before-request
+      code: |-
+        // Vercel Protection Bypass header. Lets CI reach preview deploys
+        // that Vercel's Deployment Protection would otherwise 302 to
+        // vercel.com/sso-api on every request. The `vercelBypass` env var
+        // is populated from VERCEL_AUTOMATION_BYPASS_SECRET in CI; locally
+        // it's empty and the empty-value header is a no-op (localhost
+        // ignores it; Vercel ignores empty bypass values). See
+        // .notes/archive/ci-vercel-protection-bypass.spec.md.
+        const bypass = bru.getEnvVar('vercelBypass') || bru.getVar('vercelBypass') || '';
+        if (bypass) {
+          req.setHeader('x-vercel-protection-bypass', bypass);
+        }
+
+docs:
+  content: Auto-generated from the ts-rest contract in @rando/api-client. Edit the contract, not this output.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

@@ -1,17 +1,13 @@
 #!/usr/bin/env node
-// Lint the live `/v1/openapi.json` spec via `postman api lint`.
+// Lint the live `/v1/openapi.json` spec with Spectral and the repo's own ruleset (`.spectral.yaml`).
 //
-// Two wrinkles `postman api lint` has that this script papers over:
-//   1. It only accepts local file paths or Postman API IDs — not URLs.
-//      We fetch the spec to a temp file first.
-//   2. It fetches rulesets from Postman cloud and needs an active
-//      login session. We re-authenticate with `POSTMAN_API_KEY` on
-//      every run (idempotent — login overwrites the cached token).
+// Spectral reads a local file, not a URL, so this script fetches the spec to a temp file first (sending Vercel's
+// Protection Bypass header when `VERCEL_AUTOMATION_BYPASS_SECRET` is set).
 //
 // Usage:
 //   pnpm spec:lint                                       # local API on port 4000
-//   SPEC_URL=https://staging-api.rando-id.dev pnpm spec:lint
-//   SPEC_PATH=./postman/snapshot.json pnpm spec:lint     # skip fetch, lint a file directly
+//   SPEC_URL=https://api.preview.rando-id.dev/v1/openapi.json pnpm spec:lint
+//   SPEC_PATH=./snapshot.json pnpm spec:lint             # skip fetch, lint a file directly
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
@@ -25,40 +21,19 @@ loadDotEnv(resolve(process.cwd(), ".env"));
 
 const SPEC_PATH = process.env.SPEC_PATH;
 const SPEC_URL = process.env.SPEC_URL ?? "http://localhost:4000/v1/openapi.json";
-const POSTMAN_API_KEY = process.env.POSTMAN_API_KEY;
-
-if (!POSTMAN_API_KEY) {
-	console.error("✗ POSTMAN_API_KEY not set. `postman api lint` needs to authenticate to fetch the ruleset.");
-	console.error("  Sync it from 1Password: `rando secrets sync`");
-	process.exit(1);
-}
-
-// Refresh the login session token. Idempotent — login overwrites
-// whatever's cached. Only runs once per spec-lint invocation, so the
-// cost is one HTTP round-trip.
-// `pnpm exec` resolves the local binary through the workspace dep graph;
-// `npx` would auto-download if the local install were missing, which is a
-// supply-chain risk we don't want for a spec-lint hot path.
-const login = spawnSync("pnpm", ["exec", "postman", "login", "--with-api-key", POSTMAN_API_KEY], {
-	stdio: ["ignore", "ignore", "inherit"],
-});
-if (login.status !== 0) {
-	console.error("✗ `postman login` failed — see stderr above.");
-	process.exit(login.status ?? 1);
-}
 
 async function resolveSpec() {
 	if (SPEC_PATH) {
 		return { path: SPEC_PATH, cleanup: () => {} };
 	}
 	// Pass Vercel's Protection Bypass header when the env var is set
-	// (CI flow loads it from the staging 1Password Environment). Without
+	// (CI flow loads it from the preview 1Password Environment). Without
 	// this, fetching from a preview URL gets 302'd to vercel.com/sso-api
 	// and the spec content is the SSO HTML page, not JSON.
 	// docs/wiki/specifications/ci-vercel-protection-bypass.spec.md.
 	//
 	// SECURITY: the response body is untrusted network data and we're
-	// about to hand it to `postman api lint`, which reads it as a spec
+	// about to hand it to Spectral, which reads it as a spec
 	// file. CodeQL's "Network data written to file" rule flags any flow
 	// from `fetch().text()` → `writeFileSync`. The path is already safe
 	// (`mkdtempSync` random dir + hardcoded `openapi.json` — no user-
@@ -142,9 +117,15 @@ async function resolveSpec() {
 
 const { path, cleanup } = await resolveSpec();
 try {
-	const result = spawnSync("pnpm", ["exec", "postman", "api", "lint", path, "--fail-severity", "error"], {
-		stdio: "inherit",
-	});
+	// `pnpm exec` resolves the local binary through the workspace dep graph; `npx` would auto-download if the local
+	// install were missing, which is a supply-chain risk we don't want for a spec-lint hot path.
+	const result = spawnSync(
+		"pnpm",
+		["exec", "spectral", "lint", "--ruleset", ".spectral.yaml", "--fail-severity", "error", path],
+		{
+			stdio: "inherit",
+		}
+	);
 	process.exit(result.status ?? 1);
 } finally {
 	cleanup();

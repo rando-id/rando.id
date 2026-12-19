@@ -6,7 +6,7 @@ end, which `holocron sync agents` keeps current. Where the two differ, the organ
 
 ## Code patterns
 
-- **Adapter pattern for any 3rd-party service.** `domain/X.ts` (interface) + `adapters/X.ts` (impl) + register in the `Adapters` factory in `packages/cli/src/config.ts`. Applies to vendor APIs/CLIs (Vercel, Neon, Clerk, 1P, GitHub, Postman). Skip for pure utility libs (zod, lodash) where the swap risk is essentially zero.
+- **Adapter pattern for any 3rd-party service.** `domain/X.ts` (interface) + `adapters/X.ts` (impl) + register in the `Adapters` factory in `packages/cli/src/config.ts`. Applies to vendor APIs/CLIs (Vercel, Neon, Clerk, 1P, GitHub). Skip for pure utility libs (zod, lodash) where the swap risk is essentially zero.
 - **Soft-skip over hard-fail when a dependency is missing or optional.** The orchestrator never blocks on auth issues, missing `.env.example`, or missing 1P keys — it emits a note and continues so the rest of the pipeline still runs.
 - **Idempotent orchestrator steps.** Check-then-create, treat "already exists" / 409 as success, never blow up on re-runs.
 - **`.env.example` is the per-context contract.** The keys an app declares in its `.env.example` determine what gets synced from 1P locally AND what gets pushed to Vercel for that app's deploy. No hardcoded variable lists.
@@ -28,7 +28,7 @@ end, which `holocron sync agents` keeps current. Where the two differ, the organ
   requests** (`Closes #N` / `Refs #N`); skip it for typo fixes and one-line copy changes. Start with
   `holocron start work <issue>` and finish with `holocron close work <issue>`. Issues live on GitHub (Jira is gone).
 - **Prefer automation.** If something must stay manual, document it in `.github/MAINTAINING.md` / `.github/CONTRIBUTING.md` AND consider adding it to Holocron (`theholocron/holocron`) next time, which is where repo automation lives.
-- **API changes → `pnpm rando api postman sync` after editing the OpenAPI spec.** The Postman collection mirrors the spec.
+- **API changes → update `apps/api/requests/rando-api.collection.json` (or edit the requests in Bruno) and run `pnpm holocron sync requests`.** The `.bruno/` workspace and the request files stay in step; `pnpm api:test` runs them with the Bruno CLI.
 
 ## Quality
 

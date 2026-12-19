@@ -121,7 +121,7 @@ rando secrets sync   # pull every configured var from the local 1P env into .env
 ### Convention
 
 Each variable inside an Environment is named exactly as the env var
-name — `NEON_API_KEY`, `VERCEL_TOKEN`, `POSTMAN_API_KEY`, etc. No
+name — `NEON_API_KEY`, `VERCEL_TOKEN`, etc. No
 titles, no fields, just `KEY = value` pairs. Adding a new env var
 means adding a new variable with that name to whichever Environment(s)
 need it, via either the 1Password desktop app (Developer →
@@ -294,62 +294,51 @@ tunnel itself lives in [MAINTAINING.md](./MAINTAINING.md#cloudflare).
 6. Restart the API dev server
 7. From the webhook endpoint page → **Send Event** → `user.updated` → pick a test user → send. The API terminal should log `POST /v1/webhooks/clerk 200`.
 
-## API testing — Postman CLI
+## API testing — Bruno
 
-The canonical API test loop is **collection-as-code**: the Postman
-collection JSON lives at `postman/rando-api.postman_collection.json`
-with hand-authored `pm.test()` assertions, run by the official
-Postman CLI (locally + in CI) and mirrored to Postman desktop (for
-UI exploration).
+The canonical API test loop is **collection-as-code**: the requests and
+their assertions live in `apps/api/requests/rando-api.collection.json`
+(with one `rando-api.environment.<name>.json` per environment beside
+it), and the committed `.bruno/` workspace is generated from them by
+`holocron sync requests`. The Bruno CLI (`bru run`) runs the workspace's
+collection locally and in CI; Bruno desktop opens the same folder
+(**Open Workspace**, pick `.bruno`) for exploring and editing.
 
 ```bash
 # Run tests against your local API:
 pnpm --filter @rando/api dev      # terminal 1
 pnpm api:test                     # terminal 2
 
-# Hit a deployed env:
-BASE_URL=https://staging-api.rando-id.dev pnpm api:test
+# Hit a deployed env (the preview of `main`):
+BASE_URL=https://api.preview.rando-id.dev API_ENV="Rando (preview)" pnpm api:test
 
 # Inject 1Password secrets (when authed tests land):
-op run --env-file=postman/.op.env -- pnpm api:test
+op run --env-file=apps/api/requests/.op.env -- pnpm api:test
 
-# Mirror the local collection to your Postman workspace. Also pushes
-# the OpenAPI spec into Postman's Spec Hub (the spec-shaped sidebar
-# view, separate from the collection) so docs/governance stay anchored
-# to the contract. Spec Hub works on the Postman Free tier.
-rando api postman sync
-
-# Push only the spec (skip the collection half). Default --target is
-# `spec` (Spec Hub). Use --target api to push to the API Builder
-# entity instead (paid feature; returns "upgrade required" on Free).
-rando api postman push-spec
-rando api postman push-spec --target api      # paid-tier API Builder push
-
-# Regenerate the collection skeleton from the OpenAPI spec.
-# IMPORTANT: refuses to overwrite without --force — generate to a
-# temp path first and merge changes manually so hand-authored tests
-# aren't wiped.
-rando api postman generate --out /tmp/new-collection.json
-diff postman/rando-api.postman_collection.json /tmp/new-collection.json
+# After editing the request files, regenerate the workspace; after
+# editing in Bruno, the same command writes the change back to the
+# request files. A change on both sides is a conflict: it asks you to
+# choose with --prefer source|workspace.
+pnpm holocron sync requests
+pnpm holocron sync requests --check   # CI-style: exit 1 unless in step
 ```
 
 ### Spec linting
 
-Two lints, by design:
+Two lints, by design, both Spectral with the rules in `.spectral.yaml`:
 
 ```bash
-# Static (offline) — renders the spec from the contract, runs Spectral
-# with the rules in `.spectral.yaml`. No dev server, no network.
-# Enforces Rando-specific rules: every operation tagged + has a
-# summary, every 4xx/5xx response uses $ref to components.responses,
-# bearerAuth declared. Gated on the `api` aggregate in spec-lint.yml.
+# Static (offline) — renders the spec from the contract. No dev
+# server, no network. Enforces Rando-specific rules: every operation
+# tagged + has a summary, every 4xx/5xx response uses $ref to
+# components.responses, bearerAuth declared. Gated on the `api`
+# aggregate in spec-lint.yml.
 pnpm spec:lint:static
 
-# Live (against a running API) — runs `postman api lint` against the
-# served /v1/openapi.json. Uses Postman Cloud's OWASP / OAS ruleset.
-# Catches things Spectral's defaults don't (security best-practices,
-# governance rules from Postman). Gated on preview-deploy readiness in
-# integration-tests.yml; locally requires the dev server.
+# Live (against a running API) — fetches the served /v1/openapi.json
+# (sending Vercel's bypass header when VERCEL_AUTOMATION_BYPASS_SECRET
+# is set) and lints it with the same ruleset. Gated on preview-deploy
+# readiness in integration-tests.yml; locally requires the dev server.
 pnpm spec:lint
 ```
 
@@ -403,7 +392,7 @@ or close the PR.
 
 - Any UI change you want to view in a browser before merge.
 - API contract changes you want to exercise from a real preview URL
-  (Postman runs against the labeled PR's preview, not staging).
+  (the integration tests run against the preview of `main`, not the PR's own).
 - Dependency bumps with runtime risk — tamagui / next / react /
   clerk majors are the usual suspects (see
   [`.notes/ci-dependabot-triage.md`](../.notes/ci-dependabot-triage.md)).

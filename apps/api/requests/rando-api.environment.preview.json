@@ -1,9 +1,9 @@
 {
-  "name": "Rando — staging",
+  "name": "Rando (preview)",
   "values": [
     {
       "key": "baseUrl",
-      "value": "https://staging-api.rando-id.dev",
+      "value": "https://api.preview.rando-id.dev",
       "enabled": true,
       "type": "default"
     },

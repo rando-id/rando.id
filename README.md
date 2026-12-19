@@ -154,7 +154,7 @@ The full spec is auto-generated at `/v1/openapi.json` (zero drift — see [`pack
 
 - **PowerSync**: package stub only. Service + client setup is TODO ([#27](https://github.com/rando-id/rando.id/issues/27)).
 - **Sentry / PostHog**: event names defined, init not wired into apps yet ([#41](https://github.com/rando-id/rando.id/issues/41)).
-- **Postman collection sync**: CLI side is wired — `rando api postman sync` pushes the OpenAPI spec into a Postman workspace for UI exploration. The canonical test loop lives in [`postman/rando-api.postman_collection.json`](./postman/rando-api.postman_collection.json) (collection-as-code) — regenerate via `rando api postman generate`, hand-author `pm.test()` assertions, then run via `pnpm api:test` locally or wait for `.github/workflows/integration-tests.yml` to run it against the PR's preview URL on every push.
+- **API requests (Bruno)**: the canonical test loop is collection-as-code. The requests live in [`apps/api/requests/rando-api.collection.json`](./apps/api/requests/rando-api.collection.json) and the committed [`.bruno/`](./.bruno) workspace (open it in Bruno with **Open Workspace**) is kept in step with them by `holocron sync requests`. Run them with `pnpm api:test` locally, or let `.github/workflows/integration-tests.yml` run them against the preview of `main` (`https://api.preview.rando-id.dev`).
 - **Storybook + Playwright + CI**: not started.
 
 See [specs/apps.md](./specs/apps.md) §5 for the phased feature plan.

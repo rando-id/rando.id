@@ -196,7 +196,7 @@ QR payload is a signed `https://rando.id/v/<token>` URL. Scanning navigates to t
 
 ### Versioning
 
-- API: URL-based (`/v1`, `/v2`). OpenAPI spec generated from route definitions; Postman collection generated from OpenAPI.
+- API: URL-based (`/v1`, `/v2`). OpenAPI spec generated from route definitions; the request collection (Bruno) lives in `apps/api/requests/`.
 - DB: Drizzle migrations checked into `packages/db/migrations`. CI fails if migration plan is non-additive on a release branch.
 - Apps: SemVer at package level; deploy artifacts tagged with git SHA + version.
 

@@ -1,0 +1,34 @@
+info:
+  name: Add a contact to a list
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1/lists/:id/members"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: <string>
+      type: path
+      description: "(Required) "
+  body:
+    type: json
+    data: |-
+      {
+        "contactId": "<uuid>"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Idempotent — `added=false` covers both "already a member" and "list/contact not owned by user". Caller decides whether to show a toast.

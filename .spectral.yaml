@@ -1,9 +1,8 @@
 # Spectral ruleset for the Rando OpenAPI spec.
 #
 # Run via `pnpm spec:lint:static` (static, no dev server) or as part
-# of CI in `spec-lint.yml`. The deeper `pnpm spec:lint` runs Postman
-# Cloud's ruleset against the preview URL — this file is what
-# guarantees Rando-specific conventions stay enforced offline.
+# of CI in `spec-lint.yml`. `pnpm spec:lint` runs this same ruleset against
+# the live spec of the preview URL.
 #
 # `spectral:oas` extends the bundled OAS ruleset (operationId required,
 # info-contact / info-license recommended, no $ref siblings, etc.).
@@ -43,7 +42,7 @@ rules:
         min: 1
 
   rando-operation-must-have-summary:
-    description: "Every operation's contract entry must declare a summary — it shows up as the request name in Postman, Swagger UI, etc."
+    description: "Every operation's contract entry must declare a summary — it shows up as the request name in Bruno, Swagger UI, etc."
     message: "{{path}} {{property}} has no summary — add it in packages/api-client/src/contract.ts."
     severity: error
     given: "$.paths[*][get,post,put,patch,delete]"

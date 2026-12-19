@@ -1,0 +1,43 @@
+info:
+  name: Create a contact + location + first interaction in one tx
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1/contacts"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "location": {
+          "lat": "<number>",
+          "lng": "<number>",
+          "name": "<string>",
+          "address": "<string>"
+        },
+        "firstName": "<string>",
+        "lastName": "<string>",
+        "company": "<string>",
+        "notes": "<string>",
+        "favorite": "<boolean>",
+        "interaction": {
+          "metAt": "<dateTime>",
+          "notes": "<string>"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: "Compound endpoint: creates the location (with 50m PostGIS dedup), the contact, and the first interaction in a single DB transaction. At least one of firstName/lastName/company is required."

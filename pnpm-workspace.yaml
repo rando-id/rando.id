@@ -29,6 +29,8 @@ catalog:
   # Held on the 22 line: .nvmrc and every engines field say Node 22, and
   # @types/node must match the runtime's API surface (26 is the latest).
   "@types/node": ^22.20.8
+  # The Bruno CLI (`bru run`): the integration tests' runner (`pnpm api:test`).
+  "@usebruno/cli": ^4.4.0
   tsx: ^4.23.16
 
   # Vite — the bundler vitest 5 and @vitejs/plugin-react 6 run on (vite 8). Each
