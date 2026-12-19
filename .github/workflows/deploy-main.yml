@@ -86,6 +86,9 @@ jobs:
     timeout-minutes: 45
     env:
       VERCEL_TOKEN: ${{ secrets.HOLOCRON_VERCEL_TOKEN || secrets.VERCEL_TOKEN }}
+      # The value of the secret `migrate-secret` names; `holocron deploy` gives it to an app's `migrate` command under the
+      # variable that app names, and to nothing else. Empty when no secret is named.
+      HOLOCRON_MIGRATE_VALUE: ${{ secrets['DATABASE_URL'] }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         name: Checkout repository

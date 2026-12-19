@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"preview\" ]; then pnpm --filter @rando/db db:migrate; fi && pnpm build",
   "git": {
     "deploymentEnabled": {
       "main": false,
