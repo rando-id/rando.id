@@ -6,10 +6,9 @@ import { compose, withCapabilities } from "@theholocron/cli/presets";
 
 const { withMonorepo, withNode, withTypecheck } = withCapabilities;
 
-// Rando on Holocron, step 1 (epic #470, step #471): this file says what `rando.config.json` says, in Holocron's terms,
-// and changes nothing that runs. `pnpm rando ...`, the workflows and the deploys are untouched; each later step
-// replaces one of them and this file grows with it (#472 conventions, #473 CI, #474 secrets, #475 deploy, #476 the
-// deletions). `rando.config.json` stays until step 6.
+// Rando on Holocron (epic #470): this file says how Rando is built, checked, released and deployed. It replaced
+// `rando.config.json` and the `rando` commands that read it; what is left of `rando` is a few verb-first helpers
+// (`cli/`).
 //
 // The preset gives the GitHub source, CI and issues providers (Rando's `status:in-progress` and `status:in-review`
 // labels are the ones it already names), strict protection on `main`, and the standard task set. The tasks are left
@@ -212,7 +211,7 @@ export default defineConfig({
 		environments: "github",
 		// Coverage goes to Codecov (not GitHub Code Quality): `codecov.yml` and the `test:unit` upload read this.
 		coverage: ["codecov", { requiredStatuses: ["codecov/patch"] }],
-		// `rando.config.json`: `dns.kind` and `tunnel.kind` are `cloudflare`, the tunnel is named `rando-dev`.
+		// DNS and the `rando-dev` tunnel are on Cloudflare.
 		dns: "cloudflare",
 		tunnels: "cloudflare",
 		// The app signs in with Clerk. `db` is Neon (`rando-db`, in the Vercel: rando organization), connected to

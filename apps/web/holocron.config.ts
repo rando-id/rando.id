@@ -22,7 +22,7 @@ export default defineConfig({
 		credentials: ["1password"],
 		vault: ["1password", { layer: "prod" }],
 		// The Vercel project is `rando-web`, named by `project` because the app's folder is `web`; the web app is the
-		// production apex (`prodApex` in `rando.config.json`), so its production host is `rando.id`. `source: "git"`
+		// production apex, so its production host is `rando.id`. `source: "git"`
 		// (#577): Vercel builds this app from the commit.
 		deployment: [
 			"vercel",
