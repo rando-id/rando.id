@@ -33,7 +33,8 @@
           "path": ["v1", "health"],
           "host": ["{{baseUrl}}"],
           "query": [],
-          "variable": []
+          "variable": [],
+          "raw": "{{baseUrl}}/v1/health"
         },
         "header": [
           {
@@ -124,7 +125,8 @@
               "value": "date_added"
             }
           ],
-          "variable": []
+          "variable": [],
+          "raw": "{{baseUrl}}/v1/contacts"
         },
         "header": [
           {
@@ -169,7 +171,8 @@
           "path": ["v1", "contacts"],
           "host": ["{{baseUrl}}"],
           "query": [],
-          "variable": []
+          "variable": [],
+          "raw": "{{baseUrl}}/v1/contacts"
         },
         "header": [
           {
@@ -232,7 +235,8 @@
                 "type": "text/plain"
               }
             }
-          ]
+          ],
+          "raw": "{{baseUrl}}/v1/contacts/:id"
         },
         "header": [
           {
@@ -282,7 +286,8 @@
                 "type": "text/plain"
               }
             }
-          ]
+          ],
+          "raw": "{{baseUrl}}/v1/contacts/:id"
         },
         "header": [
           {
@@ -324,7 +329,8 @@
           "path": ["v1", "lists"],
           "host": ["{{baseUrl}}"],
           "query": [],
-          "variable": []
+          "variable": [],
+          "raw": "{{baseUrl}}/v1/lists"
         },
         "header": [
           {
@@ -366,7 +372,8 @@
           "path": ["v1", "lists"],
           "host": ["{{baseUrl}}"],
           "query": [],
-          "variable": []
+          "variable": [],
+          "raw": "{{baseUrl}}/v1/lists"
         },
         "header": [
           {
@@ -429,7 +436,8 @@
                 "type": "text/plain"
               }
             }
-          ]
+          ],
+          "raw": "{{baseUrl}}/v1/lists/:id"
         },
         "header": [
           {
@@ -466,7 +474,8 @@
                 "type": "text/plain"
               }
             }
-          ]
+          ],
+          "raw": "{{baseUrl}}/v1/lists/:id"
         },
         "header": [
           {
@@ -516,7 +525,8 @@
                 "type": "text/plain"
               }
             }
-          ]
+          ],
+          "raw": "{{baseUrl}}/v1/lists/:id"
         },
         "header": [
           {
@@ -569,7 +579,8 @@
                 "type": "text/plain"
               }
             }
-          ]
+          ],
+          "raw": "{{baseUrl}}/v1/lists/:id/members"
         },
         "header": [
           {
@@ -629,7 +640,8 @@
                 "type": "text/plain"
               }
             }
-          ]
+          ],
+          "raw": "{{baseUrl}}/v1/lists/:id/members/:contactId"
         },
         "header": [
           {
@@ -660,7 +672,6 @@
       }
     }
   ],
-
   "variable": [
     {
       "key": "baseUrl",

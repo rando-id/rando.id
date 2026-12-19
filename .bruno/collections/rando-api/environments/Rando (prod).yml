@@ -1,0 +1,7 @@
+name: Rando (prod)
+variables:
+  - name: baseUrl
+    value: https://api.rando.id
+  - secret: true
+    name: authToken
+    disabled: true

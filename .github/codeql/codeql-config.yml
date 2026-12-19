@@ -12,7 +12,7 @@ name: "Rando CodeQL config"
 #   • The destination path is hardcoded: `mkdtempSync(...) + 'openapi.json'`
 #     — no user-controlled path component, so the rule's stated concern
 #     (arbitrary file upload to attacker-chosen paths) doesn't apply.
-#   • The content is treated as DATA by `postman api lint`, never executed,
+#   • The content is treated as DATA by Spectral, never executed,
 #     and the file is deleted in the `finally` block immediately after.
 #   • We additionally validate Content-Type + JSON.parse + round-trip
 #     re-serialize before writing (see the file's header SECURITY block).

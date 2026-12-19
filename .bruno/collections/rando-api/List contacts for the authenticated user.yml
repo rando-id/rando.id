@@ -1,0 +1,50 @@
+info:
+  name: List contacts for the authenticated user
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1/contacts"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: near
+      value: <string>
+      type: query
+    - name: favorites
+      value: <string>
+      type: query
+    - name: list
+      value: <string>
+      type: query
+    - name: q
+      value: <string>
+      type: query
+    - name: sort
+      value: date_added
+      type: query
+      description: " (This can only be one of distance,last_name,date_added,date_updated)"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        test('rejects unauthenticated requests', () => {
+          // 404 currently accepted because the ts-rest handler
+          // does not propagate the 401 Response thrown by
+          // requireCurrentUser — see #63. Tighten to [401, 403]
+          // once that's fixed.
+          expect(res.getStatus()).to.be.oneOf([401, 403, 404]);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Returns contacts sorted by distance from `near` (lat,lng) when provided, otherwise alphabetically by last name. Supports filtering by favorites, list membership, and a free-text query.

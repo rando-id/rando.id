@@ -1,9 +1,9 @@
 {
-  "name": "Rando — prod",
+  "name": "Rando (local)",
   "values": [
     {
       "key": "baseUrl",
-      "value": "https://api.rando.id",
+      "value": "http://localhost:4000",
       "enabled": true,
       "type": "default"
     },

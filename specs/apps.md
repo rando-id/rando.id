@@ -39,7 +39,7 @@ A contacts application organized by **location**, not by name. The friction of c
 
 ## 3. Proposed monorepo layout
 
-```
+```text
 rando/
 ├── apps/
 │   ├── web/            # Next.js — main user-facing web app
@@ -64,7 +64,7 @@ rando/
 
 ## 4. Data model (v1 sketch)
 
-```
+```text
 users
   id, clerk_id, display_name, avatar_kind, avatar_value,
   subscription_tier ('free' | 'pro'), created_at, updated_at
@@ -196,7 +196,7 @@ QR payload is a signed `https://rando.id/v/<token>` URL. Scanning navigates to t
 
 ### Versioning
 
-- API: URL-based (`/v1`, `/v2`). OpenAPI spec generated from route definitions; Postman collection generated from OpenAPI.
+- API: URL-based (`/v1`, `/v2`). OpenAPI spec generated from route definitions; the request collection (Bruno) lives in `apps/api/requests/`.
 - DB: Drizzle migrations checked into `packages/db/migrations`. CI fails if migration plan is non-additive on a release branch.
 - Apps: SemVer at package level; deploy artifacts tagged with git SHA + version.
 

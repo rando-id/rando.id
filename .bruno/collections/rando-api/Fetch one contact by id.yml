@@ -1,0 +1,29 @@
+info:
+  name: Fetch one contact by id
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1/contacts/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: near
+      value: <string>
+      type: query
+    - name: id
+      value: <string>
+      type: path
+      description: "(Required) "
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Owner-scoped — returns 404 if the contact does not exist OR is owned by a different user.

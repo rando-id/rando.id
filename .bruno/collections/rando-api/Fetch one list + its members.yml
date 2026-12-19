@@ -1,0 +1,29 @@
+info:
+  name: Fetch one list + its members
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1/lists/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: near
+      value: <string>
+      type: query
+    - name: id
+      value: <string>
+      type: path
+      description: "(Required) "
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Owner-scoped. Members are returned as ContactListItem rows, distance-sorted from `near` when provided.

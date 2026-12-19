@@ -6,13 +6,13 @@ end, which `holocron sync agents` keeps current. Where the two differ, the organ
 
 ## Code patterns
 
-- **Adapter pattern for any 3rd-party service.** `domain/X.ts` (interface) + `adapters/X.ts` (impl) + register in the `Adapters` factory in `packages/cli/src/config.ts`. Applies to vendor APIs/CLIs (Vercel, Neon, Clerk, 1P, GitHub, Postman). Skip for pure utility libs (zod, lodash) where the swap risk is essentially zero.
+- **Adapter pattern for any 3rd-party service.** `domain/X.ts` (interface) + `adapters/X.ts` (impl) + register in the `Adapters` factory in `packages/cli/src/config.ts`. Applies to vendor APIs/CLIs (Vercel, Neon, Clerk, 1P, GitHub). Skip for pure utility libs (zod, lodash) where the swap risk is essentially zero.
 - **Soft-skip over hard-fail when a dependency is missing or optional.** The orchestrator never blocks on auth issues, missing `.env.example`, or missing 1P keys — it emits a note and continues so the rest of the pipeline still runs.
 - **Idempotent orchestrator steps.** Check-then-create, treat "already exists" / 409 as success, never blow up on re-runs.
 - **`.env.example` is the per-context contract.** The keys an app declares in its `.env.example` determine what gets synced from 1P locally AND what gets pushed to Vercel for that app's deploy. No hardcoded variable lists.
 - **Future: centralize fetch in a single `packages/clients` package.** Not built yet — direction only. Today's `packages/cli/src/adapters/*` and `packages/api-client/*` should converge there. See `.notes/tech-clients-monorepo.spec.md` for the phased plan (in-repo first, then extract to `@theholocron/clients-*`). When writing new fetch code, ask whether it belongs in the central package first; if you build it elsewhere, leave a comment noting the eventual move.
 
-## Workflow
+## Working in this repository
 
 - **Discuss → spec → issue.** Non-trivial decisions (library choice, approach, infra option) get a spec before any
   code, one topic per file, named with a category prefix (`tech-` vendor, library or framework; `tool-` developer, AI or
@@ -28,12 +28,12 @@ end, which `holocron sync agents` keeps current. Where the two differ, the organ
   requests** (`Closes #N` / `Refs #N`); skip it for typo fixes and one-line copy changes. Start with
   `holocron start work <issue>` and finish with `holocron close work <issue>`. Issues live on GitHub (Jira is gone).
 - **Prefer automation.** If something must stay manual, document it in `.github/MAINTAINING.md` / `.github/CONTRIBUTING.md` AND consider adding it to Holocron (`theholocron/holocron`) next time, which is where repo automation lives.
-- **API changes → `pnpm rando api postman sync` after editing the OpenAPI spec.** The Postman collection mirrors the spec.
+- **API changes → update `apps/api/requests/rando-api.collection.json` (or edit the requests in Bruno) and run `pnpm holocron sync requests`.** The `.bruno/` workspace and the request files stay in step; `pnpm api:test` runs them with the Bruno CLI.
 
 ## Quality
 
 - **Run lint + typecheck + tests-with-coverage before declaring work done OR drafting a commit message.** This is non-negotiable — CI runs the same checks and finding out from a failed CI run after pushing wastes a round trip. The canonical form is:
-  ```
+  ```text
   pnpm typecheck && pnpm lint:code && pnpm test:unit
   ```
   **Use `test:unit`.** It runs `vitest run --coverage` in each package, so it enforces the per-package thresholds in each vitest config; CI runs `pnpm test:unit` (via the generated `test-unit.yml`, which uploads coverage to Codecov). The root `pnpm test` is an alias for it. All three commands go through Turbo at the workspace root, which only re-runs affected packages (cache hits for everything else). Lint + typecheck + tests are NOT all wired as per-package scripts — only some packages have a `lint:code` script — so `pnpm --filter <pkg> lint:code` may error with "no script". Root-level is the safe default. For test files with `vi.fn(async () => ...)`, explicitly type the mock signature (`vi.fn(async (_a: X, _b?: Y) => ...)`) — implicit 0-arg inference breaks `.mock.calls[i][n]` access and tsc only catches it at typecheck time, not at `vitest run`. **Failing local checks (including coverage thresholds) = not done. Do not announce success, do not draft a commit message, until everything is green.**

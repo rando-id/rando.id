@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "pairs": [
+    {
+      "kind": "collection",
+      "source": "apps/api/requests/rando-api.collection.json",
+      "workspace": "collections/rando-api",
+      "sourceHash": "cc6162fac884edb23e5cb5f4aa55a418e1461d0a0d335582e0ce593b2ed3213a",
+      "workspaceHash": "18c70a8cc1e79d889d4bd86fb808680532339dfb633c7e2380cdb45081ed1632"
+    },
+    {
+      "kind": "environment",
+      "source": "apps/api/requests/rando-api.environment.local.json",
+      "workspace": "collections/rando-api/environments/Rando (local).yml",
+      "sourceHash": "c87167322538e94cd8eb4c56c407a1569633889f805abeb28e0b6d887b698872",
+      "workspaceHash": "0072920d04a016e9439e8f63cb3a8f1d4d79540abcfd982e95f24ed62f7cedd4"
+    },
+    {
+      "kind": "environment",
+      "source": "apps/api/requests/rando-api.environment.preview.json",
+      "workspace": "collections/rando-api/environments/Rando (preview).yml",
+      "sourceHash": "4da8d3b846193dcf4d385ba2327c61aa2e18ff2d666cf663359cf78a93500d65",
+      "workspaceHash": "58dfbb9c37ecce0b22f2d1d476aa8f6497f224d872c3e142a310f896cbeef753"
+    },
+    {
+      "kind": "environment",
+      "source": "apps/api/requests/rando-api.environment.prod.json",
+      "workspace": "collections/rando-api/environments/Rando (prod).yml",
+      "sourceHash": "55a768e8b4fbe6279dcd0d8bf7d917fdb2c779ce4418d2df00364613938a0c82",
+      "workspaceHash": "feff7770919c82360c30b1d70552f2a534411f3b9086caa8740a2b6be47a6eeb"
+    }
+  ]
+}

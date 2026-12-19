@@ -219,17 +219,18 @@ export default defineConfig({
 		// `rando-api` through the Vercel integration, which owns `DATABASE_URL` in Production and Preview.
 		auth: "clerk",
 		storage: ["neon", { projectId: "bitter-dream-20190050" }],
-		// `testing.api` is still Postman until step 6 (#470), but Holocron's `tooling` is Bruno: files only, no token, no
-		// network. `holocron export requests` converts the committed Postman v2.1 collection and environments, which
-		// `api:test` (newman) and `rando api postman sync` keep using.
+		// The API's requests are Bruno's: `holocron sync requests` keeps the committed `.bruno/` workspace in step with the
+		// request files beside the API (`apps/api/requests/`), files only, no token, no network. `pnpm api:test` runs the
+		// workspace's collection with the Bruno CLI against the `preview` environment (the preview of `main`).
 		tooling: [
 			"bruno",
 			{
-				collectionFiles: ["postman/rando-api.postman_collection.json"],
+				workspaceName: "Rando",
+				collectionFiles: ["apps/api/requests/rando-api.collection.json"],
 				envFiles: [
-					"postman/environments/local.postman_environment.json",
-					"postman/environments/staging.postman_environment.json",
-					"postman/environments/prod.postman_environment.json",
+					"apps/api/requests/rando-api.environment.local.json",
+					"apps/api/requests/rando-api.environment.preview.json",
+					"apps/api/requests/rando-api.environment.prod.json",
 				],
 			},
 		],
