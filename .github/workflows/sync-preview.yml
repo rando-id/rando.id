@@ -1,0 +1,52 @@
+# HAND-MAINTAINED: Keeps the `preview` branch level with `main`. No Holocron task does this.
+name: Sync preview
+
+# The stable preview hosts (`web|api|admin.preview.rando-id.dev`) are Vercel domains assigned to the git branch `preview`
+# (`branchDomains` in each app's `holocron.config.ts`). Vercel refuses a branch domain on the Production Branch (`main`) and on a
+# branch that does not exist, so `preview` follows `main`: `deploy-main` deploys each push to `main` labelled with it
+# (Holocron #3378), and this workflow moves the branch itself. Nobody pushes to `preview`; it holds nothing of its own.
+#
+# Fast-forward only: if `preview` has diverged the push fails and says so. Recover with `force: true` from the Actions tab.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force-push main onto preview (overwrites divergent commits)"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  # Back-to-back merges to `main` must not race; the running sync always finishes, and the newest pending one is a superset.
+  group: sync-preview
+  cancel-in-progress: false
+
+jobs:
+  fast-forward:
+    name: Fast-forward preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The fast-forward needs the ancestry; the default shallow clone would refuse it.
+          fetch-depth: 0
+
+      - name: Push main to preview
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -e
+          if [ "$FORCE" = "true" ]; then
+            echo "::warning::Force-push requested: preview will be overwritten whether or not it diverged."
+            git push --force origin HEAD:refs/heads/preview
+          elif ! git push origin HEAD:refs/heads/preview 2>&1; then
+            echo "::error title=preview sync failed::The fast-forward push to preview was refused, so preview has diverged from main. Inspect git log origin/main..origin/preview; if those commits are stale, run this workflow again with force=true."
+            exit 1
+          fi
+          echo "preview now matches main at $(git rev-parse HEAD)"

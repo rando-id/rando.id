@@ -30,8 +30,8 @@ export default defineConfig({
 				teamId: "team_3Wcj4noSXN4b5ua9KleHrnV1",
 				project: "rando-admin",
 				domain: "admin.rando.id",
-				// The preview of `main` (what `deploy-main` builds, the old "staging"): a stable host assigned to the branch (#581).
-				branchDomains: [{ domain: "admin.preview.rando-id.dev", gitBranch: "main" }],
+				// The preview of `main` (what `deploy-main` builds, the old "staging"): a stable host assigned to the `preview` branch, which `sync-preview.yml` keeps level with `main` (Vercel refuses a branch domain on `main`, the Production Branch, #581).
+				branchDomains: [{ domain: "admin.preview.rando-id.dev", gitBranch: "preview" }],
 				source: "git",
 			},
 		],
