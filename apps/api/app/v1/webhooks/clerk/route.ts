@@ -17,9 +17,10 @@ export async function POST(req: Request) {
 	}
 
 	const body = await req.text();
-	let verified: unknown;
 	try {
-		verified = new Webhook(secret).verify(body, {
+		// svix 2's `verify()` returns nothing (1.x returned the parsed payload), so the payload is read from the body it
+		// has just verified.
+		new Webhook(secret).verify(body, {
 			"svix-id": svixId,
 			"svix-timestamp": svixTimestamp,
 			"svix-signature": svixSignature,
@@ -28,7 +29,14 @@ export async function POST(req: Request) {
 		return new Response("invalid signature", { status: 401 });
 	}
 
-	const parsed = clerkWebhookSchema.safeParse(verified);
+	let payload: unknown;
+	try {
+		payload = JSON.parse(body);
+	} catch {
+		return new Response("invalid payload: not JSON", { status: 400 });
+	}
+
+	const parsed = clerkWebhookSchema.safeParse(payload);
 	if (!parsed.success) {
 		return new Response(`invalid payload: ${parsed.error.message}`, { status: 400 });
 	}
