@@ -137,13 +137,13 @@ export default defineConfig({
 	notifications: { workflow: false },
 	// Step 4 (#474, corrected in #488): the layers are `dev` (the standard development values), `local` (one person's
 	// overrides, read first), `ci`, `preview` and `prod`, each the 1Password Environment
-	// `rando-id/rando.id - <layer>` (`.github/MAINTAINING.md`, "1Password Environments"). `OP_SERVICE_ACCOUNT_TOKEN` and
-	// `HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN` are the GitHub secrets the workflows read, set by hand: it is how they reach 1Password, so no sync can write it.
+	// `rando-id/rando.id - <layer>` (`.github/MAINTAINING.md`, "1Password Environments"). `HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN` is
+	// the GitHub secret the workflows read, set by hand: it is how they reach 1Password, so no sync can write it.
 	//   `unusedTokens` (#529): tokens and Cloudflare permission checks Rando never uses, so `doctor tokens` and `doctor
 	//   secrets` show them as skipped, not failed. Rando writes repository secrets with the admin token, keeps issues and
 	//   CI on GitHub with it, deploys to Vercel and uses Cloudflare for DNS and tunnels only.
 	doctor: {
-		manualSecrets: ["OP_SERVICE_ACCOUNT_TOKEN", "HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN"],
+		manualSecrets: ["HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN"],
 		unusedTokens: {
 			HOLOCRON_READ_TOKEN: { reason: "the admin token reads what Rando needs" },
 			HOLOCRON_ISSUES_TOKEN: { reason: "the admin token handles Rando issues" },
@@ -176,7 +176,7 @@ export default defineConfig({
 		// for searching its fleet; `rando-id` defines none and has one repository, so there is nothing to sync (#540).
 		properties: { sync: false },
 		// The one repository secret `holocron sync secrets --env ci` writes (#574): the release job's token (#572), an admin's
-		// token that may bypass the ruleset to push the release commit. `OP_SERVICE_ACCOUNT_TOKEN` is set by hand (`doctor.manualSecrets`).
+		// token that may bypass the ruleset to push the release commit. `HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN` is set by hand (`doctor.manualSecrets`).
 		secrets: {
 			sync: [
 				{ layer: "ci", scope: "repo", keys: ["HOLOCRON_RELEASE_TOKEN", "HOLOCRON_DEPLOYMENTS_TOKEN"] },
