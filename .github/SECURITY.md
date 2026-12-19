@@ -3,8 +3,7 @@
 ## Supported Versions
 
 Rando is pre-1.0. Only the latest `main` is supported — security fixes
-land there, deploy to `rando.id`, and propagate to staging on the next
-merge.
+land there and deploy to `rando.id`.
 
 | Version | Supported          |
 | ------- | ------------------ |
