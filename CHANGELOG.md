@@ -1,3 +1,13 @@
+## [0.1.8](https://github.com/rando-id/rando.id/compare/v0.1.7...v0.1.8) (2026-12-19)
+
+### Bug Fixes
+
+* **db:** 🐛 commit the baseline migration the journal names ([#612](https://github.com/rando-id/rando.id/issues/612)) ([e263f65](https://github.com/rando-id/rando.id/commit/e263f654b9023915e2155d52caff62e6127c0f0d)), references [#470](https://github.com/rando-id/rando.id/issues/470)
+
+### CI
+
+* 👷 migrate the database before the API deploys ([#611](https://github.com/rando-id/rando.id/issues/611)) ([39f7cd6](https://github.com/rando-id/rando.id/commit/39f7cd6e5fb4046e5cab8eaebdb9426bafc7b9ea)), references [#612](https://github.com/rando-id/rando.id/issues/612) [#3383](https://github.com/rando-id/rando.id/issues/3383) [#470](https://github.com/rando-id/rando.id/issues/470)
+
 ## [0.1.7](https://github.com/rando-id/rando.id/compare/v0.1.6...v0.1.7) (2026-12-19)
 
 ### Refactoring
