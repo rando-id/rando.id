@@ -61,10 +61,21 @@ export async function POST(req: Request) {
 			await db.delete(users).where(eq(users.clerkId, event.data.id));
 		}
 	} catch (e) {
-		const detail = e instanceof Error ? e.message : String(e);
+		const detail = describeError(e);
 		console.error(`[clerk-webhook] ${event.type} failed for ${event.data.id}: ${detail}`);
 		return NextResponse.json({ error: "internal error processing webhook" }, { status: 500 });
 	}
 
 	return NextResponse.json({ ok: true });
+}
+
+/** An error's message followed by its `cause` chain: drizzle wraps the database's own error as the cause of a "Failed query". */
+function describeError(error: unknown): string {
+	const messages: string[] = [];
+	let current: unknown = error;
+	for (let depth = 0; current !== undefined && depth < 4; depth++) {
+		messages.push(current instanceof Error ? current.message : String(current));
+		current = current instanceof Error ? current.cause : undefined;
+	}
+	return messages.join(" <- caused by: ");
 }
