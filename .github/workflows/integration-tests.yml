@@ -85,14 +85,8 @@ jobs:
       # get past Vercel's Deployment Protection on preview URLs (which
       # would otherwise 302 to vercel.com/sso-api for every request).
       # See docs/wiki/specifications/ci-vercel-protection-bypass.spec.md.
-      - name: Load 1Password Environment
-        if: steps.gate.outputs.skip != 'true'
-        uses: ./.github/actions/op-env
-        with:
-          service-account-token: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-
-      # The preview Environment holds the bypass secret for the preview host; loaded second so its values win. It is read with
-      # its own service account (HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN), which is attached to the Environments it reads.
+      # The preview Environment holds the bypass secret for the preview host. It is read with a service account
+      # (HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN) that is attached to that Environment.
       - name: Load 1Password preview Environment
         if: steps.gate.outputs.skip != 'true'
         uses: ./.github/actions/op-env
