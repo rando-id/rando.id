@@ -1,3 +1,7 @@
+# Drizzle migrations are source. A global `*.sql` ignore (a person's own git config) must not keep one out of the
+# repository: the baseline never reached it that way, and the journal named a file nobody else had.
+!packages/db/migrations/*.sql
+
 # dependencies
 node_modules/
 .pnp.*
