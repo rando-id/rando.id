@@ -86,7 +86,11 @@ Environment secret of that name; a failed migration, or an Environment with no `
 secret is the pooled connection string of the database the Environment deploys to: the `prod` layer's `DATABASE_URL`
 reaches the `production` Environment (after the reviewer approves) and the `preview` layer's the `preview` one, both
 written by `holocron sync secrets --env prod` and `--env preview` (they are not sent to Vercel, whose Neon integration
-owns the apps' own). To migrate by hand, run `DATABASE_URL=<connection string> pnpm --filter @rando/db db:migrate`, or
+owns the apps' own). The `preview` layer's is the long-lived Neon `preview` branch, which `deploy-main` keeps in step.
+A preview deployment's own database is another matter: the Neon integration forks a branch from `main` for each one
+when it deploys, so it exists only inside that deployment, and the API's `buildCommand` (`apps/api/vercel.json`)
+migrates it during a preview build (`VERCEL_ENV=preview`), which also covers a pull request that changes the schema.
+Production is migrated by the approved deploy job, never by a build. To migrate by hand, run `DATABASE_URL=<connection string> pnpm --filter @rando/db db:migrate`, or
 `holocron deploy api --env <layer> --ref <sha>`, which runs it first (`--no-migrate` skips it).
 
 The doctor only reads a layer's names when the config declares something to compare with, so `preview`, `prod` and
