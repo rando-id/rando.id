@@ -52,3 +52,6 @@ jobs:
             GPL-3.0, GPL-3.0-only, GPL-3.0-or-later,
             AGPL-1.0,
             AGPL-3.0, AGPL-3.0-only, AGPL-3.0-or-later
+          # node-forge is licensed `(BSD-3-Clause OR GPL-2.0)`, which means we choose BSD-3-Clause; the action reads
+          # the expression as GPL and fails a pull request that moves it to a new version. Exempt it by name.
+          allow-dependencies-licenses: pkg:npm/node-forge
