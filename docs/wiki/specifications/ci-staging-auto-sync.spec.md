@@ -1,10 +1,12 @@
 ---
-status: archived
+status: superseded
 issue: 194
 closed: 2026-06-24
 ---
 
 # Auto-sync staging from main on every push
+
+> **Superseded (2026-12-19).** `staging` is gone. `sync-preview.yml` keeps the git branch `preview` level with `main`, and `deploy-main` deploys it on every push ([MAINTAINING.md → Deploys](../../../.github/MAINTAINING.md#deploys)).
 
 Staging branch is a mirror of `main` — every push to `main`
 should fast-forward staging to match. Manual sync got missed

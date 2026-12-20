@@ -6,6 +6,8 @@ closed: 2026-06-23
 
 # Integration tests: smart-target staging-by-default, preview-when-applicable
 
+> **Historical (2026-12-19).** Where this says `staging`, read the preview of `main` (`api.preview.rando-id.dev`); Holocron runs the deploys ([MAINTAINING.md → Deploys](../../../.github/MAINTAINING.md#deploys)).
+
 `integration-tests.yml` currently targets the per-PR preview URL
 unconditionally on every `pull_request` event, polls
 `/v1/health` for up to 5 minutes, and soft-skips if the preview

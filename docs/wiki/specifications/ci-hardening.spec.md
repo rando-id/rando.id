@@ -13,7 +13,7 @@ unit-tests / integration-tests / deploy / issues workflows).
 - **`.github/dependabot.yml`** — monitor npm (root + workspaces) + github-actions + docker. Weekly cadence, grouped where sensible (e.g. all `@types/*` in one PR).
 - **`.github/workflows/codeql.yml`** — TS/JS static analysis. Detects injection / XSS / hardcoded secrets / OWASP-class issues. Free for public repos. Runs on push + weekly cron.
 - **SHA-pin GitHub Actions** — replace every `@v4` tag with a full commit SHA. Tag-pinning means a maintainer takeover could silently swap action code; SHA-pinning makes the action immutable from our side. Dependabot keeps the SHAs current via PRs.
-- **Branch protection rules** — already on the post-CI-split punchlist (Settings → Branches → main/staging → require Lint, Typecheck, Unit tests).
+- **Branch protection rules** — the `main` ruleset that `holocron setup` applies requires the checks ([MAINTAINING.md → GitHub](../../../.github/MAINTAINING.md#github)).
 
 ## Considered + rejected
 

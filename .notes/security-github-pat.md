@@ -1,5 +1,7 @@
 # GitHub PAT — required scopes
 
+> **Note (2026-12-19).** The `rando secrets` and `rando issues` commands it names are gone. The scopes below still describe a fine-grained token for this repository; Holocron's is `HOLOCRON_ADMIN_TOKEN` in the `dev` layer ([MAINTAINING.md → 1Password Environments](../.github/MAINTAINING.md#1password-environments)).
+
 **Status:** applied 2026-06-22. Tracked in **#170**. The local fine-grained PAT (`GITHUB_TOKEN` in 1P) has been rotated to match the scope table below. `gh pr create` and `gh pr edit` both verified working post-rotation. The doc stays as the canonical scope reference for future rotations and for any new contributor provisioning their own PAT.
 
 ## What was broken before the rotation

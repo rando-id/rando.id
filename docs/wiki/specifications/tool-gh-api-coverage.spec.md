@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 247
+closed: 2026-12-19
 ---
 
 # All GitHub infra via API — `rando vc setup` coverage map
+
+> **Superseded (2026-12-19).** `rando vc` is gone. `holocron setup` applies the ruleset, the Environments and the repository settings, and `holocron doctor repo` checks them ([MAINTAINING.md → GitHub](../../../.github/MAINTAINING.md#github)).
 
 ## Why
 

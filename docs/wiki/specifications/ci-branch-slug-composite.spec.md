@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 206
+closed: 2026-12-19
 ---
 
 # Branch slug as a shared composite action
+
+> **Superseded (2026-12-19).** Pull request previews are built by the generated `deploy-preview-*` workflows, which tag each with its pull request; no slug logic is left in this repository to share.
 
 Slug logic lives in three places today:
 

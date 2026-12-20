@@ -6,6 +6,8 @@ closed: 2026-06-24
 
 # Per-app preview deploys (only deploy what changed)
 
+> **Historical (2026-12-19).** Written when `staging` was the branch and host of the preview of `main`, and when `rando` ran the deploys. The preview of `main` is now `*.preview.rando-id.dev` and Holocron runs the deploys ([MAINTAINING.md → Deploys](../../../.github/MAINTAINING.md#deploys)).
+
 `deploy.yml`'s `branch-deploy` step currently runs
 `rando deploy branch '${branch}' --stable-url` with no `--apps`
 filter, so every PR triggers all three Vercel previews

@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 241
+closed: 2026-12-19
 ---
 
 # `.env.example` as the source of truth + organized by tool
+
+> **Superseded (2026-12-19).** `rando secrets sync` is gone. `.env.example` is still the contract of the names an app reads, and the values live in 1Password Environments that Holocron carries to GitHub and Vercel ([CONTRIBUTING.md → Secrets](../../../.github/CONTRIBUTING.md#secrets), [MAINTAINING.md → 1Password Environments](../../../.github/MAINTAINING.md#1password-environments)).
 
 ## Why
 

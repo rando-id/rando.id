@@ -7,13 +7,14 @@ issue: 273
 
 ## Decision
 
-Neon-hosted Postgres for all environments (Docker locally, Neon
-`staging` branch for staging Vercel, Neon `main` branch for prod).
-PostGIS extension enabled on both branches for distance queries.
+Neon-hosted Postgres for the deployed environments (Docker locally, a long-lived
+Neon `preview` branch for the preview of `main`, a branch forked from `main` for
+each preview deployment, and the `main` branch for production). PostGIS, for
+distance queries, is enabled by `db:migrate` itself on every branch it migrates.
 
 ## Why
 
-- **Neon's branching model is exactly what we need.** Per-PR DB branches via the Vercel integration; staging diverges from main without affecting it; copy-on-write keeps cost low.
+- **Neon's branching model is exactly what we need.** Per-PR DB branches via the Vercel integration; the preview branch diverges from main without affecting it; copy-on-write keeps cost low.
 - **PostGIS, not a separate spatial service.** The contacts feature ("sort by closest") needs real geographic distance queries with proper great-circle math + a geography index. PostGIS gives us this in one extension; alternatives (Algolia GeoSearch, MongoDB geo, etc) would mean a second data store to keep in sync.
 - **Standard Postgres.** No proprietary query language. Drizzle works against any Postgres. Migrations work against any Postgres. If Neon disappears tomorrow, we restore the dump anywhere.
 - **Vercel-managed integration.** Neon is in Vercel's marketplace; one-click provisioning from a Vercel project sets up the DB + injects `DATABASE_URL`. The CLI's `vercel install neon` flow uses this.
@@ -29,7 +30,7 @@ PostGIS extension enabled on both branches for distance queries.
 
 ## What we accept
 
-- **PostGIS-on-Neon quirk:** Neon's REST API has no SQL-execution endpoint, so `CREATE EXTENSION IF NOT EXISTS postgis;` has to happen via a real pg connection. `rando infrastructure setup` emits a manual note for this. Tracked at #79.
+- **PostGIS-on-Neon quirk:** Neon's REST API has no SQL-execution endpoint, so `CREATE EXTENSION IF NOT EXISTS postgis;` has to happen via a real pg connection. `db:migrate` (`packages/db`) enables it on a real connection before it applies the migrations, and `rando enable extension` does the same on one branch by hand.
 - **Connection pooling considerations.** Pooled vs unpooled URLs; we use pooled for app runtime, unpooled for migrations.
 - **Branch creation requires endpoint provisioning.** Neon's API will create a "metadata-only" branch without a compute endpoint by default. Our `createBranch` adapter now passes `endpoints: [{ type: 'read_write' }]` so this is solved.
 

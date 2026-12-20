@@ -16,20 +16,20 @@ Installed via `npm i nuxt-mcp`.
 is NuxtLabs/community. No first-party Next.js MCP exists today.
 Vercel-adjacent options:
 
-- **Vercel MCP** (official, by Vercel) — manages deploys, env vars, projects via MCP. Overlaps with what `rando deploy` already does.
+- **Vercel MCP** (official, by Vercel) — manages deploys, env vars, projects via MCP. Overlaps with what `holocron deploy` and `holocron sync` already do.
 - **v0 MCP** (Vercel) — for v0 code generation. Less relevant.
 - **Community Next.js MCPs** — varying quality, mostly route/component introspection.
 
 ## MCPs evaluated for Rando
 
-| MCP                        | What it does                             | Worth it?                                             |
-| -------------------------- | ---------------------------------------- | ----------------------------------------------------- |
-| **Vercel MCP** (official)  | Manage projects, env vars, deploys       | Yes — covers cross-account ops `rando deploy` doesn't |
-| **Neon MCP** (official)    | Query/manage Neon DBs from the assistant | Yes — replaces hand-running SQL when debugging        |
-| **Clerk MCP** (official)   | Inspect users, sessions, orgs            | Yes — useful for auth debugging                       |
-| **Sentry MCP** (official)  | Pull recent errors, breadcrumbs          | Wire when Sentry is live                              |
-| **PostHog MCP** (official) | Query events, funnels                    | Wire when PostHog is live                             |
-| **GitHub MCP**             | gh ops via MCP                           | Low value — Claude Code already uses `gh` CLI         |
+| MCP                        | What it does                             | Worth it?                                                |
+| -------------------------- | ---------------------------------------- | -------------------------------------------------------- |
+| **Vercel MCP** (official)  | Manage projects, env vars, deploys       | Yes — covers cross-account ops `holocron deploy` doesn't |
+| **Neon MCP** (official)    | Query/manage Neon DBs from the assistant | Yes — replaces hand-running SQL when debugging           |
+| **Clerk MCP** (official)   | Inspect users, sessions, orgs            | Yes — useful for auth debugging                          |
+| **Sentry MCP** (official)  | Pull recent errors, breadcrumbs          | Wire when Sentry is live                                 |
+| **PostHog MCP** (official) | Query events, funnels                    | Wire when PostHog is live                                |
+| **GitHub MCP**             | gh ops via MCP                           | Low value — Claude Code already uses `gh` CLI            |
 
 ## Should we MCP-ify our own API?
 
@@ -38,7 +38,7 @@ Vercel-adjacent options:
 demo with low practical value vs. maintaining two surfaces.
 
 **Narrower case worth tracking:** a `rando-admin-mcp` for dev/admin
-tooling — "create test users, reset staging to a known fixture, run a
+tooling — "create test users, reset the preview to a known fixture, run a
 seed scenario." Parallel surface that wraps `rando` CLI commands, not
 the public API. Filed as a separate ticket; build later when toil
 justifies it.
@@ -52,7 +52,7 @@ repo gets the same setup.
 
 - **Vercel MCP** is remote (`https://mcp.vercel.com`) with OAuth — first connect triggers a browser flow, token cached by Claude Code locally per-user. Not stored in the repo.
 - **Clerk MCP** is remote (`https://mcp.clerk.com/mcp`) and does **not require per-user OAuth/API credentials from Claude Code to connect** — it serves docs/SDK guidance only and does not expose tenant user/session data. (For per-instance user inspection we'd still use `rando clerk users …` or the Clerk CLI.)
-- **Neon MCP** is a local `npx -y @neondatabase/mcp-server-neon start <key>` process. The key is read from `${NEON_API_KEY}` in the calling shell's env, which `rando secrets sync` populates into `.env`. **Caveat:** Claude Code itself doesn't auto-load `.env` — you need to either `source .env` before running `claude`, or set up direnv to auto-export when entering the directory.
+- **Neon MCP** is a local `npx -y @neondatabase/mcp-server-neon start <key>` process. The key is read from `${NEON_API_KEY}` in the calling shell's env, which `op environment read <dev-id> > .env` populates ([CONTRIBUTING.md → Secrets](../../../.github/CONTRIBUTING.md#secrets)). **Caveat:** Claude Code itself doesn't auto-load `.env` — you need to either `source .env` before running `claude`, or set up direnv to auto-export when entering the directory.
 
 ## Decision
 

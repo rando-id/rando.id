@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 245
+closed: 2026-12-19
 ---
 
 # Secrets strategy — 1Password vs GitHub Environments
+
+> **Superseded (2026-12-19).** Decided in practice: 1Password Environments are the source of truth and `holocron sync secrets` writes GitHub's secrets from them ([MAINTAINING.md → 1Password Environments](../../../.github/MAINTAINING.md#1password-environments)).
 
 ## Why
 

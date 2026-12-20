@@ -1,10 +1,12 @@
 ---
-status: archived
+status: superseded
 issue: 210
 closed: 2026-06-25
 ---
 
 # Deploy strategy — staging auto, previews opt-in, prod gated
+
+> **Superseded (2026-12-19).** Replaced by the flow in [MAINTAINING.md → Deploys](../../../.github/MAINTAINING.md#deploys): a push to `main` deploys the preview of `main` (`deploy-main`), and a release deploys production once the reviewer approves (`deploy-app`). `staging` is no longer a branch or an environment, and the `rando deploy` commands it names are gone. Read the rest as history.
 
 ## Why this exists
 

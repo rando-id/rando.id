@@ -6,6 +6,8 @@ closed: 2026-06-22
 
 # Skip deploys for docs-only changes
 
+> **Historical (2026-12-19).** Written when `staging` was the branch and host of the preview of `main`, and when `rando` ran the deploys. The preview of `main` is now `*.preview.rando-id.dev` and Holocron runs the deploys ([MAINTAINING.md → Deploys](../../../.github/MAINTAINING.md#deploys)).
+
 Don't spend CI minutes (or Vercel build minutes) on PRs / pushes that
 only touch documentation. Two non-overlapping deploy paths need
 filtering and the filters can't share a mechanism.

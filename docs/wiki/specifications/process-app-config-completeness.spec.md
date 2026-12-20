@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 244
+closed: 2026-12-19
 ---
 
 # `rando.config.json` completeness — capture everything app-specific
+
+> **Superseded (2026-12-19).** `rando.config.json` is gone (#609). `holocron.config.ts`, and each app's own, say everything it was meant to.
 
 ## Why
 
