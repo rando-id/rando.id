@@ -31,7 +31,7 @@ Clerk user record into the local `users` table on every
 - **Vendor lock for the auth user-store.** If we leave Clerk we have to either keep paying for the data or rebuild OAuth flows + email infra. Acceptable cost for the time saved.
 - **Pricing past free tier.** Free covers ~10K MAU. We'll pay above that, which is fine as long as the product also makes money.
 - **Webhook sync is eventually-consistent.** A user created in Clerk reaches our DB ~milliseconds later, but the lag is real. We handle "user not yet in DB" gracefully in the API.
-- **Two Clerk instances** (Development + Production) means two webhook endpoints per deploy environment. Configured by `rando clerk webhook setup`.
+- **Two Clerk instances** (Development + Production) means two webhook endpoints per deploy environment. Their URLs are listed in [MAINTAINING.md → Clerk](../../../.github/MAINTAINING.md#clerk).
 
 ## What would make us reconsider
 
@@ -51,10 +51,10 @@ another.
 
 What a migration would touch:
 
-1. **Provisioning** — `rando vc setup` would gain a `neon-auth` step (or extend `rando db ...`) that enables Neon Auth on the project, writes `NEON_AUTH_PROJECT_ID` / `NEON_AUTH_SECRET_KEY` into the local `.env` and Vercel env. The Neon side has its own REST API for this (covered in the quick-start).
+1. **Provisioning** — `holocron setup` would gain a `neon-auth` step that enables Neon Auth on the project, writes `NEON_AUTH_PROJECT_ID` / `NEON_AUTH_SECRET_KEY` into the local `.env` and Vercel env. The Neon side has its own REST API for this (covered in the quick-start).
 2. **Schema** — Neon Auth writes user records directly into a Postgres schema on our DB (the architectural win — no webhook sync, no eventual consistency, JOINs across `users` work natively). Drizzle schema in `packages/db` adds a `neon_auth.users_sync` source view; our existing `users` table becomes a thin extension of it.
 3. **API** — Clerk's `@clerk/nextjs` middleware → a thin JWT verify middleware against Neon Auth's JWKS endpoint. The session model is similar enough that the per-route guards barely change.
 4. **Native** — the biggest open question. Neon Auth's quick-starts are web-first; native flow is "use Stack Auth's Expo SDK" or roll a custom OAuth + JWT exchange. Until we have a concrete answer here, the migration story is incomplete.
-5. **Decommission** — webhook endpoints, Clerk env vars, `@clerk/*` deps all come out. `rando clerk webhook setup` → deleted.
+5. **Decommission** — webhook endpoints, Clerk env vars, `@clerk/*` deps all come out, and `rando create users` goes with them.
 
 Until #85's "is Neon Auth GA + does it cover native" question resolves to yes/yes, the right move is to stay on Clerk and link from there.

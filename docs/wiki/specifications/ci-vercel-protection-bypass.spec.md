@@ -6,6 +6,8 @@ closed: 2026-06-24
 
 # Vercel Protection Bypass for integration tests
 
+> **Historical (2026-12-19).** `staging` here is the preview of `main` (`*.preview.rando-id.dev`). The bypass secret now comes from the `preview` 1Password Environment ([MAINTAINING.md → Environments](../../../.github/MAINTAINING.md#environments)).
+
 Vercel Deployment Protection redirects all unauthenticated
 traffic on preview URLs to `vercel.com/sso-api`. That's the
 right default for preview deploys (WIP code shouldn't be

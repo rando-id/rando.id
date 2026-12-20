@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 173
+closed: 2026-12-19
 ---
 
 # `rando infrastructure audit` — detect drift between cloud state and rando.config.json
+
+> **Superseded (2026-12-19).** `rando infrastructure audit` and `rando.config.json` are gone. `holocron doctor` and its subcommands compare what exists with `holocron.config.ts` and change nothing ([MAINTAINING.md](../../../.github/MAINTAINING.md#what-holocron-does-for-this-repository)).
 
 ## Decision
 

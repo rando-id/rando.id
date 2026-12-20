@@ -1,10 +1,12 @@
 ---
-status: archived
+status: superseded
 issue: 175
 closed: 2026-06-23
 ---
 
 # `testing.api` — make the adapter actually pluggable
+
+> **Superseded (2026-12-19).** The `rando` API-testing adapter is gone. `holocron sync requests` and `pnpm api:test` (Bruno) replace it ([CONTRIBUTING.md → API testing](../../../.github/CONTRIBUTING.md#api-testing--bruno)).
 
 ## Decision
 

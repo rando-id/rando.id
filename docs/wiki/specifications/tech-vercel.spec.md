@@ -8,16 +8,18 @@ issue: 277
 ## Decision
 
 Vercel as the hosting target for the three Next.js apps
-(`apps/web`, `apps/admin`, `apps/api`). Deploys via Vercel's
-native GitHub integration: push to `main` → prod, push to
-`staging` → staging, PRs → preview URLs.
+(`apps/web`, `apps/admin`, `apps/api`). Deploys are git-source builds
+that Holocron starts (`holocron deploy`): a release deploys production, every
+push to `main` deploys the preview of `main`, and a pull request with the
+`deploy-preview` label deploys its own preview
+([MAINTAINING.md → Deploys](../../../.github/MAINTAINING.md#deploys)).
 
 ## Why
 
 - **Push-to-deploy with zero YAML.** GitHub integration, auto-detects Next.js, builds + ships. PR preview URLs are free.
-- **Stable preview URLs via the orchestrator.** `rando deploy branch --stable-url` builds `<branch-slug>-<app>.rando-id.dev` so we can run integration tests + share previews on predictable URLs.
+- **Stable preview URLs.** The preview of `main` is served at `web|api|admin.preview.rando-id.dev`, branch domains on the git branch `preview` that `sync-preview.yml` keeps level with `main`, so the integration tests and shared previews have predictable URLs.
 - **Marketplace integrations.** Neon (DB), Upstash (Redis), Vercel Blob (storage) — all one-click. The infra orchestration our CLI does is mostly stitching these together.
-- **Next.js features just work.** ISR, image optimization, edge functions, RSC, app router middleware — first-party tuned.
+- **Next.js features work out of the box.** ISR, image optimization, edge functions, RSC, app router middleware — first-party tuned.
 - **Solo-dev velocity.** No "how do I configure the deploy pipeline" tax.
 
 ## Options considered

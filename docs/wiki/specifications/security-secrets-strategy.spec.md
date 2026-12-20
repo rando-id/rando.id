@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 245
+closed: 2026-12-19
 ---
 
 # Secrets strategy — 1Password vs GitHub Environments
+
+> **Superseded (2026-12-19).** Decided in practice: 1Password Environments are the source of truth and `holocron sync secrets` writes GitHub's secrets from them ([MAINTAINING.md → 1Password Environments](../../../.github/MAINTAINING.md#1password-environments)).
 
 ## Why
 
@@ -101,7 +104,7 @@ Drift mitigation comes via the nightly drift check (separate follow-up — file 
 **Option B** is the strongest middle ground:
 
 - Keeps the 1P UX humans like
-- Removes the `op` CLI from every workflow (workflows just read GH secrets)
+- Removes the `op` CLI from every workflow (workflows read GH secrets)
 - Vercel integration becomes native through GH Environments
 - `rando secrets push` is one more code path on top of the existing
   Vercel-push logic; not a new system

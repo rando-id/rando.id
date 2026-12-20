@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 243
+closed: 2026-12-19
 ---
 
 # Reusable template — what carries over to a new app (e.g. holonet)
+
+> **Superseded (2026-12-19).** Holocron's repository templates (`holocron new repo`) carry what a new app needs: the CI, the config and the docs.
 
 ## Why
 
@@ -118,7 +121,7 @@ domain code.
    half-built (`rando infra setup` covers most but not Vercel team
    creation, GH repo creation)
 5. **`@theholocron/eslint-config` + `@theholocron/tsconfig` don't
-   exist** — these are easy wins post-T1
+   exist** — these are quick wins post-T1
 
 ## Suggested sequencing
 

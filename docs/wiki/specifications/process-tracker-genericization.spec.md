@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 242
+closed: 2026-12-19
 ---
 
 # Genericize Jira references → tracker-agnostic naming
+
+> **Superseded (2026-12-19).** The `rando` CLI's Jira code is gone and issues live on GitHub; Holocron's `issues` capability is the tracker-neutral layer this proposed.
 
 ## Why
 

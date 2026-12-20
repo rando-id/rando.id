@@ -1,10 +1,12 @@
 ---
-status: archived
+status: superseded
 issue: 169
 closed: 2026-06-22
 ---
 
 # Postman OpenAPI spec sync — push the spec, not only the collection
+
+> **Superseded (2026-12-19).** Postman is gone. The API requests are Bruno files that `holocron sync requests` keeps in step ([CONTRIBUTING.md → API testing](../../../.github/CONTRIBUTING.md#api-testing--bruno)).
 
 ## Decision
 

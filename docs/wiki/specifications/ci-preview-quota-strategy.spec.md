@@ -6,6 +6,8 @@ closed: 2026-06-23
 
 # Preview deploys: opt-in for Dependabot PRs
 
+> **Historical (2026-12-19).** Written when `staging` was the branch and host of the preview of `main`, and when `rando` ran the deploys. The preview of `main` is now `*.preview.rando-id.dev` and Holocron runs the deploys ([MAINTAINING.md → Deploys](../../../.github/MAINTAINING.md#deploys)).
+
 Vercel's free tier caps deployments at **100/day across the
 account**. Each PR's `deploy.yml` run produces 3 preview deploys
 (api + web + admin). With 70+ open Dependabot PRs rebasing

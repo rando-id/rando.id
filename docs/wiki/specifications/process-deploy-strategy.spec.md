@@ -1,10 +1,12 @@
 ---
-status: archived
+status: superseded
 issue: 210
 closed: 2026-06-25
 ---
 
 # Deploy strategy — staging auto, previews opt-in, prod gated
+
+> **Superseded (2026-12-19).** Replaced by the flow in [MAINTAINING.md → Deploys](../../../.github/MAINTAINING.md#deploys): a push to `main` deploys the preview of `main` (`deploy-main`), and a release deploys production once the reviewer approves (`deploy-app`). `staging` is no longer a branch or an environment, and the `rando deploy` commands it names are gone. Read the rest as history.
 
 ## Why this exists
 
@@ -76,7 +78,7 @@ project is already in the target state.
 
 One interesting undocumented field surfaced:
 `gitProviderOptions.createDeployments: "enabled"`. This looks like
-Vercel's master switch for git-triggered deploys; setting it to
+Vercel's main switch for git-triggered deploys; setting it to
 `"disabled"` would likely cover preview AND production push in a
 single field. **Not chosen as primary** because it's undocumented
 (silent breakage if Vercel renames). Set as a belt-and-suspenders
@@ -208,7 +210,7 @@ already; command in `packages/cli/src/commands/deploy.ts`.
   above.
 - **New projects need an onboarding step, but it's automated.** A
   newly added app workspace gets its Vercel-native deploys
-  disabled the first time `rando infra setup` runs against it —
+  turned off the first time `rando infra setup` runs against it —
   same orchestrator step that handled the original three. The
   human work is "add the app to `rando.config.json` and commit a
   `vercel.json` with the `git.deploymentEnabled` block"; no
@@ -217,12 +219,12 @@ already; command in `packages/cli/src/commands/deploy.ts`.
   fall out of sync.
 - **Single CLI failure = no deploy.** With Vercel native off,
   `rando deploy` outages mean nothing deploys at all. Acceptable
-  since `rando deploy` is just a thin wrapper around the Vercel
+  since `rando deploy` is a thin wrapper around the Vercel
   REST API — if Vercel is up, we can deploy.
 
 ## Options considered
 
-- **Keep Vercel native, just disable PR previews.** Half-measure —
+- **Keep Vercel native, disable PR previews.** Half-measure —
   prod still uncontrolled. Skip.
 - **Keep auto-deploy on main, gate via Vercel's "Deployment
   Protection".** Adds a manual approval in Vercel's UI per

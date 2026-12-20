@@ -1,5 +1,7 @@
 # GitHub security + quality baseline (2026-06-25)
 
+> **Note (2026-12-19).** Written for the old `rando` CLI. `holocron setup` now applies these settings and `holocron doctor repo` checks them ([MAINTAINING.md → GitHub](../.github/MAINTAINING.md#github)); the baseline below is still the intent, but the `rando vc` commands, `staging` and `deploy-staging.yml` it names are gone.
+
 Snapshot of what's enabled, what's missing, and what couldn't be read
 with the current PAT. Discovery pass — captures the starting point for
 the security + quality work session planned next. Plain notes
@@ -92,7 +94,7 @@ needs a fine-grained PAT with `Administration: read` or
 | `orgs/rando-id` 2FA flag             | Org-level 2FA enforcement                                                         |
 
 **These toggles are now automated** via `rando vc security` (see
-`.notes/tool-gh-api-coverage.spec.md`). Single command flips:
+`docs/wiki/specifications/tool-gh-api-coverage.spec.md`). Single command flips:
 
 - Dependabot vulnerability alerts + automated security fixes
 - Secret scanning + push protection

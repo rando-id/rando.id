@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 241
+closed: 2026-12-19
 ---
 
 # `.env.example` as the source of truth + organized by tool
+
+> **Superseded (2026-12-19).** `rando secrets sync` is gone. `.env.example` is still the contract of the names an app reads, and the values live in 1Password Environments that Holocron carries to GitHub and Vercel ([CONTRIBUTING.md → Secrets](../../../.github/CONTRIBUTING.md#secrets), [MAINTAINING.md → 1Password Environments](../../../.github/MAINTAINING.md#1password-environments)).
 
 ## Why
 
@@ -65,7 +68,7 @@ Each comment block becomes machine-readable too — `rando` parses
 the section headings to know "these N keys belong to tool X." This
 lets the CLI:
 
-- Skip a whole tool's keys when an adapter is disabled
+- Skip a whole tool's keys when an adapter is turned off
 - Generate the per-tool environment-variable docs page
 - Surface in `rando doctor` which keys belong to which tool
 

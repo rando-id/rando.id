@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 235
+closed: 2026-12-19
 ---
 
 # Central clients package → `@theholocron/clients` monorepo
+
+> **Superseded (2026-12-19).** Done in Holocron: the HTTP clients are `@theholocron/*-client` in `theholocron/holocron`'s `clients/` folder, and the vendor adapters this described are gone from `cli/`, which keeps two (Neon and Clerk).
 
 ## Why
 

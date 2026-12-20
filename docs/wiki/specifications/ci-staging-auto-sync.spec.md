@@ -1,10 +1,12 @@
 ---
-status: archived
+status: superseded
 issue: 194
 closed: 2026-06-24
 ---
 
 # Auto-sync staging from main on every push
+
+> **Superseded (2026-12-19).** `staging` is gone. `sync-preview.yml` keeps the git branch `preview` level with `main`, and `deploy-main` deploys it on every push ([MAINTAINING.md → Deploys](../../../.github/MAINTAINING.md#deploys)).
 
 Staging branch is a mirror of `main` — every push to `main`
 should fast-forward staging to match. Manual sync got missed
@@ -64,7 +66,7 @@ to finish; no merges get skipped.
   deploy trigger; the workflow's job ends at the push.
 - **Doesn't gate on tests/lint.** Main has already passed every
   required check before merge (per #193's merge-checks rule), so
-  re-running them on the sync would just burn minutes for no
+  re-running them on the sync would burn minutes for no
   signal.
 - **Doesn't notify on success.** Successful syncs are the
   steady-state expectation; surfacing them is noise. Failure
@@ -107,7 +109,7 @@ to finish; no merges get skipped.
 - **Branch protection on `staging`.** If staging gains
   protection rules that block Actions pushes, the auth model
   needs to change (PAT with appropriate scope, or a deploy key,
-  or a GitHub App). All workable, just not free.
+  or a GitHub App). All workable, but not free.
 
 ## Touch points
 
