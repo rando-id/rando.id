@@ -33,6 +33,8 @@ export default defineConfig({
 				// The preview of `main` (what `deploy-main` builds, the old "staging"): a stable host assigned to the `preview` branch, which `sync-preview.yml` keeps level with `main` (Vercel refuses a branch domain on `main`, the Production Branch, #581).
 				branchDomains: [{ domain: "web.preview.rando-id.dev", gitBranch: "preview" }],
 				source: "git",
+				// Each pull request's preview of this app gets its own host (`<branch>-<app>.rando-id.dev`, a DNS-only CNAME), made on deploy and removed when the PR closes (Holocron #3352).
+				previewDomain: "<branch-slug>-<app>.rando-id.dev",
 			},
 		],
 		// The DNS records the hosts above need (`holocron setup` makes the CNAME Vercel recommends when a host is not routed yet,

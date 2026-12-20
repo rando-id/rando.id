@@ -42,6 +42,8 @@ export default defineConfig({
 				// The preview of `main` (what `deploy-main` builds, the old "staging"): a stable host assigned to the `preview` branch, which `sync-preview.yml` keeps level with `main` (Vercel refuses a branch domain on `main`, the Production Branch, #581).
 				branchDomains: [{ domain: "api.preview.rando-id.dev", gitBranch: "preview" }],
 				source: "git",
+				// Each pull request's preview of this app gets its own host (`<branch>-<app>.rando-id.dev`, a DNS-only CNAME), made on deploy and removed when the PR closes (Holocron #3352).
+				previewDomain: "<branch-slug>-<app>.rando-id.dev",
 				// The schema is migrated before the code that needs it is deployed (Holocron #3383): `holocron deploy` runs this once, ahead of
 				// the first build, with `DATABASE_URL` set to the Environment's `DATABASE_URL` secret (the root config's `migrate-secret`), the
 				// pooled connection string of the database that Environment deploys to. A failed migration deploys nothing. Only the API reads the
