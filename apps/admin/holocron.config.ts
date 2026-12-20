@@ -30,7 +30,7 @@ export default defineConfig({
 				teamId: "team_3Wcj4noSXN4b5ua9KleHrnV1",
 				project: "rando-admin",
 				domain: "admin.rando.id",
-				// The preview of `main` (what `deploy-main` builds, the old "staging"): a stable host assigned to the `preview` branch, which `sync-preview.yml` keeps level with `main` (Vercel refuses a branch domain on `main`, the Production Branch, #581).
+				// The preview of `main` (what `deploy-main` builds): a stable host assigned to the `preview` branch, which `sync-preview.yml` keeps level with `main` (Vercel refuses a branch domain on `main`, the Production Branch, #581).
 				branchDomains: [{ domain: "admin.preview.rando-id.dev", gitBranch: "preview" }],
 				source: "git",
 				// Each pull request's preview of this app gets its own host (`<branch>-<app>.rando-id.dev`, a DNS-only CNAME), made on deploy and removed when the PR closes (Holocron #3352).
@@ -39,7 +39,7 @@ export default defineConfig({
 		],
 		// The DNS records the hosts above need (`holocron setup` makes the CNAME Vercel recommends when a host is not routed yet,
 		// `holocron doctor dns` checks it). The zones `rando.id` and `rando-id.dev` are on Cloudflare; the token is
-		// `HOLOCRON_CLOUDFLARE_TOKEN` in the same 1Password Environment as the Vercel token (Zone:DNS:Edit on both zones).
+		// `HOLOCRON_CLOUDFLARE_TOKEN`: the `prod` layer's sees both zones (Zone:DNS:Edit), the `preview` layer's only `rando-id.dev`.
 		dns: "cloudflare",
 	},
 });

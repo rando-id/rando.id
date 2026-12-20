@@ -83,7 +83,7 @@ export default defineConfig({
 		// `deploy-app` and `deploy-main` (#577): Vercel builds the three apps from git, so Holocron deploys them by git source (each app's
 		// `deployment` entry sets `source: "git"`). `deploy-app` is production: by hand with a commit SHA, and after a `release`
 		// run that released; its job waits in the `production` Environment for the owner's approval, once for all three apps.
-		// `deploy-main` is the preview of `main` (what is merged and not yet released, the old "staging"): every push, no approval,
+		// `deploy-main` is the preview of `main` (what is merged and not yet released): every push, no approval,
 		// in the `preview` Environment. Not required checks; they post nothing a pull request waits for.
 		// `migrate-secret` (Holocron #3383): the Environment secret the API's migration (`apps/api/holocron.config.ts`, `migrate`)
 		// reads its database from, so the migration runs in the same approved job, before the first deploy: production's
