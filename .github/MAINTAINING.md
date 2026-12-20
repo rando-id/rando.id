@@ -337,15 +337,19 @@ Clerk's delivery is refused. Not verified end to end: send Clerk's test event af
 
 ### Admin access
 
-`admin.rando.id` lets a signed-in user in only when two things hold, and both are set per Clerk instance and per Vercel
-environment:
+`admin.rando.id` lets a signed-in user in only when their verified primary email address is on `ADMIN_ALLOWED_EMAILS`
+(comma separated, any case) in the `rando-admin` project. That list is set per Vercel environment; `holocron sync admin
+--env <layer>` carries it from 1Password, and a deploy applies it.
 
-- the session token carries an `email` claim: in the Clerk dashboard, under Sessions, Customize session token, add
-  `{ "email": "{{user.primary_email_address}}" }` (Clerk's default token has no address in it);
-- that address is on `ADMIN_ALLOWED_EMAILS` (comma separated, any case) in the `rando-admin` project.
+The address comes from the session token's `email` claim when the token has one, and otherwise from Clerk: the proxy asks
+the Backend API for the user, one call per request. So a new Clerk instance (development, preview, production) needs no
+dashboard setting. The claim only saves that call: in the Clerk dashboard, under Sessions, Customize session token, add
+`{ "email": "{{user.primary_email_address}}" }`.
 
 Otherwise the visitor gets `{"error":"forbidden"}` (403). The response never says why; the project's runtime log in Vercel
-has one line, `admin: 403, <reason>`, naming which condition failed (never the address).
+has one line, `admin: 403, <reason>`, naming which condition failed (an empty list, no verified primary address, or an
+address that is not on the list; never the address). If Clerk cannot be reached the request fails with a 500 and nobody
+is admitted.
 
 ## Branching workflow
 

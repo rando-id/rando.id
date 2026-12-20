@@ -1,4 +1,4 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkClient, clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 const isPublic = createRouteMatcher(["/sign-in(.*)"]);
@@ -11,14 +11,23 @@ function parseAllowlist(): string[] {
 }
 
 /**
- * Why a signed-in visitor is refused, worded as the fix: an empty list, a session token with no `email` claim (the
- * claim is set per Clerk instance under Sessions, Customize session token), or an address that is not on the list.
+ * The signed-in user's verified primary address, lower-cased: the session token's `email` claim when it has one, else
+ * the address Clerk holds for the user. The claim is optional (Clerk's default token has none, and it is set per Clerk
+ * instance in the dashboard); without it this is one Clerk API call per request, which an admin's traffic can afford.
+ * If Clerk cannot be reached the call throws and the visitor gets a 500, never an admit.
  */
+async function signedInEmail(userId: string, claim: unknown): Promise<string | undefined> {
+	if (typeof claim === "string" && claim) return claim.toLowerCase();
+	const user = await (await clerkClient()).users.getUser(userId);
+	const primary = user.emailAddresses.find((a) => a.id === user.primaryEmailAddressId);
+	return primary?.verification?.status === "verified" ? primary.emailAddress.toLowerCase() : undefined;
+}
+
+/** Why a signed-in visitor is refused, worded as the fix: an empty list, no verified address, or an address not on the list. */
 function refusalReason(email: string | undefined, allowlist: string[]): string | undefined {
 	if (allowlist.length === 0) return "ADMIN_ALLOWED_EMAILS is empty or not set";
-	if (!email) {
-		return 'the session token has no "email" claim; add {"email": "{{user.primary_email_address}}"} under Sessions, Customize session token, in the Clerk dashboard';
-	}
+	if (!email)
+		return "the user has no verified primary email address (the session token has no email claim, and Clerk has none)";
 	if (!allowlist.includes(email)) return "the signed-in address is not on ADMIN_ALLOWED_EMAILS";
 	return undefined;
 }
@@ -30,8 +39,10 @@ export default clerkMiddleware(async (auth, req) => {
 		await auth.protect();
 		return;
 	}
-	const email = (sessionClaims?.email as string | undefined)?.toLowerCase();
-	const reason = refusalReason(email, parseAllowlist());
+	const allowlist = parseAllowlist();
+	// With no list nobody is admitted, so Clerk is not asked for an address.
+	const email = allowlist.length > 0 ? await signedInEmail(userId, sessionClaims?.email) : undefined;
+	const reason = refusalReason(email, allowlist);
 	if (reason) {
 		// The visitor gets the same answer whatever the reason; the runtime log says which it was (never the address).
 		console.warn(`admin: 403, ${reason}`);
