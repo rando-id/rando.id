@@ -24,12 +24,15 @@ function makeAuth(session: { userId: string | null; sessionClaims?: Record<strin
 const req = (path: string) => ({ url: `https://admin.test${path}` });
 
 let handler: Handler;
+let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(async () => {
+	warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 	vi.resetModules();
 	handler = (await import("../proxy")).default as unknown as Handler;
 });
 afterEach(() => {
 	vi.unstubAllEnvs();
+	warn.mockRestore();
 });
 
 describe("admin proxy", () => {
@@ -51,24 +54,29 @@ describe("admin proxy", () => {
 		const res = await handler(auth, req("/"));
 		expect(res?.status).toBe(403);
 		expect(await res?.json()).toEqual({ error: "forbidden" });
+		expect(warn).toHaveBeenCalledWith("admin: 403, ADMIN_ALLOWED_EMAILS is empty or not set");
 	});
 
 	it("rejects a signed-in user whose session has no email", async () => {
 		vi.stubEnv("ADMIN_ALLOWED_EMAILS", "a@x.com");
 		const { auth } = makeAuth({ userId: "u" });
 		expect((await handler(auth, req("/")))?.status).toBe(403);
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('the session token has no "email" claim'));
 	});
 
 	it("rejects an email that is not on the allowlist", async () => {
 		vi.stubEnv("ADMIN_ALLOWED_EMAILS", "a@x.com, b@x.com");
 		const { auth } = makeAuth({ userId: "u", sessionClaims: { email: "c@x.com" } });
 		expect((await handler(auth, req("/")))?.status).toBe(403);
+		expect(warn).toHaveBeenCalledWith("admin: 403, the signed-in address is not on ADMIN_ALLOWED_EMAILS");
+		expect(JSON.stringify(warn.mock.calls)).not.toContain("c@x.com");
 	});
 
 	it("admits an allowlisted email regardless of case and spacing", async () => {
 		vi.stubEnv("ADMIN_ALLOWED_EMAILS", " A@X.com ,b@x.com,");
 		const { auth } = makeAuth({ userId: "u", sessionClaims: { email: "a@X.COM" } });
 		expect(await handler(auth, req("/"))).toBeUndefined();
+		expect(warn).not.toHaveBeenCalled();
 	});
 
 	it("treats an unset allowlist as empty", async () => {
