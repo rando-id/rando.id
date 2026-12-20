@@ -94,6 +94,16 @@ Each app's `.env.example` is the contract for the names an app reads.
 | `HOLOCRON_VERCEL_TOKEN`, `DATABASE_URL` | Environment `production` | `prod`      | `deploy-app`, only after the reviewer approves                 |
 | `HOLOCRON_VERCEL_TOKEN`, `DATABASE_URL` | Environment `preview`    | `preview`   | `deploy-main`                                                  |
 
+**The 1Password service account** is the one secret no sync writes, because it is how a workflow signs in to 1Password.
+Today only `integration-tests.yml` reads it (through the `op-env` action, to get the Vercel bypass secret from the
+`preview` Environment). To make or rotate it, in the 1Password developer tools create a service account, give it
+**Read** access to the `preview` Environment and nothing else (never `prod`), then set the repository secret and run
+`holocron doctor`:
+
+```bash
+gh secret set HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN --repo rando-id/rando.id
+```
+
 ## Database migrations
 
 `packages/db` holds the drizzle schema and the migrations (`packages/db/migrations/`, the SQL files and the journal).

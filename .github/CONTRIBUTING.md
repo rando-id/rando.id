@@ -4,9 +4,8 @@ Thanks for the interest. This doc covers what you need to get a local
 checkout running, how to run tests, and how to land changes.
 
 For cloud-side concerns (Vercel/Neon/Clerk setup, deploys, environments,
-DNS), see [MAINTAINING.md](./MAINTAINING.md). For the patterns we work
-by — adapter pattern, soft-skip orchestration, commit conventions — see
-[CLAUDE.md](../CLAUDE.md).
+DNS), see [MAINTAINING.md](./MAINTAINING.md). For the conventions we work
+by (commits, pull requests, quality checks), see [AGENTS.md](../AGENTS.md).
 
 ## Prereqs
 
@@ -22,9 +21,10 @@ git clone https://github.com/rando-id/rando.id.git && cd rando.id
 ```
 
 `./.humans/setup.sh` installs the tools in `.humans/Brewfile`, checks Node and pnpm, runs `pnpm install`, links the
-`rando` command and its shell completion, allows `.envrc` for direnv, and starts Postgres with its schema. Re-running is
-safe: every step does nothing when it is already done. `./.humans/setup.sh doctor` reports what is missing and changes
-nothing. What it cannot do for you (signing in to `gh` and 1Password, `OP_ACCOUNT`, `.env`) it lists at the end.
+`rando` command (the four commands Holocron does not cover, see [`cli/README.md`](../cli/README.md)) and its shell
+completion, allows `.envrc` for direnv, and starts Postgres with its schema. Re-running is safe: every step does nothing
+when it is already done. `./.humans/setup.sh doctor` reports what is missing and changes nothing. What it cannot do for
+you (signing in to `gh` and 1Password, `OP_ACCOUNT`, `.env`) it lists at the end.
 
 **Linux/Windows:** the Brewfile is Homebrew's, so install the tools in it however you manage packages, then:
 
@@ -60,164 +60,65 @@ direnv announcing which variables it exported — normal, not an error.
 To silence those status lines without disabling direnv, add
 `export DIRENV_LOG_FORMAT=""` to your rc file.
 
-## 1Password integration (required path)
+## Secrets
 
-Rando treats **1Password as the source of truth for every secret**;
-the `.env` files (one at the repo root, one in each app) are just
-local caches scoped by each context's `.env.example`. The CLI uses
-three 1Password **Environments** — one per deploy environment — so
-`local` / `staging` / `prod` credentials can't cross-contaminate.
+Rando keeps its secrets in **1Password**, in one **Environment** per layer
+(`rando-id/rando.id - local`, `dev`, `ci`, `preview` and `prod`; what each holds is in
+[MAINTAINING.md](./MAINTAINING.md#1password-environments)). The `.env` files, one at the repo root and one in each app,
+are only local caches, and each app's `.env.example` is the contract for the names it reads. Holocron
+(`theholocron/holocron`) reads the Environments and carries them to GitHub and Vercel; nothing here copies a value by hand.
 
-### Environments (NOT Vaults — read this twice)
+If you are not on the team you have no access to those Environments: copy each `.env.example` to `.env` and fill it with
+your own development values (a Clerk development instance, the local Postgres below).
 
-1Password has two distinct features that look related but aren't:
+### An Environment is not a vault
 
-- **Vaults** — the standard container, the one you've probably used. Items live here, each with custom fields (`username`, `password`, `credential`, custom-named, etc.). Referenced as `op://<vault-id>/<item>/<field>`.
-- **Environments** — a SecretMgr feature, **flat KEY=VALUE pairs**. No items, no fields, no titles — just a bundle of env vars. Read in bulk via `op environment read <env-id>` (dumps `KEY=VALUE` lines). `op://<env-id>/...` syntax does **not** work — the op CLI rejects with "This operation cannot be performed on 1Password Environments."
-
-Rando uses **Environments** for the deploy-env credential bundles
-(`local` / `staging` / `prod`) because:
-
-1. Service accounts can be scoped to a single Environment for safety
-2. CI workflows want everything-at-once via `op environment read`, not per-secret lookups
-3. The KEY=VALUE-only model matches how env vars actually work
-
-Account UUID + Environment IDs pinned in `rando.config.json` →
-`secrets.environments`.
-
-How they're accessed:
-
-- **Locally** (user-account auth via biometric integration): `rando secrets sync` pulls all vars at once via `op environment read` and writes to `.env`. Individual reads happen the same way under the hood — there's no `op read op://<env-id>/<var>/credential` path because Environments don't have items/fields.
-- **In CI** (service account): `.github/actions/op-env` runs `op environment read <env-id>` and pipes the output to `$GITHUB_ENV`, making every variable available to subsequent workflow steps.
+1Password has two features that look alike. A **Vault** holds items with fields, referenced as
+`op://<vault>/<item>/<field>`. An **Environment** is a flat list of `KEY=value` pairs read in bulk with
+`op environment read <id>`; the `op://` syntax does **not** work on one ("This operation cannot be performed on
+1Password Environments"). Rando uses Environments, so every variable is named exactly as the environment variable.
 
 ### One-time per machine
 
-First, enable biometric-driven CLI auth in the 1Password desktop app —
-otherwise your `op` session expires every ~10 minutes idle:
-
-1. Open the 1Password desktop app
-2. Settings → **Developer** → tick **Integrate with 1Password CLI**
-3. Same panel → **Connect with 1Password CLI** (or equivalent biometric integration)
-4. Settings → Security → confirm Touch ID (or your biometric) is on
-
-Then:
+Enable biometric sign-in for the CLI in the 1Password desktop app, otherwise your `op` session ends after about ten
+idle minutes: Settings → **Developer** → tick **Integrate with 1Password CLI**, and check Touch ID is on under
+Settings → Security. Rando's Environments are in the `iamnewton.1password.com` account, which `op` finds only when you
+set it:
 
 ```bash
-op signin            # one-time interactive sign-in
-rando doctor         # confirm "Secrets: signed in as <you>"
-rando secrets sync   # pull every configured var from the local 1P env into .env
+export OP_ACCOUNT=iamnewton.1password.com   # in your shell rc
+op signin
+pnpm exec holocron doctor secrets           # re-check the secrets any time
 ```
 
-### Convention
-
-Each variable inside an Environment is named exactly as the env var
-name — `NEON_API_KEY`, `VERCEL_TOKEN`, etc. No
-titles, no fields, just `KEY = value` pairs. Adding a new env var
-means adding a new variable with that name to whichever Environment(s)
-need it, via either the 1Password desktop app (Developer →
-Environments → click in → "Add variable") or `rando secrets set <name>`.
-
-The exception: `OP_SERVICE_ACCOUNT_TOKEN` itself lives in a **Vault**
-(your Personal vault, typically), not an Environment — it's the
-credential the service account uses to _read_ Environments, so it
-can't itself live inside one. See
-[Bootstrapping `OP_SERVICE_ACCOUNT_TOKEN` for CI](#bootstrapping-op_service_account_token-for-ci)
-below for the full setup.
-
-### Adding a secret across environments
+### Using the `dev` layer
 
 ```bash
-# Interactive — prompts for the value (masked) + which envs to write to:
-rando secrets set NEW_SECRET
-
-# Non-interactive — single env:
-rando secrets set NEW_SECRET --value "$(cat /tmp/the-value)" --env local
-
-# Non-interactive — all three envs at once with the same value:
-rando secrets set NEW_SECRET --value "$(cat /tmp/the-value)" --all
+op environment list                          # shows each Environment's id
+op environment read <dev-id> > .env          # fill the root `.env` once
+op run --environment <dev-id> -- pnpm dev    # or run a command with the values and write no file
+pnpm exec holocron dev                       # one app, behind its dev tunnel, with the `dev` layer's values
 ```
 
-After `set`, the value lives in 1Password but not yet in your local
-`.env`. Run `rando secrets sync` to pull it down.
+`op environment read` replaces `.env`, so run it again after someone adds a variable.
 
-### Pulling a different environment's values locally
+### Adding a secret
 
-```bash
-rando secrets sync --env staging
-rando secrets sync --env prod --force   # overwrites .env with prod values (careful!)
-```
+1. Add the variable, named exactly as the environment variable, to each Environment that needs it, in the 1Password app
+   (Developer → Environments → the Environment → Add variable). Never paste a value into an issue, a pull request or a chat.
+2. Name it in the app's `.env.example`, so the contract says the app reads it.
+3. If the app reads it on Vercel, add its name to that app's allow-list (`repo.secrets.deploy` in
+   `apps/<app>/holocron.config.ts`) and run `pnpm exec holocron sync <app> --env <layer>`. If a workflow reads it, add it to
+   `repo.secrets.sync` in `holocron.config.ts` and run `pnpm exec holocron sync secrets --env <layer>`.
+4. Run `pnpm exec holocron doctor secrets`.
 
-### Setting up 1Password from scratch
+Steps 1 and 3 need a maintainer's access; open the pull request with 2 and the config change and say which Environments
+need the value.
 
-Skip this section if you're joining an existing project — the
-environments already exist. **Only needed when forking Rando or
-recreating the 1Password side from zero.**
+## Per-app `.env` files
 
-1. **Find your account UUID:**
-
-   ```bash
-   op signin
-   op account list --format=json | jq '.[] | {url, email, account_uuid}'
-   ```
-
-   Copy the **`account_uuid`** (NOT `user_uuid` — they look identical
-   in op's output but only `account_uuid` works as a `--account`
-   identifier). `rando doctor` validates the pinned value and will
-   tell you if you got it wrong.
-
-2. **Create three Environments** in the 1Password desktop app
-   (Developer panel → Environments → New Environment). Suggested
-   names: `Rando — local`, `Rando — staging`, `Rando — prod`.
-
-3. **Get the Environment IDs:**
-
-   ```bash
-   op environment list --format=json | jq '.[] | {id, name}'
-   ```
-
-4. **Update `rando.config.json` → `secrets`** with the account UUID
-   and the three environment IDs.
-
-5. **Populate each Environment** with one entry per env var, named
-   literally with the var name (`NEON_API_KEY`, `VERCEL_TOKEN`, etc.).
-   Use the desktop UI or `rando secrets set NEW_VAR --all`.
-
-6. **Verify:**
-
-   ```bash
-   rando secrets sync
-   rando doctor
-   ```
-
-### Bootstrapping `OP_SERVICE_ACCOUNT_TOKEN` for CI
-
-GitHub Actions uses a 1Password service account to read environments
-non-interactively. One repo secret — `OP_SERVICE_ACCOUNT_TOKEN` — and
-every workflow resolves the rest.
-
-1. Create a service account at <https://my.1password.com/developer-tools/infrastructure-secrets/serviceaccount>. Scope it to **both** the **staging** AND **production** environments with **read** access — every preview, staging, and production deploy workflow uses this same `OP_SERVICE_ACCOUNT_TOKEN`, and `deploy-production.yml` explicitly reads the prod environment. 1Password shows the token (`ops_...`) once — copy it.
-2. Stash the token in 1Password (your Personal vault, since it's a CI bootstrap secret) as `OP_SERVICE_ACCOUNT_TOKEN` with field `credential`.
-3. Push it to GitHub via `rando secrets push`:
-
-   ```bash
-   rando secrets push OP_SERVICE_ACCOUNT_TOKEN \
-     --ref op://Personal/OP_SERVICE_ACCOUNT_TOKEN/credential
-   ```
-
-4. **Rotating:** generate a new token, update the 1P item, re-run the
-   same push.
-
-### Opting out
-
-`rando init --no-1password` skips the vault lookup and prompts
-interactively for every value.
-
-## Per-app `.env` files for Clerk
-
-`rando secrets sync` populates every cache in one shot — the **root**
-`.env` (used by docker-compose + the CLI) and one `.env` per app
-under `apps/*`, each scoped by its own `.env.example`. If you'd
-rather seed them by hand to start:
+If you would rather seed the app files by hand, copy each example, or run an app through `holocron dev` or
+`op run --environment <dev-id> -- pnpm dev`, which need no file:
 
 ```bash
 cp apps/api/.env.example   apps/api/.env
@@ -225,9 +126,6 @@ cp apps/web/.env.example   apps/web/.env
 cp apps/admin/.env.example apps/admin/.env
 cp apps/native/.env.example apps/native/.env
 ```
-
-Once the values exist in your 1Password `local` environment,
-`rando secrets sync` is the canonical way to refresh every `.env`.
 
 ## Dev commands
 
@@ -238,11 +136,18 @@ pnpm --filter @rando/web    dev       # web only       (port 3000)
 pnpm --filter @rando/admin  dev       # admin only     (port 3100)
 pnpm --filter @rando/native dev       # Expo dev tools
 
-pnpm typecheck                        # all 15 workspaces
-pnpm test:unit                     # all packages with tests
+pnpm typecheck                        # every workspace (the apps run `next typegen` first)
+pnpm lint:code                        # ESLint, every workspace
+pnpm test:unit                        # every package with tests, with coverage
 pnpm --filter @rando/db db:generate   # after schema changes
 pnpm --filter @rando/db db:reset      # drop + migrate + seed
 ```
+
+`pnpm typecheck && pnpm lint:code && pnpm test:unit` is the set CI runs; run it before you push.
+`pnpm exec holocron run ci` runs every merge-gating check in CI order.
+
+A change to the schema is `db:generate` and a commit of the SQL file and the journal (see
+[MAINTAINING.md](./MAINTAINING.md#database-migrations)).
 
 ## Optional: seed sample data
 
@@ -272,7 +177,7 @@ curl -i https://dev-admin.rando-id.dev           # expect 200
 
 The tunnel exposes your local apps at `dev-*.rando-id.dev` so webhook
 providers (Clerk etc.) can reach you. Cloudflare-side setup of the
-tunnel itself lives in [MAINTAINING.md](./MAINTAINING.md#cloudflare).
+tunnel itself lives in [MAINTAINING.md](./MAINTAINING.md#tunnel-local-development).
 
 ## Wiring a local Clerk webhook
 
@@ -348,12 +253,13 @@ Once Docker is up, DB seeded, and Clerk keys in place:
 
 ## Conventions
 
-- **Commit messages:** `feat(scope):` / `fix(scope):` / `chore(scope):` with a one-line subject. Short body if it adds context. Sign every commit off (`git commit -s`, the DCO) and add no `Co-Authored-By` trailer.
+- **Commit messages:** Conventional Commits (`feat(scope):` / `fix(scope):` / `chore(scope):` / `docs(scope):`) with a one-line subject. Short body if it adds context. Sign every commit off (`git commit -s`, the DCO) and add no `Co-Authored-By` trailer. `feat` and `fix` on `main` cut a release; `docs`, `chore`, `ci` and `test` do not.
 - **Pre-commit hook:** husky + lint-staged run ESLint + Prettier against staged files before each commit. The same checks run in CI. Auto-installed by `pnpm install` via the root `prepare` script.
 - **ESLint config:** Holocron's shared [`@theholocron/eslint-config`](https://www.npmjs.com/package/@theholocron/eslint-config), composed in the `eslint.config.js` of each app and of `cli` (the root one covers `packages/*`, `scripts/` and `tooling/`). A rule that Rando overrides sits next to the reason in that file; there is no config package in this repo.
 - **Bypassing the hook:** `git commit --no-verify` skips it. Use only on intentionally-broken WIP branches — never on `main`.
-- **Adapter pattern for any 3rd-party service.** New vendor integrations go in `cli/src/domain/X.ts` (interface) + `cli/src/adapters/X.ts` (impl). See [CLAUDE.md](../CLAUDE.md) for the full conventions.
-- **`.env.example` is the per-context contract** for which env vars an app declares. Adding a var to an app means editing its `.env.example` — `rando secrets sync` and the orchestrator both pick it up automatically.
+- **Generated files:** a workflow marked `AUTO-GENERATED` is written by `holocron sync`; change `holocron.config.ts` and run `pnpm exec holocron sync`, never edit it. `pnpm exec holocron probe generated check` fails when a committed copy has drifted.
+- **Another service:** new vendor work belongs in Holocron (`theholocron/holocron`), where repository automation lives. The `rando` CLI keeps only what Holocron does not cover, and a command there is one file under `cli/src/commands/` over an interface in `cli/src/domain/` and an adapter in `cli/src/adapters/`.
+- **`.env.example` is the per-context contract** for which env vars an app declares. Adding a var to an app means editing its `.env.example`; the allow-list in the app's `holocron.config.ts` says which of them reach Vercel.
 
 ## Filing issues + opening PRs
 

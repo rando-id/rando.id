@@ -6,11 +6,11 @@ end, which `holocron sync agents` keeps current. Where the two differ, the organ
 
 ## Code patterns
 
-- **Adapter pattern for any 3rd-party service.** `domain/X.ts` (interface) + `adapters/X.ts` (impl) + register in the `Adapters` factory in `cli/src/config.ts`. Applies to vendor APIs/CLIs (Vercel, Neon, Clerk, 1P, GitHub). Skip for pure utility libs (zod, lodash) where the swap risk is essentially zero.
-- **Soft-skip over hard-fail when a dependency is missing or optional.** The orchestrator never blocks on auth issues, missing `.env.example`, or missing 1P keys — it emits a note and continues so the rest of the pipeline still runs.
-- **Idempotent orchestrator steps.** Check-then-create, treat "already exists" / 409 as success, never blow up on re-runs.
-- **`.env.example` is the per-context contract.** The keys an app declares in its `.env.example` determine what gets synced from 1P locally AND what gets pushed to Vercel for that app's deploy. No hardcoded variable lists.
-- **Future: centralize fetch in a single `packages/clients` package.** Not built yet — direction only. Today's `cli/src/adapters/*` and `packages/api-client/*` should converge there. See `.notes/tech-clients-monorepo.spec.md` for the phased plan (in-repo first, then extract to `@theholocron/clients-*`). When writing new fetch code, ask whether it belongs in the central package first; if you build it elsewhere, leave a comment noting the eventual move.
+- **Automation belongs in Holocron.** Anything that sets up, deploys, syncs or checks the repository (secrets, DNS, Vercel and Neon projects, workflows, releases) is a `holocron` command driven by `holocron.config.ts`, not code here. The `rando` command in `cli/` keeps only what Holocron does not cover (`sync db`, `copy db`, `enable extension`, `create users`); a new vendor integration goes to `theholocron/holocron`, whose HTTP clients live in its `clients/` folder.
+- **Adapter pattern inside `cli/`.** Each command is one file in `cli/src/commands/` over an interface in `cli/src/domain/X.ts` and its implementation in `cli/src/adapters/X.ts`, registered in the `Adapters` factory in `cli/src/config.ts`. Skip it for pure utility libraries (zod, lodash) where the swap risk is essentially zero.
+- **Soft-skip over hard-fail when a dependency is missing or optional, and make every step idempotent** (check, then create; treat "already exists" / 409 as success). Holocron's commands already work this way; a `cli/` command follows the same rule.
+- **`.env.example` is the per-context contract.** The keys an app declares in its `.env.example` are the names it reads. Which of them reach Vercel is the allow-list `repo.secrets.deploy` in the app's `holocron.config.ts`; the values live in 1Password (`.github/MAINTAINING.md`, "1Password Environments"). No hardcoded variable lists.
+- **Rando's own API client is `packages/api-client`.** Every route, the typed client and the OpenAPI spec come from one contract there, so a new fetch call against the Rando API goes through it.
 
 ## Working in this repository
 
@@ -41,7 +41,7 @@ end, which `holocron sync agents` keeps current. Where the two differ, the organ
   - Every check in the PR rollup is `SUCCESS` (or `SKIPPED` by design). Run `gh pr view <N> --json statusCheckRollup,reviewDecision` to inspect.
   - Every review thread (human OR bot) is `Resolved`. Reply on threads even when the original concern is fixed — silence reads as "ignored." For bot threads, the bot usually auto-resolves on the next pass after a fixing commit; for human threads, the human resolves.
 
-  A red check that's masking real failure (recent example: a Postman check that was previously soft-skipping silently and now actually runs) is the kind of thing CI exists to catch — don't merge through it. Exceptions: known-flaky checks already documented as such, OR external infrastructure issues with a tracking issue filed AND a one-line justification in the merge commit body so future-us can audit. "Looks unrelated" by itself isn't enough.
+  A red check that's masking real failure (for example an API test that was soft-skipping silently and now actually runs) is the kind of thing CI exists to catch — don't merge through it. Exceptions: known-flaky checks already documented as such, OR external infrastructure issues with a tracking issue filed AND a one-line justification in the merge commit body so future-us can audit. "Looks unrelated" by itself isn't enough.
 
 - **File follow-ups instead of widening scope.** Half-finished implementations are worse than a fresh ticket.
 - **Edit existing files over creating new ones.** New file = explicit reason. New doc file = explicit user request.
