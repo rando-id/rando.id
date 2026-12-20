@@ -1,3 +1,9 @@
+## [0.3.1](https://github.com/rando-id/rando.id/compare/v0.3.0...v0.3.1) (2026-12-20)
+
+### Bug Fixes
+
+* 🐛 add the DNS records Clerk's production instance needs ([#627](https://github.com/rando-id/rando.id/issues/627)) ([2b8a0f6](https://github.com/rando-id/rando.id/commit/2b8a0f6b40d05c79e6edc8f779181a226b0d752e)), references [#623](https://github.com/rando-id/rando.id/issues/623) [#623](https://github.com/rando-id/rando.id/issues/623) [#597](https://github.com/rando-id/rando.id/issues/597)
+
 ## [0.3.0](https://github.com/rando-id/rando.id/compare/v0.2.1...v0.3.0) (2026-12-20)
 
 ### Features
