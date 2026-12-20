@@ -1,3 +1,9 @@
+## [0.2.0](https://github.com/rando-id/rando.id/compare/v0.1.9...v0.2.0) (2026-12-20)
+
+### Features
+
+* **deploy:** ✨ give each pull request's preview its own host ([#621](https://github.com/rando-id/rando.id/issues/621)) ([717c49a](https://github.com/rando-id/rando.id/commit/717c49a18ccc74c5333b3016a074d5014a03ea0d)), references [#3352](https://github.com/rando-id/rando.id/issues/3352)
+
 ## [0.1.9](https://github.com/rando-id/rando.id/compare/v0.1.8...v0.1.9) (2026-12-20)
 
 ### Documentation
