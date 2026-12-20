@@ -19,7 +19,7 @@ push to `main` deploys the preview of `main`, and a pull request with the
 - **Push-to-deploy with zero YAML.** GitHub integration, auto-detects Next.js, builds + ships. PR preview URLs are free.
 - **Stable preview URLs.** The preview of `main` is served at `web|api|admin.preview.rando-id.dev`, branch domains on the git branch `preview` that `sync-preview.yml` keeps level with `main`, so the integration tests and shared previews have predictable URLs.
 - **Marketplace integrations.** Neon (DB), Upstash (Redis), Vercel Blob (storage) — all one-click. The infra orchestration our CLI does is mostly stitching these together.
-- **Next.js features just work.** ISR, image optimization, edge functions, RSC, app router middleware — first-party tuned.
+- **Next.js features work out of the box.** ISR, image optimization, edge functions, RSC, app router middleware — first-party tuned.
 - **Solo-dev velocity.** No "how do I configure the deploy pipeline" tax.
 
 ## Options considered

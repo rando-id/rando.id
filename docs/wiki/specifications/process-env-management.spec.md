@@ -68,7 +68,7 @@ Each comment block becomes machine-readable too — `rando` parses
 the section headings to know "these N keys belong to tool X." This
 lets the CLI:
 
-- Skip a whole tool's keys when an adapter is disabled
+- Skip a whole tool's keys when an adapter is turned off
 - Generate the per-tool environment-variable docs page
 - Surface in `rando doctor` which keys belong to which tool
 

@@ -87,12 +87,12 @@ Trade-off: when a deploy genuinely fails, the integration
 tests don't fail loudly — they pass against staging while
 the deploy is broken. Mitigation: the `Vercel – rando-api`
 check on the PR rollup goes red on deploy failure; reviewers
-should look at the actual deploy status, not just the integration
+should look at the actual deploy status, not only the integration
 tests result. Documented in MAINTAINING.md.
 
 ## Options considered
 
-- **Reviewer's narrow fix: just add the author gate.** Mirrors
+- **Reviewer's narrow fix: add the author gate.** Mirrors
   deploy.yml's Dependabot skip. Saves the polling waste but
   abandons Dependabot PRs as a validation surface entirely.
   Smallest possible change. Skip — staging fallback is barely
@@ -164,7 +164,7 @@ tests result. Documented in MAINTAINING.md.
   that point.
 - **We move to Vercel Pro** and the quota concern dissolves.
   Reconsider whether the staging fallback adds enough value
-  to keep; might just go back to preview-only.
+  to keep; might go back to preview-only.
 
 ## Touch points
 
@@ -175,7 +175,7 @@ tests result. Documented in MAINTAINING.md.
    falls back to staging when preview never comes up.
 2. `.github/MAINTAINING.md` — section under "Continuous
    integration" or "Deploy strategy" explaining the smart-target
-   model and the "watch the Vercel checks, not just integration
+   model and the "watch the Vercel checks, not only integration
    tests" reviewer guidance.
 
 Related: [[ci-preview-quota-strategy]] (#184),

@@ -121,7 +121,7 @@ domain code.
    half-built (`rando infra setup` covers most but not Vercel team
    creation, GH repo creation)
 5. **`@theholocron/eslint-config` + `@theholocron/tsconfig` don't
-   exist** — these are easy wins post-T1
+   exist** — these are quick wins post-T1
 
 ## Suggested sequencing
 

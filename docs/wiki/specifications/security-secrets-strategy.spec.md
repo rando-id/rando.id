@@ -104,7 +104,7 @@ Drift mitigation comes via the nightly drift check (separate follow-up — file 
 **Option B** is the strongest middle ground:
 
 - Keeps the 1P UX humans like
-- Removes the `op` CLI from every workflow (workflows just read GH secrets)
+- Removes the `op` CLI from every workflow (workflows read GH secrets)
 - Vercel integration becomes native through GH Environments
 - `rando secrets push` is one more code path on top of the existing
   Vercel-push logic; not a new system
