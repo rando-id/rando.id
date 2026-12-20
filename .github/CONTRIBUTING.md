@@ -31,10 +31,12 @@ you (signing in to `gh` and 1Password, `OP_ACCOUNT`, `.env`) it lists at the end
 ```bash
 pnpm install
 direnv allow .                       # if you installed direnv — see below
-docker compose up -d
-DATABASE_URL=postgres://rando:rando@localhost:5432/rando \
-  pnpm --filter @rando/db db:migrate
+pnpm dev:db                          # docker compose up -d --wait postgres, then the migrations
 ```
+
+`pnpm dev` runs `pnpm dev:db` first, so a later start needs no separate step. The script uses the URL
+`docker-compose.yml` fixes (`postgres://rando:rando@localhost:5432/rando`), never the one in your environment, and with
+no Docker running it says so and starts the apps anyway.
 
 ### Shell hook for direnv
 
@@ -130,7 +132,7 @@ cp apps/native/.env.example apps/native/.env
 ## Dev commands
 
 ```bash
-pnpm dev                              # all apps via Turbo
+pnpm dev                              # the local database, then all apps via Turbo
 pnpm --filter @rando/api    dev       # API only       (port 4000)
 pnpm --filter @rando/web    dev       # web only       (port 3000)
 pnpm --filter @rando/admin  dev       # admin only     (port 3100)

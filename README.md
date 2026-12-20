@@ -41,7 +41,7 @@ and 1Password, `OP_ACCOUNT`, filling `.env`) at the end; see [`.humans/README.md
 After it finishes:
 
 ```bash
-pnpm dev                           # the three apps (turbo); `holocron dev` runs one behind its dev tunnel
+pnpm dev                           # starts the local Postgres, applies the schema, then the three apps (turbo); `holocron dev` runs one behind its dev tunnel
 pnpm --filter @rando/db db:seed    # (optional) load sample data — 1 user, 5 places, 10 contacts, 2 lists
 pnpm exec holocron doctor secrets  # re-check the secrets any time
 op environment read <id> > .env    # re-pull `.env` from the dev 1Password Environment (`op environment list`)

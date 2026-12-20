@@ -30,7 +30,7 @@ do. Running it again installs only what is missing and upgrades what Homebrew al
    source through `tsx`, so there is no build. An existing file that is not a symlink is never replaced.
 7. **Installs the shell completion** for zsh, bash or fish (see below).
 8. **Allows `.envrc`** with `direnv allow` when direnv is installed, and tells you if its hook is not in your rc.
-9. **Starts Postgres + PostGIS** (`docker compose up -d postgres`) and applies the schema (`db:migrate`), when Docker is
+9. **Starts Postgres + PostGIS** and applies the schema (`pnpm dev:db`, the script `pnpm dev` runs too), when Docker is
    running. Both are safe to repeat.
 10. **Reports whether `.env` exists.**
 
