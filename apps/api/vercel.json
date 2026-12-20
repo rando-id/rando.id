@@ -3,8 +3,7 @@
   "buildCommand": "if [ \"$VERCEL_ENV\" = \"preview\" ]; then pnpm --filter @rando/db db:migrate; fi && pnpm build",
   "git": {
     "deploymentEnabled": {
-      "main": false,
-      "staging": false
+      "main": false
     }
   }
 }
