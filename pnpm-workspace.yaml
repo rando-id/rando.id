@@ -17,14 +17,14 @@ packages:
 #      framework while bumping others.
 #
 # Per-workspace overrides remain valid for cases where the catalog
-# version doesn't fit — e.g. apps/native pinning `~5.7.2` for React
+# version doesn't fit — e.g. apps/native pinning `~5.7.2` for Reac
 # Native compat.
 catalog:
   # Type checker — most workspaces use the catalog; apps/native pins
   # `~5.7.2` outside the catalog for React Native compat.
   # HELD on 6.0: typescript 7 (the native port) is outside typescript-eslint's
   # peer range (>=4.8.4 <6.1.0) and next 16's; revisit when both accept 7.
-  
+
   # Standalone tools, no sibling clusters today.
   # Held on the 22 line: .nvmrc and every engines field say Node 22, and
   # @types/node must match the runtime's API surface (26 is the latest).
@@ -44,7 +44,7 @@ catalog:
 
 # Held back on purpose, listed here because package.json cannot carry comments
 # (the reason is repeated where the version is set):
-#   react / react-dom 19.2.3 (root `pnpm.overrides`): react-native checks that
+#   react / react-dom 19.2.3 (root `pnpm.overrides`): react-native checks tha
 #     react matches the renderer it bundles exactly, and the native app cannot be
 #     run here, so the React line stays where react-native 0.86 expects it.
 #   expo / react-native / babel-preset-expo (apps/native): Expo SDK 56 patches
@@ -64,7 +64,7 @@ catalogs:
   # Test runner + coverage + UI — three packages that share internal
   # types and break across major boundaries. All three at the same
   # version, always.
-  
+
   # Clerk auth — apps/admin, apps/api, apps/web consume @clerk/nextjs
   # today. Named catalog future-proofs for @clerk/themes, @clerk/clerk-js,
   # @clerk/types as those get adopted.
@@ -135,7 +135,7 @@ catalogs:
   # Tamagui ecosystem — a tamagui v2 won't load v1 config / plugin /
   # theme and vice versa. Bumping is one PR editing this block.
   #
-  # HELD on 1.144 (the last 1.x). Tried 2.7.7 (2026-12): it typechecks, but
+  # HELD on 1.144 (the last 1.x). Tried 2.7.7 (2026-12): it typechecks, bu
   # `Button disabled` no longer sets the DOM `disabled` attribute (two
   # ContactDetailView tests fail) and the web build cannot bundle the config
   # (`Cannot find package '@tamagui/web'`). 3.3.3 drops `@tamagui/config/v4`,
