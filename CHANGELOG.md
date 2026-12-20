@@ -1,3 +1,9 @@
+## [0.2.1](https://github.com/rando-id/rando.id/compare/v0.2.0...v0.2.1) (2026-12-20)
+
+### Bug Fixes
+
+* 🐛 pin the apps to Node 22 on Vercel ([#625](https://github.com/rando-id/rando.id/issues/625)) ([3f57752](https://github.com/rando-id/rando.id/commit/3f577529bacf5a73591a50cd26e82647e5453ec2)), references [#624](https://github.com/rando-id/rando.id/issues/624) [#623](https://github.com/rando-id/rando.id/issues/623) [#597](https://github.com/rando-id/rando.id/issues/597) [#624](https://github.com/rando-id/rando.id/issues/624) [#623](https://github.com/rando-id/rando.id/issues/623) [#624](https://github.com/rando-id/rando.id/issues/624)
+
 ## [0.2.0](https://github.com/rando-id/rando.id/compare/v0.1.9...v0.2.0) (2026-12-20)
 
 ### Features
