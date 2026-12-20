@@ -17,14 +17,13 @@ packages:
 #      framework while bumping others.
 #
 # Per-workspace overrides remain valid for cases where the catalog
-# version doesn't fit — e.g. apps/native pinning `~5.7.2` for React
+# version doesn't fit — e.g. apps/native pinning `~5.7.2` for Reac
 # Native compat.
 catalog:
   # Type checker — most workspaces use the catalog; apps/native pins
   # `~5.7.2` outside the catalog for React Native compat.
   # HELD on 6.0: typescript 7 (the native port) is outside typescript-eslint's
   # peer range (>=4.8.4 <6.1.0) and next 16's; revisit when both accept 7.
-  typescript: ^6.0.3
 
   # Standalone tools, no sibling clusters today.
   # Held on the 22 line: .nvmrc and every engines field say Node 22, and
@@ -33,6 +32,7 @@ catalog:
   # The Bruno CLI (`bru run`): the integration tests' runner (`pnpm api:test`).
   "@usebruno/cli": ^4.4.0
   tsx: ^4.23.16
+  typescript: ^6.0.3
 
   # Vite — the bundler vitest 5 and @vitejs/plugin-react 6 run on (vite 8). Each
   # workspace with a vitest suite lists it so the peer resolves to one copy.
@@ -44,7 +44,7 @@ catalog:
 
 # Held back on purpose, listed here because package.json cannot carry comments
 # (the reason is repeated where the version is set):
-#   react / react-dom 19.2.3 (root `pnpm.overrides`): react-native checks that
+#   react / react-dom 19.2.3 (root `pnpm.overrides`): react-native checks tha
 #     react matches the renderer it bundles exactly, and the native app cannot be
 #     run here, so the React line stays where react-native 0.86 expects it.
 #   expo / react-native / babel-preset-expo (apps/native): Expo SDK 56 patches
@@ -64,26 +64,45 @@ catalogs:
   # Test runner + coverage + UI — three packages that share internal
   # types and break across major boundaries. All three at the same
   # version, always.
-  vitest:
-    vitest: ^5.1.2
-    "@vitest/coverage-v8": ^5.1.2
-    "@vitest/ui": ^5.1.2
+
+  # Clerk auth — apps/admin, apps/api, apps/web consume @clerk/nextjs
+  # today. Named catalog future-proofs for @clerk/themes, @clerk/clerk-js,
+  # @clerk/types as those get adopted.
+  clerk:
+    "@clerk/nextjs": ^7.15.0
 
   # Lint. `eslint` and the plugins `@theholocron/eslint-config` takes as peers
   # (the versions its `peerDependencies` ask for), so every package that lints
   # resolves one copy of each. `eslint-plugin-react` 7.37.5 calls APIs eslint 10
   # removed; the shared config wraps it with `@eslint/compat`, so eslint 10 runs.
   eslint:
-    eslint: ^10.17.0
     "@eslint/js": ^10.0.1
     "@next/eslint-plugin-next": ^16.5.2
     "@vitest/eslint-plugin": ^1.6.28
+    eslint: ^10.17.0
     eslint-plugin-n: ^18.6.0
     eslint-plugin-react: ^7.37.5
     eslint-plugin-react-hooks: ^7.1.1
     eslint-plugin-simple-import-sort: ^14.0.0
     globals: ^17.15.0
     typescript-eslint: ^8.76.0
+  holocron:
+    "@theholocron/astromech": ^6.26.1
+    "@theholocron/cli": ^6.26.1
+    "@theholocron/eslint-config": ^9.2.2
+    "@theholocron/holocron-plugin-1password": ^6.26.1
+    "@theholocron/holocron-plugin-bruno": ^6.26.1
+    "@theholocron/holocron-plugin-clerk": ^6.26.1
+    "@theholocron/holocron-plugin-cloudflare": ^6.26.1
+    "@theholocron/holocron-plugin-codecov": ^6.26.1
+    "@theholocron/holocron-plugin-github": ^6.26.1
+    "@theholocron/holocron-plugin-neon": ^6.26.1
+    "@theholocron/holocron-plugin-vercel": ^6.26.1
+    "@theholocron/lint-staged-config": ^9.2.2
+    "@theholocron/prettier-config": ^9.2.2
+    "@theholocron/semantic-release-config": ^9.2.2
+    # The Vercel plugin peers on `^2.0.0`, so a lockfile can keep an old client: `domains.update` (branch-assigned hosts) is in 2.12.0.
+    "@theholocron/vercel-client": ^2.15.0
 
   # React typings — must lockstep with the runtime React major. (The
   # runtime react + react-dom live in pnpm.overrides for transitive
@@ -93,28 +112,6 @@ catalogs:
   react:
     "@types/react": ^19.0.2
     "@types/react-dom": ^19.0.2
-
-  # Tamagui ecosystem — a tamagui v2 won't load v1 config / plugin /
-  # theme and vice versa. Bumping is one PR editing this block.
-  #
-  # HELD on 1.144 (the last 1.x). Tried 2.7.7 (2026-12): it typechecks, but
-  # `Button disabled` no longer sets the DOM `disabled` attribute (two
-  # ContactDetailView tests fail) and the web build cannot bundle the config
-  # (`Cannot find package '@tamagui/web'`). 3.3.3 drops `@tamagui/config/v4`,
-  # so it needs a choice of v5 or v6 theme, a visible design change. Needs a
-  # migration of its own, checked on a device for the native app.
-  tamagui:
-    tamagui: ^1.144.0
-    "@tamagui/config": ^1.144.0
-    "@tamagui/next-theme": ^1.144.0
-    "@tamagui/next-plugin": ^1.144.0
-    "@tamagui/babel-plugin": ^1.144.0
-
-  # Clerk auth — apps/admin, apps/api, apps/web consume @clerk/nextjs
-  # today. Named catalog future-proofs for @clerk/themes, @clerk/clerk-js,
-  # @clerk/types as those get adopted.
-  clerk:
-    "@clerk/nextjs": ^7.15.0
 
   # React Query — apps/web + apps/native consume the core package.
   # Named catalog future-proofs for @tanstack/query-core, react-query
@@ -134,20 +131,23 @@ catalogs:
     "@semantic-release/release-notes-generator": ^15.0.0-beta.4
     conventional-changelog-conventionalcommits: ^10.0.0
     semantic-release: ^26.0.0
-  holocron:
-    "@theholocron/astromech": ^6.25.0
-    "@theholocron/cli": ^6.25.0
-    "@theholocron/eslint-config": ^9.2.0
-    "@theholocron/holocron-plugin-1password": ^6.25.0
-    "@theholocron/holocron-plugin-bruno": ^6.25.0
-    "@theholocron/holocron-plugin-clerk": ^6.25.0
-    "@theholocron/holocron-plugin-cloudflare": ^6.25.0
-    "@theholocron/holocron-plugin-codecov": ^6.25.0
-    "@theholocron/holocron-plugin-github": ^6.25.0
-    "@theholocron/holocron-plugin-neon": ^6.25.0
-    "@theholocron/holocron-plugin-vercel": ^6.25.0
-    "@theholocron/lint-staged-config": ^9.1.3
-    "@theholocron/prettier-config": ^9.1.3
-    "@theholocron/semantic-release-config": ^9.2.0
-    # The Vercel plugin peers on `^2.0.0`, so a lockfile can keep an old client: `domains.update` (branch-assigned hosts) is in 2.12.0.
-    "@theholocron/vercel-client": ^2.14.0
+
+  # Tamagui ecosystem — a tamagui v2 won't load v1 config / plugin /
+  # theme and vice versa. Bumping is one PR editing this block.
+  #
+  # HELD on 1.144 (the last 1.x). Tried 2.7.7 (2026-12): it typechecks, bu
+  # `Button disabled` no longer sets the DOM `disabled` attribute (two
+  # ContactDetailView tests fail) and the web build cannot bundle the config
+  # (`Cannot find package '@tamagui/web'`). 3.3.3 drops `@tamagui/config/v4`,
+  # so it needs a choice of v5 or v6 theme, a visible design change. Needs a
+  # migration of its own, checked on a device for the native app.
+  tamagui:
+    "@tamagui/babel-plugin": ^1.144.0
+    "@tamagui/config": ^1.144.0
+    "@tamagui/next-plugin": ^1.144.0
+    "@tamagui/next-theme": ^1.144.0
+    tamagui: ^1.144.0
+  vitest:
+    "@vitest/coverage-v8": ^5.1.2
+    "@vitest/ui": ^5.1.2
+    vitest: ^5.1.2

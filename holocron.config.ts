@@ -197,6 +197,11 @@ export default defineConfig({
 				// The preview layer's Vercel token again, at repository scope, and `HOLOCRON_DEPLOYMENTS_TOKEN` (ci layer, above), a
 				// fine-grained PAT with Deployments read and write: GitHub starts no run for a deployment status made with a run's own token.
 				{ layer: "preview", scope: "repo", keys: ["HOLOCRON_VERCEL_TOKEN"] },
+				// The per-pull-request preview host (`previewDomain` on each app, Holocron #3352): its CNAME is made by the deploy step and
+				// removed by the cleanup, both of which run this repository's build scripts. So the token written here should be a
+				// Cloudflare token with DNS edit on the `rando-id.dev` zone only, never `rando.id`. Without it the host is skipped
+				// with a warning and the preview still deploys.
+				{ layer: "preview", scope: "repo", keys: ["HOLOCRON_CLOUDFLARE_TOKEN"] },
 			],
 		},
 		// The deployment Environments `holocron setup` makes (#577). `production` holds the production deploy until its reviewer
