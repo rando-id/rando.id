@@ -243,6 +243,13 @@ Two zones, both on Cloudflare: `rando-id.dev` (everything that is not production
 | `rando.id`     | `rando.id` (apex, flattened by Cloudflare), `admin`, `api` |
 | `rando-id.dev` | `web.preview`, `admin.preview`, `api.preview`              |
 
+The records Clerk's production instance needs are kept in `.holocron/dns-records.json` (`holocron new domain` adds one and
+`holocron setup` applies the list): `clerk`, `accounts`, `clkmail`, `clk._domainkey` and `clk2._domainkey` as DNS-only
+CNAMEs, and a `_dmarc` TXT of `v=DMARC1; p=none;`. Their targets come from the Clerk dashboard (Domains, DNS
+configuration) and must match exactly; press Verify there after changing one. The Cloudflare token in the `preview`
+layer sees only the `rando-id.dev` zone, so a change to a `rando.id` record uses the `prod` layer's
+`HOLOCRON_CLOUDFLARE_TOKEN`.
+
 ### Tunnel (local development)
 
 The tunnel `rando-dev` (Cloudflare; `tunnels: "cloudflare"` in `holocron.config.ts`) exposes the local apps at stable
@@ -299,7 +306,10 @@ tests; change it together with `.nvmrc` and the `setup` action, or run `holocron
 
 **Check a production deploy.** `holocron deploy` prints `✓ ready` before it knows the custom domain was assigned. After
 a release, check that each app's alias moved to the new deployment (`GET /v4/aliases/<domain>` on the Vercel API, or the
-Domains tab); `rando.id` stayed on a June build until it was promoted by hand (#623).
+Domains tab); `rando.id` stayed on a June build until it was promoted by hand (#623). The cause was Clerk's deployment
+check on `rando-web` ("Clerk DNS check is incomplete"), which holds back the domain until the production instance's DNS
+records are verified. A promote by hand forces past it ("force promoted, bypassing Deployment Checks"), so a deploy that
+needs one means that check is failing: open the deployment in Vercel and read it.
 
 ## Clerk
 
