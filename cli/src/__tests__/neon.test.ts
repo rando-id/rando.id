@@ -88,11 +88,11 @@ describe("NeonDbProvider", () => {
 		const stub = stubFetch([{ status: 200, body: {} }]);
 		await adapter(stub).resetBranch({
 			projectId: "p1",
-			branchId: "br_staging",
+			branchId: "br_target",
 			sourceBranchId: "br_main",
 		});
 		expect(stub.calls[0]?.method).toBe("POST");
-		expect(stub.calls[0]?.url).toBe("https://neon.test/api/v2/projects/p1/branches/br_staging/restore");
+		expect(stub.calls[0]?.url).toBe("https://neon.test/api/v2/projects/p1/branches/br_target/restore");
 		expect(stub.calls[0]?.body).toEqual({ source_branch_id: "br_main" });
 	});
 });

@@ -3,7 +3,7 @@
 // free. The adapter shells out per call; we don't hold any session.
 //
 // We don't model Clerk's whole API — only the bits Rando needs to
-// automate staging/prod setup that would otherwise have to happen
+// automate development and production setup that would otherwise have to happen
 // in the dashboard.
 
 export interface ClerkProvider {
@@ -32,7 +32,7 @@ export interface ClerkProvider {
 	/**
 	 * Create a Clerk user via the Backend API. Email + password is the
 	 * minimum; first/last name optional. Used for seeding test users
-	 * into staging without touching the dashboard.
+	 * into a development instance without touching the dashboard.
 	 */
 	createUser(input: ClerkCreateUserInput): Promise<ClerkUser>;
 }
