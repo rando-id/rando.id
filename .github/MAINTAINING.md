@@ -293,6 +293,14 @@ Environment variables are the allow-listed names in "1Password Environments" plu
 rest nowhere by hand. Each app's `turbo.json` declares its build-time variables under `tasks.build.env`, so they reach
 the cache hash.
 
+**Node version.** Vercel builds and runs each app on the Node its `package.json` `engines.node` allows, and a range
+lets it pick the newest major (it picked 26 in December, while CI runs 22). The three apps pin `22.x`, which is what CI
+tests; change it together with `.nvmrc` and the `setup` action, or run `holocron upgrade node`.
+
+**Check a production deploy.** `holocron deploy` prints `✓ ready` before it knows the custom domain was assigned. After
+a release, check that each app's alias moved to the new deployment (`GET /v4/aliases/<domain>` on the Vercel API, or the
+Domains tab); `rando.id` stayed on a June build until it was promoted by hand (#623).
+
 ## Clerk
 
 Two Clerk instances under one application:

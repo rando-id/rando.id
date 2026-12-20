@@ -44,6 +44,6 @@
     "vitest": "catalog:vitest"
   },
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   }
 }
