@@ -1,3 +1,9 @@
+## [0.5.0](https://github.com/rando-id/rando.id/compare/v0.4.1...v0.5.0) (2026-12-20)
+
+### Features
+
+* **admin:** ✨ read the signed-in user's email from Clerk when the token has no claim ([#634](https://github.com/rando-id/rando.id/issues/634)) ([af747aa](https://github.com/rando-id/rando.id/commit/af747aa2f5d7c9bb43efd9070a782bece2de0ab7)), references [#629](https://github.com/rando-id/rando.id/issues/629) [#629](https://github.com/rando-id/rando.id/issues/629)
+
 ## [0.4.1](https://github.com/rando-id/rando.id/compare/v0.4.0...v0.4.1) (2026-12-20)
 
 ### Chores
