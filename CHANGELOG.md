@@ -1,3 +1,9 @@
+## [0.4.1](https://github.com/rando-id/rando.id/compare/v0.4.0...v0.4.1) (2026-12-20)
+
+### Chores
+
+* **deps:** 🔗 bump Holocron to 6.27.1 and vercel-client to 2.16.0 ([#633](https://github.com/rando-id/rando.id/issues/633)) ([dab2b4d](https://github.com/rando-id/rando.id/commit/dab2b4dbd1ae6de2b1e65d0d11fc0be9bb9b6dc5)), references [#623](https://github.com/rando-id/rando.id/issues/623) [#597](https://github.com/rando-id/rando.id/issues/597)
+
 ## [0.4.0](https://github.com/rando-id/rando.id/compare/v0.3.1...v0.4.0) (2026-12-20)
 
 ### Features
