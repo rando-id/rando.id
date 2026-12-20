@@ -335,6 +335,18 @@ Clerk's delivery is refused. Not verified end to end: send Clerk's test event af
 
 `rando create users` seeds a user in a development instance.
 
+### Admin access
+
+`admin.rando.id` lets a signed-in user in only when two things hold, and both are set per Clerk instance and per Vercel
+environment:
+
+- the session token carries an `email` claim: in the Clerk dashboard, under Sessions, Customize session token, add
+  `{ "email": "{{user.primary_email_address}}" }` (Clerk's default token has no address in it);
+- that address is on `ADMIN_ALLOWED_EMAILS` (comma separated, any case) in the `rando-admin` project.
+
+Otherwise the visitor gets `{"error":"forbidden"}` (403). The response never says why; the project's runtime log in Vercel
+has one line, `admin: 403, <reason>`, naming which condition failed (never the address).
+
 ## Branching workflow
 
 ```text
