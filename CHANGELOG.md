@@ -1,3 +1,9 @@
+## [0.3.0](https://github.com/rando-id/rando.id/compare/v0.2.1...v0.3.0) (2026-12-20)
+
+### Features
+
+* **deploy:** ✨ pass the preview zone's DNS token to the preview deploy and cleanup ([#626](https://github.com/rando-id/rando.id/issues/626)) ([bb71172](https://github.com/rando-id/rando.id/commit/bb711720e5a7d4a4293b3d0f20e9d39a386f5d68)), references [#622](https://github.com/rando-id/rando.id/issues/622) [#3389](https://github.com/rando-id/rando.id/issues/3389) [#3352](https://github.com/rando-id/rando.id/issues/3352)
+
 ## [0.2.1](https://github.com/rando-id/rando.id/compare/v0.2.0...v0.2.1) (2026-12-20)
 
 ### Bug Fixes
