@@ -1,3 +1,17 @@
+## [0.4.0](https://github.com/rando-id/rando.id/compare/v0.3.1...v0.4.0) (2026-12-20)
+
+### Features
+
+* **dev:** ✨ start the local database and apply the schema in pnpm dev ([#632](https://github.com/rando-id/rando.id/issues/632)) ([282941c](https://github.com/rando-id/rando.id/commit/282941c07d112bbf0ccaa2ba076e359e7f31ca33)), references [#597](https://github.com/rando-id/rando.id/issues/597)
+
+### Bug Fixes
+
+* 🐛 log why the admin gate refuses a signed-in user ([#630](https://github.com/rando-id/rando.id/issues/630)) ([bb8563c](https://github.com/rando-id/rando.id/commit/bb8563cb63b25d7e0c22e94921cb1b2124b19411)), references [#627](https://github.com/rando-id/rando.id/issues/627) [#629](https://github.com/rando-id/rando.id/issues/629) [#629](https://github.com/rando-id/rando.id/issues/629) [#629](https://github.com/rando-id/rando.id/issues/629)
+
+### Documentation
+
+* 📝 correct the Cloudflare token comment and drop the last staging wording ([#631](https://github.com/rando-id/rando.id/issues/631)) ([cccda21](https://github.com/rando-id/rando.id/commit/cccda2178d666e06c8edfe939711047066161064)), references [#627](https://github.com/rando-id/rando.id/issues/627) [#597](https://github.com/rando-id/rando.id/issues/597) [#627](https://github.com/rando-id/rando.id/issues/627) [#597](https://github.com/rando-id/rando.id/issues/597)
+
 ## [0.3.1](https://github.com/rando-id/rando.id/compare/v0.3.0...v0.3.1) (2026-12-20)
 
 ### Bug Fixes
