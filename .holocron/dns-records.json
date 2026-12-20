@@ -1,0 +1,38 @@
+[
+  {
+    "type": "CNAME",
+    "name": "clerk.rando.id",
+    "value": "frontend-api.clerk.services",
+    "note": "Clerk production frontend API"
+  },
+  {
+    "type": "CNAME",
+    "name": "accounts.rando.id",
+    "value": "accounts.clerk.services",
+    "note": "Clerk production account portal"
+  },
+  {
+    "type": "CNAME",
+    "name": "clkmail.rando.id",
+    "value": "mail.90m77mvwo73y.clerk.services",
+    "note": "Clerk production email sending"
+  },
+  {
+    "type": "CNAME",
+    "name": "clk._domainkey.rando.id",
+    "value": "dkim1.90m77mvwo73y.clerk.services",
+    "note": "Clerk production email DKIM"
+  },
+  {
+    "type": "CNAME",
+    "name": "clk2._domainkey.rando.id",
+    "value": "dkim2.90m77mvwo73y.clerk.services",
+    "note": "Clerk production email DKIM"
+  },
+  {
+    "type": "TXT",
+    "name": "_dmarc.rando.id",
+    "value": "v=DMARC1; p=none;",
+    "note": "DMARC policy Clerk asks for (monitoring only)"
+  }
+]
