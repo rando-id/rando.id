@@ -48,32 +48,31 @@ op environment read <id> > .env    # re-pull `.env` from the dev 1Password Envir
 ```
 
 **Secrets live in 1Password, not `.env`.** Rando keeps one 1P
-Environment per layer (dev / ci / preview / prod) and the `.env` files are only
+Environment per layer (local / dev / ci / preview / prod) and the `.env` files are only
 working caches filled from them with `op environment read`. See
-[.github/CONTRIBUTING.md → 1Password integration](./.github/CONTRIBUTING.md#1password-integration-required-path)
-for the full convention + CI side.
+[.github/CONTRIBUTING.md → Secrets](./.github/CONTRIBUTING.md#secrets) for how to use and add them, and
+[.github/MAINTAINING.md → 1Password Environments](./.github/MAINTAINING.md#1password-environments) for what each layer holds
+and how it reaches GitHub and Vercel.
 
 **Linux / Windows**: the Brewfile is Homebrew's, so install the tools in it however you manage packages, then run
 `pnpm install`, `docker compose up -d` and
 `DATABASE_URL=postgres://rando:rando@localhost:5432/rando pnpm --filter @rando/db db:migrate` yourself.
 
-**Per-app `.env` files** (Clerk keys, app-specific config) are
-filled from the matching 1Password Environment — one per app under `apps/*`,
-with the keys each app's `.env.example` lists. See
-[.github/CONTRIBUTING.md](./.github/CONTRIBUTING.md) for the deeper details
+**Per-app `.env` files** (Clerk keys, app-specific config) hold the keys each app's
+`.env.example` lists; `holocron dev` and `op run --environment <id> -- pnpm dev` give an app the `dev` layer's values
+without a file. See [.github/CONTRIBUTING.md](./.github/CONTRIBUTING.md) for the deeper details
 on the Clerk webhook tunnel and the smoke test.
 
 **Deeper docs:**
 
 - [.github/CONTRIBUTING.md](./.github/CONTRIBUTING.md) — local setup,
-  env config, 1Password integration, the Clerk webhook tunnel, API
-  testing, end-to-end smoke test.
+  secrets, the Clerk webhook tunnel, API testing, end-to-end smoke test.
 - [.github/MAINTAINING.md](./.github/MAINTAINING.md) — environments,
-  GitHub, Vercel, Neon, Clerk, DNS, CI, deploy strategy.
-- [cli/README.md](./cli/README.md) — the `rando`
-  CLI surface (`init`, `doctor`, `issues`, `db`, `deploy`, `dev`,
-  `infrastructure`, `tunnel`, `dns`, `clerk`).
-- [CLAUDE.md](./CLAUDE.md) — conventions and patterns we work by.
+  secrets, migrations, GitHub, Vercel, Neon, Clerk, DNS, CI, deploys.
+- [cli/README.md](./cli/README.md) — the `rando` command, which keeps only what
+  [Holocron](https://github.com/theholocron/holocron) does not cover (`sync db`, `copy db`, `enable extension`,
+  `create users`).
+- [AGENTS.md](./AGENTS.md) — conventions and patterns we work by (`CLAUDE.md` is a symlink to it).
 - [.github/SECURITY.md](./.github/SECURITY.md) — reporting vulnerabilities.
 - [.github/CODE_OF_CONDUCT.md](./.github/CODE_OF_CONDUCT.md) — community guidelines.
 - [LICENSE](./LICENSE) — PolyForm Noncommercial 1.0.0.
@@ -86,7 +85,9 @@ apps/
   web/         Next.js — user-facing web app (port 3000)
   admin/       Next.js — Clerk-gated admin dashboard (port 3100)
   native/      Expo — iOS + Android
+cli/           The `rando` command: the few things Holocron does not cover
 packages/
+  brand/       Logos, banners and marks
   ui/          Tamagui components (shared web + native)
   config/      Themes, env schema, feature flags, subscription tiers
   db/          Drizzle schema + Postgres client + migrations + seed
