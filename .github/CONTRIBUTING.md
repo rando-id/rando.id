@@ -280,9 +280,9 @@ gh pr edit <N> --add-label deploy-preview
 
 Adding the label fires the deploy immediately (the workflow listens
 on the `labeled` event in addition to `synchronize`); subsequent
-pushes redeploy at `<branch-slug>-<app>.rando-id.dev`. The label
-persists across rebases, so it stays in effect until you remove it
-or close the PR.
+pushes redeploy the same preview, and its URL is the GitHub Deployment
+on the pull request. The label persists across rebases, so it stays
+in effect until you remove it or close the PR.
 
 **When to add the label:**
 
