@@ -294,9 +294,8 @@ if have direnv && ! grep -qsE 'direnv hook' "${ZDOTDIR:-$HOME}/.zshrc" "$HOME/.b
 fi
 
 step "Local database"
-# Postgres + PostGIS run in the container docker-compose.yml describes; DATABASE_URL is fixed by that file, so it is written
-# here rather than read from your shell. `docker compose up -d` and the migrations are both safe to repeat.
-db_url='postgres://rando:rando@localhost:5432/rando'
+# Postgres + PostGIS run in the container docker-compose.yml describes. scripts/dev-db.sh starts it and applies the schema, the
+# same script `pnpm dev` runs; both steps are safe to repeat.
 if ! have docker; then
 	todo "Install a container runtime (OrbStack: brew install --cask orbstack), then run ./.humans/setup.sh again for the local database"
 elif ! docker info >/dev/null 2>&1; then
@@ -305,7 +304,7 @@ elif [ "$CHECK" -eq 1 ]; then
 	if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx rando-postgres; then ok "the rando-postgres container is running"; else bad "the rando-postgres container is not running (run ./.humans/setup.sh)"; fi
 elif ! have pnpm || [ ! -d node_modules ]; then
 	bad "skipped: the dependencies are not installed"
-elif docker compose up -d postgres && DATABASE_URL="$db_url" pnpm --filter @rando/db db:migrate; then
+elif bash scripts/dev-db.sh; then
 	ok "Postgres is up and the schema is migrated (sample data: pnpm --filter @rando/db db:seed)"
 else
 	bad "docker compose up or the migrations failed"

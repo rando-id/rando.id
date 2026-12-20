@@ -11,6 +11,13 @@ services:
       POSTGRES_DB: rando
     volumes:
       - rando-postgres-data:/var/lib/postgresql/data
+    # `docker compose up --wait` (scripts/dev-db.sh) waits for this. `-h 127.0.0.1` matters: during the image's first-start
+    # setup Postgres listens on its socket only, and a check over the socket would pass before it takes connections.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U rando -d rando"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
   # Cloudflare Tunnel — exposes localhost:4000 (the API) at a stable public URL
   # so external services (Clerk webhooks, etc.) can reach it during development.
