@@ -31,6 +31,8 @@ catalog:
   "@types/node": ^22.20.8
   # The Bruno CLI (`bru run`): the integration tests' runner (`pnpm api:test`).
   "@usebruno/cli": ^4.4.0
+  # The browser `holocron screenshot` drives (Holocron loads it from this repository, so the version is ours to pin).
+  playwright: ^1.66.1
   tsx: ^4.23.16
   typescript: ^6.0.3
 
@@ -87,17 +89,19 @@ catalogs:
     globals: ^17.15.0
     typescript-eslint: ^8.76.0
   holocron:
-    "@theholocron/astromech": ^6.27.1
-    "@theholocron/cli": ^6.27.1
+    "@theholocron/astromech": ^6.29.0
+    "@theholocron/cli": ^6.29.0
+    # The Clerk plugin peers on an older client, so a lockfile can keep one without `signInTokens`: the sign-in ticket `holocron screenshot` signs in with is in 2.18.0.
+    "@theholocron/clerk-client": ^2.18.0
     "@theholocron/eslint-config": ^9.2.2
-    "@theholocron/holocron-plugin-1password": ^6.27.1
-    "@theholocron/holocron-plugin-bruno": ^6.27.1
-    "@theholocron/holocron-plugin-clerk": ^6.27.1
-    "@theholocron/holocron-plugin-cloudflare": ^6.27.1
-    "@theholocron/holocron-plugin-codecov": ^6.27.1
-    "@theholocron/holocron-plugin-github": ^6.27.1
+    "@theholocron/holocron-plugin-1password": ^6.29.0
+    "@theholocron/holocron-plugin-bruno": ^6.29.0
+    "@theholocron/holocron-plugin-clerk": ^6.29.0
+    "@theholocron/holocron-plugin-cloudflare": ^6.29.0
+    "@theholocron/holocron-plugin-codecov": ^6.29.0
+    "@theholocron/holocron-plugin-github": ^6.29.0
     "@theholocron/holocron-plugin-neon": ^6.27.1
-    "@theholocron/holocron-plugin-vercel": ^6.27.1
+    "@theholocron/holocron-plugin-vercel": ^6.29.0
     "@theholocron/lint-staged-config": ^9.2.2
     "@theholocron/prettier-config": ^9.2.2
     "@theholocron/semantic-release-config": ^9.2.2

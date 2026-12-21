@@ -303,6 +303,26 @@ in effect until you remove it or close the PR.
 
 Strategy spec: [`docs/wiki/specifications/process-deploy-strategy.spec.md`](../docs/wiki/specifications/process-deploy-strategy.spec.md) (D3).
 
+### Screenshots of UI changes
+
+A change to a web page can show what moved with `holocron screenshot`. The pictures are committed beside the page or
+component they show (`<name>.screenshot.png`), and the pages are listed under `screenshots` in `holocron.config.ts`. The
+author runs it, in two steps, and CI never pushes a commit for it:
+
+```bash
+pnpm exec playwright install chromium   # once per machine
+pnpm dev                                # the web app, at http://localhost:3000
+pnpm exec holocron screenshot           # capture; writes only the pictures that changed
+git add -A && git commit -s && git push
+pnpm exec holocron screenshot --body --show-before   # put the changed pictures into the pull request's body
+```
+
+A signed-in page (`auth: true`) signs in as the CI test user (its `user_...` id is `screenshots.apps.web.user`), so the
+`dev` layer's Clerk key must be loaded. Any element that shows personal data carries `data-redacted="true"` and is covered
+in the picture; a page marked `redacts: true` fails the run when it has none. Add the mark when you add a view that shows
+a contact. Screenshots are public, so if a page might show something private, ask before committing the picture.
+`holocron screenshot --check` fails when a committed picture no longer matches its page.
+
 ## Code of Conduct
 
 Participation in this project is governed by the
