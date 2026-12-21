@@ -32,23 +32,29 @@ function refusalReason(email: string | undefined, allowlist: string[]): string |
 	return undefined;
 }
 
-export default clerkMiddleware(async (auth, req) => {
-	if (isPublic(req)) return;
-	const { userId, sessionClaims } = await auth();
-	if (!userId) {
-		await auth.protect();
-		return;
-	}
-	const allowlist = parseAllowlist();
-	// With no list nobody is admitted, so Clerk is not asked for an address.
-	const email = allowlist.length > 0 ? await signedInEmail(userId, sessionClaims?.email) : undefined;
-	const reason = refusalReason(email, allowlist);
-	if (reason) {
-		// The visitor gets the same answer whatever the reason; the runtime log says which it was (never the address).
-		console.warn(`admin: 403, ${reason}`);
-		return NextResponse.json({ error: "forbidden" }, { status: 403 });
-	}
-});
+// `signInUrl` is the middleware's own option: `auth.protect()` redirects a signed-out visitor to the sign-in URL it resolves
+// from it (else from NEXT_PUBLIC_CLERK_SIGN_IN_URL, else Clerk's hosted Account Portal), and `ClerkProvider`'s prop of the
+// same name only reaches Clerk's browser components (#648).
+export default clerkMiddleware(
+	async (auth, req) => {
+		if (isPublic(req)) return;
+		const { userId, sessionClaims } = await auth();
+		if (!userId) {
+			await auth.protect();
+			return;
+		}
+		const allowlist = parseAllowlist();
+		// With no list nobody is admitted, so Clerk is not asked for an address.
+		const email = allowlist.length > 0 ? await signedInEmail(userId, sessionClaims?.email) : undefined;
+		const reason = refusalReason(email, allowlist);
+		if (reason) {
+			// The visitor gets the same answer whatever the reason; the runtime log says which it was (never the address).
+			console.warn(`admin: 403, ${reason}`);
+			return NextResponse.json({ error: "forbidden" }, { status: 403 });
+		}
+	},
+	{ signInUrl: "/login" }
+);
 
 export const config = {
 	matcher: ["/((?!_next|.*\\..*).*)", "/(api|trpc)(.*)"],
