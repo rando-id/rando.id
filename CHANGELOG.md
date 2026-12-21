@@ -1,3 +1,9 @@
+## [0.8.0](https://github.com/rando-id/rando.id/compare/v0.7.3...v0.8.0) (2026-12-21)
+
+### Features
+
+* **web:** 📸 first committed screenshots of the login, contacts and favorites pages ([#651](https://github.com/rando-id/rando.id/issues/651)) ([f1cb456](https://github.com/rando-id/rando.id/commit/f1cb456876700cd762e013002f0207678cdcf1df)), references [#644](https://github.com/rando-id/rando.id/issues/644)
+
 ## [0.7.3](https://github.com/rando-id/rando.id/compare/v0.7.2...v0.7.3) (2026-12-21)
 
 ### Chores
