@@ -1,3 +1,9 @@
+## [0.7.1](https://github.com/rando-id/rando.id/compare/v0.7.0...v0.7.1) (2026-12-21)
+
+### Bug Fixes
+
+* **deploy:** 🐛 drop the postinstall typegen that broke the Vercel build ([#647](https://github.com/rando-id/rando.id/issues/647)) ([278e4b6](https://github.com/rando-id/rando.id/commit/278e4b6abf641a99024cc99fc925ef3d2b5d25dd)), closes [#646](https://github.com/rando-id/rando.id/issues/646), references [#640](https://github.com/rando-id/rando.id/issues/640) [#643](https://github.com/rando-id/rando.id/issues/643) [#643](https://github.com/rando-id/rando.id/issues/643)
+
 ## [0.7.0](https://github.com/rando-id/rando.id/compare/v0.6.1...v0.7.0) (2026-12-21)
 
 ### Features
