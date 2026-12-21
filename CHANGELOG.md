@@ -1,3 +1,9 @@
+## [0.7.0](https://github.com/rando-id/rando.id/compare/v0.6.1...v0.7.0) (2026-12-21)
+
+### Features
+
+* **dev:** ✨ screenshots of the web app's pages with holocron screenshot ([#645](https://github.com/rando-id/rando.id/issues/645)) ([4b242ed](https://github.com/rando-id/rando.id/commit/4b242ed5c0092ef12cea9f90415aadd94bae70d6)), closes [theholocron/holocron#3407](https://github.com/theholocron/holocron/issues/3407), references [Holocron#3401](https://github.com/Holocron/issues/3401) [#644](https://github.com/rando-id/rando.id/issues/644)
+
 ## [0.6.1](https://github.com/rando-id/rando.id/compare/v0.6.0...v0.6.1) (2026-12-21)
 
 ### Bug Fixes
