@@ -1,3 +1,13 @@
+## [0.8.1](https://github.com/rando-id/rando.id/compare/v0.8.0...v0.8.1) (2026-12-21)
+
+### Bug Fixes
+
+* **native:** 🐛 name the Babel config .cjs so expo export runs ([#653](https://github.com/rando-id/rando.id/issues/653)) ([5e3e98b](https://github.com/rando-id/rando.id/commit/5e3e98b5411a83a6a0f7e894f78e5d88877e8ef1)), closes [#636](https://github.com/rando-id/rando.id/issues/636)
+
+### Chores
+
+* **config:** 🔄 sync AGENTS.md with Holocron 6.29 (screenshots rule) ([#652](https://github.com/rando-id/rando.id/issues/652)) ([837c3d6](https://github.com/rando-id/rando.id/commit/837c3d6675ddfd306a9cb5f69d7988f1b62c3048)), references [#644](https://github.com/rando-id/rando.id/issues/644)
+
 ## [0.8.0](https://github.com/rando-id/rando.id/compare/v0.7.3...v0.8.0) (2026-12-21)
 
 ### Features
