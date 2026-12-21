@@ -1,3 +1,9 @@
+## [0.5.1](https://github.com/rando-id/rando.id/compare/v0.5.0...v0.5.1) (2026-12-21)
+
+### Chores
+
+* **deps:** 🔗 move 11 more Dependabot alerts to patched releases ([#635](https://github.com/rando-id/rando.id/issues/635)) ([0d211ed](https://github.com/rando-id/rando.id/commit/0d211ed89e305a89c6c0a7fd28ff8033225b4502)), references [#619](https://github.com/rando-id/rando.id/issues/619) [#41](https://github.com/rando-id/rando.id/issues/41) [#165](https://github.com/rando-id/rando.id/issues/165) [#166](https://github.com/rando-id/rando.id/issues/166) [#241](https://github.com/rando-id/rando.id/issues/241) [#266](https://github.com/rando-id/rando.id/issues/266) [#268](https://github.com/rando-id/rando.id/issues/268) [#254](https://github.com/rando-id/rando.id/issues/254) [#311](https://github.com/rando-id/rando.id/issues/311) [#43](https://github.com/rando-id/rando.id/issues/43) [#12](https://github.com/rando-id/rando.id/issues/12) [#317](https://github.com/rando-id/rando.id/issues/317) [#199](https://github.com/rando-id/rando.id/issues/199) [#620](https://github.com/rando-id/rando.id/issues/620) [#620](https://github.com/rando-id/rando.id/issues/620) [#62](https://github.com/rando-id/rando.id/issues/62) [#129](https://github.com/rando-id/rando.id/issues/129) [#281](https://github.com/rando-id/rando.id/issues/281) [#282](https://github.com/rando-id/rando.id/issues/282) [#272](https://github.com/rando-id/rando.id/issues/272) [#620](https://github.com/rando-id/rando.id/issues/620)
+
 ## [0.5.0](https://github.com/rando-id/rando.id/compare/v0.4.1...v0.5.0) (2026-12-20)
 
 ### Features
