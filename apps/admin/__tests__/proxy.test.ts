@@ -9,13 +9,17 @@ type ClerkAddress = { id: string; emailAddress: string; verification: { status: 
 type ClerkUser = { emailAddresses: ClerkAddress[]; primaryEmailAddressId: string | null };
 
 const getUser = vi.hoisted(() => vi.fn<(id: string) => Promise<ClerkUser>>());
+const middlewareOptions = vi.hoisted(() => ({ value: undefined as unknown }));
 
 // The Clerk boundary is replaced: clerkMiddleware hands back the handler
-// so the gate's own logic runs unmodified. The route matcher is a small
+// so the gate's own logic runs unmodified (and records the options it was given). The route matcher is a small
 // regex stand-in with the same contract (pattern list in, predicate out),
 // and the Backend API client is a stub whose `users.getUser` each test sets.
 vi.mock("@clerk/nextjs/server", () => ({
-	clerkMiddleware: (handler: Handler) => handler,
+	clerkMiddleware: (handler: Handler, options: unknown) => {
+		middlewareOptions.value = options;
+		return handler;
+	},
 	clerkClient: async () => ({ users: { getUser } }),
 	createRouteMatcher: (patterns: string[]) => (req: { url: string }) =>
 		patterns.some((p) => new RegExp(`^${p}$`).test(new URL(req.url).pathname)),
@@ -48,6 +52,12 @@ afterEach(() => {
 });
 
 describe("admin proxy", () => {
+	it("names its own sign-in page to the middleware, which `auth.protect()` redirects to (#648)", () => {
+		// `ClerkProvider`'s `signInUrl` does not reach the middleware: without this option a signed-out visitor is sent to the
+		// hosted Account Portal (accounts.rando.id), as production did after #640.
+		expect(middlewareOptions.value).toEqual({ signInUrl: "/login" });
+	});
+
 	it("lets the login route through without checking the session", async () => {
 		const { auth, protect } = makeAuth({ userId: null });
 		expect(await handler(auth, req("/login/factor-one"))).toBeUndefined();
