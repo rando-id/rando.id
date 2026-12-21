@@ -387,9 +387,16 @@ touching a manifest: a version-scoped override in the root `package.json` (`pnpm
 to its first patched release, for example `"node-forge@1.4.0": "1.4.4"`. The selector names the vulnerable version, so
 no other copy moves.
 
-- **Same major only.** A patched release in a newer major (a copy at `1.x` whose first patch is `2.x`) would break the
-  package that asked for it, so it stays open until that parent moves. Dismiss it, with a reason, only when the code is
-  a development tool or never reaches the vulnerable path.
+- **Same major unless the parent is checked.** A patched release in a newer major (a copy at `1.x` whose first patch is
+  `2.x`) can break the package that asked for it, so read what the parent calls first (its installed source in
+  `node_modules`) and the new major's changelog: an ESM-only release, a removed default export or a function that now
+  takes a buffer instead of a path all fail at run time, not at install. Cross the major only when the parent's calls
+  survive it and the parent has run (Spectral, Expo, the Bruno CLI, drizzle-kit, a build), and say so in the pull request.
+  Otherwise it stays open until that parent moves; dismiss it, with a reason, only when the code is a development tool or
+  never reaches the vulnerable path.
+- **A newer release of the parent can drop the dependency.** Before an override, check whether the parent's own patch
+  release no longer asks for the vulnerable package (`image-size` left the lockfile when `metro` moved from 0.84.4 to
+  0.84.6): refresh that copy in the lockfile instead.
 - **After an edit:** `pnpm install`, then the usual checks (`pnpm typecheck`, `pnpm lint:code`, `pnpm test:unit`, `pnpm build`).
 - **Clean up:** remove an entry once its parent depends on a patched version itself.
 
