@@ -232,7 +232,9 @@ runtime risk (Next, React, Clerk, Tamagui). Skip it for docs, CI and refactors.
 ## Cloudflare
 
 Two zones, both on Cloudflare: `rando-id.dev` (everything that is not production) and `rando.id` (production).
-`HOLOCRON_CLOUDFLARE_TOKEN` needs Zone:DNS:Edit on both.
+`HOLOCRON_CLOUDFLARE_TOKEN` needs Zone:DNS:Edit on both. Holocron's token docs ("What each Cloudflare token needs")
+list every permission by layer, and `holocron doctor tokens` checks the token against them; there is no Terraform copy of
+the token to keep in step.
 
 ### DNS
 
