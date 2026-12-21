@@ -1,3 +1,9 @@
+## [0.7.3](https://github.com/rando-id/rando.id/compare/v0.7.2...v0.7.3) (2026-12-21)
+
+### Chores
+
+* **deps:** 🔗 bump Holocron to 6.29.1 for holocron screenshot ([#650](https://github.com/rando-id/rando.id/issues/650)) ([85ccaf2](https://github.com/rando-id/rando.id/commit/85ccaf2726180f6719a1db549eb27e51de69f38b)), references [theholocron/holocron#3407](https://github.com/theholocron/holocron/issues/3407) [#643](https://github.com/rando-id/rando.id/issues/643) [#644](https://github.com/rando-id/rando.id/issues/644)
+
 ## [0.7.2](https://github.com/rando-id/rando.id/compare/v0.7.1...v0.7.2) (2026-12-21)
 
 ### Bug Fixes
