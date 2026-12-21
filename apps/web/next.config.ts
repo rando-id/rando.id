@@ -13,6 +13,9 @@ const securityHeaders = [
 
 const config: NextConfig = {
 	reactStrictMode: true,
+	// The dev-mode "N" badge is not part of the UI; `holocron screenshot` captures against `next dev`, so it would
+	// show in every committed picture.
+	devIndicators: false,
 	// Allow the dev Cloudflare Tunnel hostnames to reach `next dev` — without
 	// this, Next.js 15+ blocks any request whose Host header isn't localhost.
 	allowedDevOrigins: ["dev-web.rando-id.dev"],
