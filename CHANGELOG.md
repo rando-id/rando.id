@@ -1,3 +1,9 @@
+## [0.6.1](https://github.com/rando-id/rando.id/compare/v0.6.0...v0.6.1) (2026-12-21)
+
+### Bug Fixes
+
+* **dev:** 🐛 generate Next's type declarations on install ([#643](https://github.com/rando-id/rando.id/issues/643)) ([9502bf7](https://github.com/rando-id/rando.id/commit/9502bf7914ed17ee414cab8bb8715caaa8e534b2)), closes [#642](https://github.com/rando-id/rando.id/issues/642), references [#615](https://github.com/rando-id/rando.id/issues/615)
+
 ## [0.6.0](https://github.com/rando-id/rando.id/compare/v0.5.1...v0.6.0) (2026-12-21)
 
 ### Features
