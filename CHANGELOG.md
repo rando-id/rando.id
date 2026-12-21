@@ -1,3 +1,9 @@
+## [0.7.2](https://github.com/rando-id/rando.id/compare/v0.7.1...v0.7.2) (2026-12-21)
+
+### Bug Fixes
+
+* **auth:** 🐛 pass signInUrl to clerkMiddleware so a signed-out visit reaches /login ([#649](https://github.com/rando-id/rando.id/issues/649)) ([9ca1039](https://github.com/rando-id/rando.id/commit/9ca103959a9d0e3dfa85f7e80bfc0e0b4ac3a581)), closes [#648](https://github.com/rando-id/rando.id/issues/648), references [#640](https://github.com/rando-id/rando.id/issues/640) [#640](https://github.com/rando-id/rando.id/issues/640)
+
 ## [0.7.1](https://github.com/rando-id/rando.id/compare/v0.7.0...v0.7.1) (2026-12-21)
 
 ### Bug Fixes
