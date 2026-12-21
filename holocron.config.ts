@@ -142,6 +142,33 @@ export default defineConfig({
 	// The Discord post of failed runs and deploys (`platform.notifications.yml`) needs the organization's webhook
 	// secrets, which Rando has none of; it is not generated.
 	notifications: { workflow: false },
+	// `holocron screenshot` (#644, Holocron#3401): the web app's pages, each a `<name>.screenshot.png` committed beside its source.
+	// The author captures them from `pnpm dev` and puts the changed ones in the pull request (`.github/CONTRIBUTING.md`, "Screenshots
+	// of UI changes"). `user` is the CI test user of the Clerk development instance (an id, not a secret), who holds only sample
+	// data; the `dev` layer's Clerk key makes its sign-in ticket. Elements marked `data-redacted="true"` are covered in the picture,
+	// and a page with `redacts: true` fails the run when none is.
+	screenshots: {
+		apps: {
+			web: {
+				user: "user_3NlzhYMr9dKQwPV8ScAhI3DFXFP",
+				pages: [
+					{ file: "apps/web/app/login/login.screenshot.png", path: "/login" },
+					{
+						file: "apps/web/src/features/contacts/contacts-list.screenshot.png",
+						path: "/contacts",
+						auth: true,
+						redacts: true,
+					},
+					{
+						file: "apps/web/src/features/lists/favorites-view.screenshot.png",
+						path: "/favorites",
+						auth: true,
+						redacts: true,
+					},
+				],
+			},
+		},
+	},
 	// Step 4 (#474, corrected in #488): the layers are `dev` (the standard development values), `local` (one person's
 	// overrides, read first), `ci`, `preview` and `prod`, each the 1Password Environment
 	// `rando-id/rando.id - <layer>` (`.github/MAINTAINING.md`, "1Password Environments"). `HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN` is

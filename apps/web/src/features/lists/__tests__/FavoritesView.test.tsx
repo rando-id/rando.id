@@ -69,6 +69,18 @@ describe("FavoritesView", () => {
 		expect(screen.getByText("★ Unnamed")).toBeInTheDocument();
 	});
 
+	it("marks each favorite's name, location and distance as redacted, for the screenshot to cover", () => {
+		favQ = {
+			data: [{ id: "a", firstName: "Jane", lastName: "Doe", location: { name: "Park", meters: 2500 } }],
+			isLoading: false,
+			error: null,
+		};
+		renderWithTamagui(<FavoritesView />);
+		for (const text of ["★ Jane Doe", "Park", "2.5 km"]) {
+			expect(screen.getByText(text)).toHaveAttribute("data-redacted", "true");
+		}
+	});
+
 	it("queries without a position when location is denied", () => {
 		geo = { status: "denied", error: "x" };
 		renderWithTamagui(<FavoritesView />);

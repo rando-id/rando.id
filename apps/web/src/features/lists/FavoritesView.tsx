@@ -25,15 +25,15 @@ function ContactRow({ contact }: { contact: ContactListItem }) {
 				cursor="pointer"
 			>
 				<YStack flex={1}>
-					<Text fontSize="$5" fontWeight="600">
+					<Text fontSize="$5" fontWeight="600" data-redacted="true">
 						★ {displayName(contact)}
 					</Text>
-					<Text fontSize="$2" color="$colorPress">
+					<Text fontSize="$2" color="$colorPress" data-redacted="true">
 						{contact.location ? contact.location.name : "No location yet"}
 					</Text>
 				</YStack>
 				{contact.location ? (
-					<Text fontSize="$2" color="$colorPress">
+					<Text fontSize="$2" color="$colorPress" data-redacted="true">
 						{formatDistance(contact.location.meters)}
 					</Text>
 				) : null}

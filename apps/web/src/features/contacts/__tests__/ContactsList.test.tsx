@@ -111,6 +111,14 @@ describe("ContactsList", () => {
 		expect(screen.getAllByRole("link").some((a) => a.getAttribute("href") === "/contacts/c1")).toBe(true);
 	});
 
+	it("marks each contact's name, location and distance as redacted, for the screenshot to cover", () => {
+		result = { data: [contact()], isLoading: false, error: null };
+		renderWithTamagui(<ContactsList />);
+		for (const text of ["Jane Doe", "Wilson Park", "120 m"]) {
+			expect(screen.getByText(text)).toHaveAttribute("data-redacted", "true");
+		}
+	});
+
 	it("notes that location is unavailable when geolocation is not ready", () => {
 		geo = { status: "unsupported" };
 		renderWithTamagui(<ContactsList />);

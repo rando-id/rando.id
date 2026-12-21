@@ -63,7 +63,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 										<SignInButton mode="modal" />
 									</Show>
 									<Show when="signed-in">
-										<UserButton />
+										{/* The avatar shows the signed-in person: a screenshot covers it (`holocron screenshot`). */}
+										<span data-redacted="true" style={{ display: "inline-flex" }}>
+											<UserButton />
+										</span>
 									</Show>
 								</div>
 							</header>
