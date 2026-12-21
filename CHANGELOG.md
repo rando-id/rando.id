@@ -1,3 +1,13 @@
+## [0.6.0](https://github.com/rando-id/rando.id/compare/v0.5.1...v0.6.0) (2026-12-21)
+
+### Features
+
+* **auth:** ✨ sign in on rando's own /login page, not Clerk's Account Portal ([#640](https://github.com/rando-id/rando.id/issues/640)) ([0d42faf](https://github.com/rando-id/rando.id/commit/0d42fafaf81abed278f8c4cd7c6a710f0deb4910)), closes [#639](https://github.com/rando-id/rando.id/issues/639)
+
+### Chores
+
+* 🔥 delete infrastructure/ and the hand-made main ruleset file ([#638](https://github.com/rando-id/rando.id/issues/638)) ([0c231a3](https://github.com/rando-id/rando.id/commit/0c231a30085ecb7141643c3687990c92cc8ae6ea)), closes [#637](https://github.com/rando-id/rando.id/issues/637)
+
 ## [0.5.1](https://github.com/rando-id/rando.id/compare/v0.5.0...v0.5.1) (2026-12-21)
 
 ### Chores
