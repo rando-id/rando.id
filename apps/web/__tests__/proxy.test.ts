@@ -21,13 +21,10 @@ const run = (path: string) => handler({ protect }, { url: `https://rando.test${p
 beforeEach(() => protect.mockClear());
 
 describe("web proxy", () => {
-	it.each(["/", "/sign-in", "/sign-in/sso-callback", "/sign-up", "/sign-up/verify"])(
-		"leaves %s public",
-		async (path) => {
-			await run(path);
-			expect(protect).not.toHaveBeenCalled();
-		}
-	);
+	it.each(["/", "/login", "/login/sso-callback", "/sign-up", "/sign-up/verify"])("leaves %s public", async (path) => {
+		await run(path);
+		expect(protect).not.toHaveBeenCalled();
+	});
 
 	it.each(["/contacts", "/contacts/new", "/lists/abc", "/favorites"])("requires a session for %s", async (path) => {
 		await run(path);

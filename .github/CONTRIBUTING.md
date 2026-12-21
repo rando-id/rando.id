@@ -249,7 +249,7 @@ Once Docker is up, DB seeded, and Clerk keys in place:
 
 1. `pnpm --filter @rando/api dev` (terminal 1)
 2. `pnpm --filter @rando/web dev` (terminal 2)
-3. Open `http://localhost:3000/sign-in` → create an account
+3. Open `http://localhost:3000/login` → create an account
 4. Sync your Clerk user → either configure a webhook (above) or re-run seed with your real Clerk id: `SEED_CLERK_ID=user_xxx pnpm --filter @rando/db db:reset`
 5. Visit `http://localhost:3000/contacts` → allow geolocation → distance-sorted list
 

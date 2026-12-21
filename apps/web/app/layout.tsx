@@ -24,7 +24,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
-		<ClerkProvider afterSignOutUrl="/sign-in">
+		<ClerkProvider signInUrl="/login" signUpUrl="/sign-up" afterSignOutUrl="/login">
 			<html lang="en" suppressHydrationWarning>
 				<body
 					style={{

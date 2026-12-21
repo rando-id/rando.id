@@ -1,7 +1,7 @@
 import { clerkClient, clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
-const isPublic = createRouteMatcher(["/sign-in(.*)"]);
+const isPublic = createRouteMatcher(["/login(.*)"]);
 
 function parseAllowlist(): string[] {
 	return (process.env.ADMIN_ALLOWED_EMAILS ?? "")

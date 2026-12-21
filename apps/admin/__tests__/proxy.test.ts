@@ -48,9 +48,9 @@ afterEach(() => {
 });
 
 describe("admin proxy", () => {
-	it("lets the sign-in route through without checking the session", async () => {
+	it("lets the login route through without checking the session", async () => {
 		const { auth, protect } = makeAuth({ userId: null });
-		expect(await handler(auth, req("/sign-in/factor-one"))).toBeUndefined();
+		expect(await handler(auth, req("/login/factor-one"))).toBeUndefined();
 		expect(protect).not.toHaveBeenCalled();
 	});
 
