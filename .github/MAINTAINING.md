@@ -232,6 +232,10 @@ call the API of the preview of `main`; `deploy-preview-api` previews the pull re
 request's web and admin hosts through `CORS_ALLOWED_ORIGIN_PATTERNS` (preview layer only, `https://*-web.rando-id.dev`
 and `https://*-admin.rando-id.dev`).
 
+The Bruno collection (`integration-tests.yml`) runs against the preview of `main`, so a route a PR adds is a 404
+there. With `deploy-preview-api` it runs against the PR's own API preview instead: it waits up to 10 minutes for the
+commit's API preview deployment, and only trusts a `https://<branch>-api.rando-id.dev` URL.
+
 Add it for a UI change you want to see, an API change you want to call from a real URL, or a dependency bump with
 runtime risk (Next, React, Clerk, Tamagui). Skip it for docs, CI and refactors.
 

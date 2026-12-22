@@ -12,7 +12,10 @@ name: Integration tests
 # Targets:
 #   - pull_request, API workspace NOT affected → skip (existing gate)
 #   - pull_request, API affected               → the main preview (smoke test
-#     of what is merged; a PR's own `deploy-preview` URL is not predictable)
+#     of what is merged)
+#   - pull_request with `deploy-preview-api`   → that PR's own API preview
+#     (`<branch>-api.rando-id.dev`, from the GitHub deployment `deploy-preview-api.yml`
+#     records for the commit), so a route the PR adds is tested before it merges
 #   - schedule (nightly cron)                  → the main preview
 #   - workflow_dispatch with inputs.baseUrl    → that URL
 #
@@ -26,7 +29,7 @@ name: Integration tests
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, labeled]
   schedule:
     # 07:00 UTC = midnight Pacific. Cron is GitHub-side, no DST handling.
     - cron: "0 7 * * *"
@@ -46,9 +49,11 @@ jobs:
     name: Bruno collection + spec lint against preview
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: ${{ vars.INTEGRATION_TESTS_ENABLED != 'false' }}
+    # `labeled` re-runs it only for the API label, the one that brings an API preview to test.
+    if: ${{ vars.INTEGRATION_TESTS_ENABLED != 'false' && (github.event.action != 'labeled' || github.event.label.name == 'deploy-preview-api') }}
     permissions:
       contents: read
+      deployments: read
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -110,6 +115,10 @@ jobs:
         env:
           DISPATCH_URL: ${{ inputs.baseUrl }}
           EVENT_NAME: ${{ github.event_name }}
+          HAS_API_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'deploy-preview-api') }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           MAIN_PREVIEW="https://api.preview.rando-id.dev"
@@ -217,6 +226,35 @@ jobs:
             # interpretation regardless of the shell.
             printf 'url=%s\n' "$DISPATCH_URL" >> "$GITHUB_OUTPUT"
             echo "mode=dispatch" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A PR with the `deploy-preview-api` label has its own API preview (`deploy-preview-api.yml` records it as a GitHub
+          # deployment of this commit). Test that one: a route the PR adds is not in the preview of `main` yet.
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$HAS_API_LABEL" = "true" ]; then
+            url=""
+            for attempt in $(seq 1 40); do
+              deploy_id=$(gh api "repos/${REPOSITORY}/deployments" --method GET -f sha="$HEAD_SHA" -f environment=pr-preview \
+                --jq '[.[] | select(.description == "Vercel Preview (api)")] | sort_by(.created_at) | last | .id // empty')
+              if [ -n "$deploy_id" ]; then
+                url=$(gh api "repos/${REPOSITORY}/deployments/${deploy_id}/statuses" \
+                  --jq '[.[] | select(.state == "success")] | first | .environment_url // empty')
+                [ -n "$url" ] && break
+              fi
+              echo "Waiting for this commit's API preview (attempt ${attempt}/40)..."
+              sleep 15
+            done
+            if [ -z "$url" ]; then
+              echo "::error::The PR has the deploy-preview-api label, but no successful API preview of ${HEAD_SHA} appeared within 10 minutes"
+              exit 1
+            fi
+            # Only a preview host of this project is trusted with the bypass secret, whatever the deployment record says.
+            if ! [[ "$url" =~ ^https://[a-z0-9-]+-api\.rando-id\.dev/?$ ]]; then
+              echo "::error::The API preview URL '${url}' is not a https://<branch>-api.rando-id.dev host; refusing to send the bypass secret to it"
+              exit 1
+            fi
+            printf 'url=%s\n' "${url%/}" >> "$GITHUB_OUTPUT"
+            echo "mode=pr-api-preview" >> "$GITHUB_OUTPUT"
+            printf 'Target: %s (the pull request own API preview)\n' "${url%/}"
             exit 0
           fi
           # Everything else (PRs that touch the API, the nightly cron, a dispatch with no URL): the preview of `main`.
