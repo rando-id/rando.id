@@ -1,3 +1,10 @@
+## [0.8.2](https://github.com/rando-id/rando.id/compare/v0.8.1...v0.8.2) (2026-12-22)
+
+### Chores
+
+* **config:** 🔧 declare the ruleset dismissalRestriction as off ([#654](https://github.com/rando-id/rando.id/issues/654)) ([15c8aa2](https://github.com/rando-id/rando.id/commit/15c8aa24bc42c25af3d4cd35100a6fdfed94d661)), closes [#536](https://github.com/rando-id/rando.id/issues/536)
+* **deps:** ⬆️ bump Holocron to 6.29.3 and vercel-client to 2.18.1 ([#656](https://github.com/rando-id/rando.id/issues/656)) ([33ff2f7](https://github.com/rando-id/rando.id/commit/33ff2f7422b7940fbac1334f04b54af6c2bf03b6)), closes [#655](https://github.com/rando-id/rando.id/issues/655), references [theholocron/holocron#3414](https://github.com/theholocron/holocron/issues/3414) [#641](https://github.com/rando-id/rando.id/issues/641) [#641](https://github.com/rando-id/rando.id/issues/641)
+
 ## [0.8.1](https://github.com/rando-id/rando.id/compare/v0.8.0...v0.8.1) (2026-12-21)
 
 ### Bug Fixes
