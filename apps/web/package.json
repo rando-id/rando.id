@@ -34,12 +34,12 @@
   "devDependencies": {
     "@eslint/js": "catalog:eslint",
     "@next/eslint-plugin-next": "catalog:eslint",
-    "@rando/tsconfig": "workspace:*",
     "@tamagui/next-plugin": "catalog:tamagui",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@theholocron/eslint-config": "catalog:holocron",
+    "@theholocron/tsconfig": "catalog:holocron",
     "@types/node": "catalog:",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",

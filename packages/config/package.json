@@ -20,7 +20,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@rando/tsconfig": "workspace:*",
+    "@theholocron/tsconfig": "catalog:holocron",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:vitest",
     "tsx": "catalog:",

@@ -33,7 +33,8 @@
     "spec:lint:static": "tsx scripts/render-spec.ts && spectral lint --ruleset .spectral.yaml --fail-severity error apps/api/.openapi-rendered.json",
     "test": "turbo run test",
     "test:unit": "turbo run test:unit",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "typecheck:config": "tsc -p tsconfig.json"
   },
   "prettier": "@theholocron/prettier-config",
   "devDependencies": {
@@ -60,6 +61,7 @@
     "@theholocron/lint-staged-config": "catalog:holocron",
     "@theholocron/prettier-config": "catalog:holocron",
     "@theholocron/semantic-release-config": "catalog:holocron",
+    "@theholocron/tsconfig": "catalog:holocron",
     "@theholocron/vercel-client": "catalog:holocron",
     "@types/node": "catalog:",
     "@usebruno/cli": "catalog:",

@@ -1,5 +1,5 @@
 {
-  "extends": "@rando/tsconfig/nextjs.json",
+  "extends": "@theholocron/tsconfig/nextjs",
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"]

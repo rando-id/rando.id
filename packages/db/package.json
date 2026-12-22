@@ -26,7 +26,7 @@
     "postgres": "^4.3.0"
   },
   "devDependencies": {
-    "@rando/tsconfig": "workspace:*",
+    "@theholocron/tsconfig": "catalog:holocron",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:vitest",
     "drizzle-kit": "^0.31.11",

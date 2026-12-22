@@ -1,4 +1,4 @@
 {
-  "extends": "@rando/tsconfig/library.json",
+  "extends": "@theholocron/tsconfig/react",
   "include": ["src/**/*"]
 }

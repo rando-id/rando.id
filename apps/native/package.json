@@ -39,10 +39,10 @@
   "devDependencies": {
     "@babel/core": "^7.26.0",
     "@eslint/js": "catalog:eslint",
-    "@rando/tsconfig": "workspace:*",
     "@tamagui/babel-plugin": "catalog:tamagui",
     "@testing-library/react": "^16.3.3",
     "@theholocron/eslint-config": "catalog:holocron",
+    "@theholocron/tsconfig": "catalog:holocron",
     "@types/react": "catalog:react",
     "@vitest/coverage-v8": "catalog:vitest",
     "@vitest/eslint-plugin": "catalog:eslint",

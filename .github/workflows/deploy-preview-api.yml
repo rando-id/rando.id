@@ -77,7 +77,7 @@ jobs:
         id: filter
         env:
           GH_TOKEN: ${{ github.token }}
-          PATHS: ${{ '["apps/api/","packages/api-client/","packages/auth/","packages/config/","packages/db/","packages/observability/","tooling/tsconfig/","packages/brand/"]' }}
+          PATHS: ${{ '["apps/api/","packages/api-client/","packages/auth/","packages/config/","packages/db/","packages/observability/","packages/brand/"]' }}
           LABEL: deploy-preview
         run: |
           # The label asked for this preview, whatever the pull request touches.

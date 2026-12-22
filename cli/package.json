@@ -22,8 +22,8 @@
   },
   "devDependencies": {
     "@eslint/js": "catalog:eslint",
-    "@rando/tsconfig": "workspace:*",
     "@theholocron/eslint-config": "catalog:holocron",
+    "@theholocron/tsconfig": "catalog:holocron",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:vitest",
     "@vitest/eslint-plugin": "catalog:eslint",

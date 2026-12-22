@@ -2,7 +2,6 @@ packages:
   - "apps/*"
   - "cli"
   - "packages/*"
-  - "tooling/*"
 
 # Catalog layout: the default catalog holds truly cross-cutting deps
 # with no sibling cluster (typescript, @types/node, tsx, zod). Each
@@ -105,6 +104,7 @@ catalogs:
     "@theholocron/lint-staged-config": ^9.2.2
     "@theholocron/prettier-config": ^9.2.2
     "@theholocron/semantic-release-config": ^9.2.2
+    "@theholocron/tsconfig": ^9.2.2
     # The Vercel plugin peers on `^2.14.0`, so a lockfile can keep an old client: `domains.update` (branch-assigned hosts) is in 2.12.0, and `aliases.get` (the check that a deploy's domain moved) in 2.16.0.
     "@theholocron/vercel-client": ^2.18.1
 

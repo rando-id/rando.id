@@ -1,0 +1,5 @@
+{
+  "extends": "@theholocron/tsconfig/node-lts",
+  "compilerOptions": { "noEmit": true, "types": ["node"] },
+  "include": ["*.ts"]
+}

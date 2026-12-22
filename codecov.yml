@@ -35,7 +35,6 @@ coverage:
           - sync
           - testing
           - ui
-          - tsconfig
         target: auto
         threshold: 2%
         # Infra-only PRs (dep bumps, config, lockfile) touch no coverable code,
@@ -60,7 +59,6 @@ coverage:
           - sync
           - testing
           - ui
-          - tsconfig
         target: 80%
         if_not_found: success
 
@@ -88,7 +86,6 @@ flag_management:
     - name: sync
     - name: testing
     - name: ui
-    - name: tsconfig
 
 component_management:
   default_rules:
@@ -175,9 +172,3 @@ component_management:
       name: "ui"
       paths:
         - packages/ui/**
-
-    # tooling
-    - component_id: tsconfig
-      name: "tsconfig"
-      paths:
-        - tooling/tsconfig/**
