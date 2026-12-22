@@ -112,7 +112,9 @@ export default defineConfig({
 				cwd: "apps/api",
 				project: "rando-api",
 				app: "api",
-				label: "deploy-preview",
+				// Its own label: `deploy-preview` previews the web and admin apps against the API of `main`'s preview, and this one also
+				// previews the pull request's API, which the web and admin previews then call.
+				label: "deploy-preview-api",
 				environment: "pr-preview",
 			},
 		},

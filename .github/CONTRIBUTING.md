@@ -261,6 +261,10 @@ pushes redeploy the same preview, and its URL is the GitHub Deployment
 on the pull request. The label persists across rebases, so it stays
 in effect until you remove it or close the PR.
 
+`deploy-preview` previews the web and admin apps, and they call the API of the preview of `main`. When the pull
+request changes the API, add `deploy-preview-api` as well: it previews the PR's own API
+(`<branch>-api.rando-id.dev`), the one its web and admin previews should call.
+
 **When to add the label:**
 
 - Any UI change you want to view in a browser before merge.
