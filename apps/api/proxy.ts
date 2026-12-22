@@ -1,19 +1,20 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
+import { isAllowedOrigin, parseList, patternToRegExp } from "./src/lib/cors";
+
 const isPublic = createRouteMatcher(["/", "/v1/health", "/v1/openapi.json", "/v1/webhooks/(.*)"]);
 
-const ALLOWED_ORIGINS = (process.env.CORS_ALLOWED_ORIGINS ?? "http://localhost:3000,http://localhost:3100")
-	.split(",")
-	.map((s) => s.trim())
-	.filter(Boolean);
+const ALLOWED_ORIGINS = parseList(process.env.CORS_ALLOWED_ORIGINS, "http://localhost:3000,http://localhost:3100");
+// Preview layer only: the hosts of every pull request preview (`https://*-web.rando-id.dev`), see `src/lib/cors.ts`.
+const ALLOWED_ORIGIN_PATTERNS = parseList(process.env.CORS_ALLOWED_ORIGIN_PATTERNS).map(patternToRegExp);
 
 function corsHeadersFor(origin: string | null): Record<string, string> {
 	// Don't fall back to ALLOWED_ORIGINS[0] for unknown origins —
 	// doing so echoes an allow-* set to any caller and the browser
 	// happily accepts. Unknown origin → only `Vary: Origin`, response
 	// is blocked client-side.
-	if (!origin || !ALLOWED_ORIGINS.includes(origin)) {
+	if (!origin || !isAllowedOrigin(origin, ALLOWED_ORIGINS, ALLOWED_ORIGIN_PATTERNS)) {
 		return { Vary: "Origin" };
 	}
 	return {

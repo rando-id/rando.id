@@ -73,11 +73,11 @@ Never paste a value into an issue, a pull request or a chat; add it in the app a
 Which values reach Vercel is an allow-list of names in each app's `holocron.config.ts` (`repo.secrets.deploy`), so what
 a layer holds beyond it stays in 1Password:
 
-| App     | Names a sync sends to Vercel                                                       | Written by an integration, not by a sync          |
-| ------- | ---------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `api`   | `CLERK_WEBHOOK_SECRET`, `SENTRY_DSN`, and in `preview` also `CORS_ALLOWED_ORIGINS` | `DATABASE_URL` (Neon), the two Clerk keys (Clerk) |
-| `web`   | `NEXT_PUBLIC_RANDO_API_URL`, `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_SENTRY_DSN`   | the two Clerk keys (Clerk)                        |
-| `admin` | `NEXT_PUBLIC_RANDO_API_URL`, `ADMIN_ALLOWED_EMAILS`                                | the two Clerk keys (Clerk)                        |
+| App     | Names a sync sends to Vercel                                                                                       | Written by an integration, not by a sync          |
+| ------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `api`   | `CLERK_WEBHOOK_SECRET`, `SENTRY_DSN`, and in `preview` also `CORS_ALLOWED_ORIGINS`, `CORS_ALLOWED_ORIGIN_PATTERNS` | `DATABASE_URL` (Neon), the two Clerk keys (Clerk) |
+| `web`   | `NEXT_PUBLIC_RANDO_API_URL`, `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_SENTRY_DSN`                                   | the two Clerk keys (Clerk)                        |
+| `admin` | `NEXT_PUBLIC_RANDO_API_URL`, `ADMIN_ALLOWED_EMAILS`                                                                | the two Clerk keys (Clerk)                        |
 
 Each app's `.env.example` is the contract for the names an app reads.
 
@@ -160,20 +160,20 @@ not.
 
 ## Continuous integration
 
-| Workflow                                             | What it does                                                                                                                                 |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `typecheck.yml`                                      | Generated (task `typecheck`): every workspace's `tsc --noEmit`, only when code changed                                                       |
-| `build.yml`                                          | Generated (task `build`): `turbo run build` for the affected workspaces, with no secrets                                                     |
-| `lint-code.yml`, `lint-data.yml`, `lint-openapi.yml` | Generated: ESLint, actionlint and Prettier; yamllint; Spectral over the OpenAPI spec rendered from the API contract                          |
-| `scan-secrets.yml`, `scan-code.yml`                  | Generated: betterleaks over the history; CodeQL (`security-and-quality`) over the code and the workflows                                     |
-| `test-unit.yml`                                      | Generated: vitest with coverage through Turbo, one Codecov upload per workspace (the job's OIDC token, no stored token)                      |
-| `release.yml`                                        | Generated (inline): semantic-release on `main`                                                                                               |
-| `deploy-main.yml`                                    | Generated (inline): every push to `main` deploys `api`, `web` and `admin` to the preview hosts, no approval, in the `preview` Environment    |
-| `deploy-app.yml`                                     | Generated (inline): production. By hand with a commit SHA, or after a `release` run that released; waits for the `production` reviewer       |
-| `deploy-preview-api.yml`, `-web.yml`, `-admin.yml`   | Generated (inline): a pull request preview of one app while the PR has the `deploy-preview` label; the preview is deleted when the PR closes |
-| `integration-tests.yml`                              | Hand-maintained: the Bruno collection and the spec lint against `api.preview.rando-id.dev`                                                   |
-| `sync-preview.yml`                                   | Hand-maintained: keeps the git branch `preview` level with `main` (see "Deploys")                                                            |
-| `dependency-review.yml`, `scorecard.yml`             | Hand-maintained: GitHub's dependency review on pull requests to `main`; OpenSSF Scorecard                                                    |
+| Workflow                                             | What it does                                                                                                                                                                    |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typecheck.yml`                                      | Generated (task `typecheck`): every workspace's `tsc --noEmit`, only when code changed                                                                                          |
+| `build.yml`                                          | Generated (task `build`): `turbo run build` for the affected workspaces, with no secrets                                                                                        |
+| `lint-code.yml`, `lint-data.yml`, `lint-openapi.yml` | Generated: ESLint, actionlint and Prettier; yamllint; Spectral over the OpenAPI spec rendered from the API contract                                                             |
+| `scan-secrets.yml`, `scan-code.yml`                  | Generated: betterleaks over the history; CodeQL (`security-and-quality`) over the code and the workflows                                                                        |
+| `test-unit.yml`                                      | Generated: vitest with coverage through Turbo, one Codecov upload per workspace (the job's OIDC token, no stored token)                                                         |
+| `release.yml`                                        | Generated (inline): semantic-release on `main`                                                                                                                                  |
+| `deploy-main.yml`                                    | Generated (inline): every push to `main` deploys `api`, `web` and `admin` to the preview hosts, no approval, in the `preview` Environment                                       |
+| `deploy-app.yml`                                     | Generated (inline): production. By hand with a commit SHA, or after a `release` run that released; waits for the `production` reviewer                                          |
+| `deploy-preview-api.yml`, `-web.yml`, `-admin.yml`   | Generated (inline): a pull request preview of one app while the PR has the `deploy-preview` label (`deploy-preview-api` for the API); the preview is deleted when the PR closes |
+| `integration-tests.yml`                              | Hand-maintained: the Bruno collection and the spec lint against `api.preview.rando-id.dev`                                                                                      |
+| `sync-preview.yml`                                   | Hand-maintained: keeps the git branch `preview` level with `main` (see "Deploys")                                                                                               |
+| `dependency-review.yml`, `scorecard.yml`             | Hand-maintained: GitHub's dependency review on pull requests to `main`; OpenSSF Scorecard                                                                                       |
 
 Composite actions under `.github/actions/`: `setup` (checkout, pnpm, Node, frozen-lockfile install), `changes` (which
 workspaces a pull request touches, from Turbo's dependency graph) and `op-env` (loads a 1Password Environment into
@@ -225,6 +225,12 @@ the pull request deletes the previews, even one that never had any.
 ```bash
 gh pr edit <N> --add-label deploy-preview
 ```
+
+Two labels, because the API is the app other previews depend on: `deploy-preview` previews `web` and `admin`, which
+call the API of the preview of `main`; `deploy-preview-api` previews the pull request's own API
+(`<branch>-api.rando-id.dev`, on its own fork of the preview database, migrated on build). The API allows a pull
+request's web and admin hosts through `CORS_ALLOWED_ORIGIN_PATTERNS` (preview layer only, `https://*-web.rando-id.dev`
+and `https://*-admin.rando-id.dev`).
 
 Add it for a UI change you want to see, an API change you want to call from a real URL, or a dependency bump with
 runtime risk (Next, React, Clerk, Tamagui). Skip it for docs, CI and refactors.

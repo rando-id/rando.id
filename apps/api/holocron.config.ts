@@ -12,8 +12,9 @@ import { defineConfig } from "@theholocron/cli";
 // them, and `doctor secrets` should not ask 1Password for a copy.
 const keys = ["CLERK_WEBHOOK_SECRET", "SENTRY_DSN"];
 // The preview layer also holds the origins the preview apps call the API from (`apps/api/proxy.ts` allows only listed ones): the
-// web and admin hosts of the preview of `main` (#581). Production's origins stay on the Vercel project.
-const previewKeys = [...keys, "CORS_ALLOWED_ORIGINS"];
+// web and admin hosts of the preview of `main` (#581), and the patterns that admit a pull request's own web and admin
+// preview (`https://*-web.rando-id.dev`). Production's origins stay on the Vercel project.
+const previewKeys = [...keys, "CORS_ALLOWED_ORIGINS", "CORS_ALLOWED_ORIGIN_PATTERNS"];
 
 export default defineConfig({
 	repo: {

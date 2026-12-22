@@ -53,9 +53,9 @@ jobs:
     # area label being added must not deploy again). Without one, `labeled` never deploys.
     if: >-
       ${{ github.event.action != 'closed' && (
-        ('deploy-preview' == '' && github.event.action != 'labeled') ||
-        ('deploy-preview' != '' && contains(github.event.pull_request.labels.*.name, 'deploy-preview') &&
-          (github.event.action != 'labeled' || github.event.label.name == 'deploy-preview'))
+        ('deploy-preview-api' == '' && github.event.action != 'labeled') ||
+        ('deploy-preview-api' != '' && contains(github.event.pull_request.labels.*.name, 'deploy-preview-api') &&
+          (github.event.action != 'labeled' || github.event.label.name == 'deploy-preview-api'))
       ) }}
     runs-on: ubuntu-latest
     # Setup/build/stage, plus the deploy capability's own
@@ -78,7 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PATHS: ${{ '["apps/api/","packages/api-client/","packages/auth/","packages/config/","packages/db/","packages/observability/","packages/brand/"]' }}
-          LABEL: deploy-preview
+          LABEL: deploy-preview-api
         run: |
           # The label asked for this preview, whatever the pull request touches.
           if [ -n "$LABEL" ]; then
