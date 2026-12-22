@@ -71,7 +71,7 @@ on the Clerk webhook tunnel and the smoke test.
   secrets, migrations, GitHub, Vercel, Neon, Clerk, DNS, CI, deploys.
 - [cli/README.md](./cli/README.md) — the `rando` command, which keeps only what
   [Holocron](https://github.com/theholocron/holocron) does not cover (`sync db`, `copy db`, `enable extension`,
-  `create users`).
+  `create users`, `create token`).
 - [AGENTS.md](./AGENTS.md) — conventions and patterns we work by (`CLAUDE.md` is a symlink to it).
 - [.github/SECURITY.md](./.github/SECURITY.md) — reporting vulnerabilities.
 - [.github/CODE_OF_CONDUCT.md](./.github/CODE_OF_CONDUCT.md) — community guidelines.

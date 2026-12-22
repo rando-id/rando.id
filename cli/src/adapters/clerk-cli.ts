@@ -16,7 +16,7 @@
 import { spawnSync } from "node:child_process";
 
 import type { ClerkCreateUserInput, ClerkProvider, ClerkUser } from "../domain/clerk";
-import { ProviderApiError } from "../domain/errors";
+import { NotFoundError, ProviderApiError } from "../domain/errors";
 
 export interface ClerkCliOptions {
 	/** Override the spawn function in tests. */
@@ -97,6 +97,22 @@ export class ClerkCliAdapter implements ClerkProvider {
 		});
 		const email = body.email_addresses[0]?.email_address ?? input.email;
 		return { id: body.id, email };
+	}
+
+	async createSessionToken(email: string): Promise<{ userId: string; token: string }> {
+		// Minting a session for someone is a development-instance feature, and never something to do with a live key.
+		if (this.secretKey.startsWith("sk_live_")) {
+			throw new Error("refusing to mint a session token with a production Clerk key (sk_live_)");
+		}
+		const users = await this.api<{ id: string }[]>("GET", `/users?email_address=${encodeURIComponent(email)}`);
+		const user = users[0];
+		if (!user) throw new NotFoundError("clerk user", email);
+		const session = await this.api<{ id: string }>("POST", "/sessions", { user_id: user.id });
+		const minted = await this.api<{ jwt?: string }>("POST", `/sessions/${session.id}/tokens`);
+		if (!minted.jwt) {
+			throw new ProviderApiError("clerk", 500, "no jwt returned from the session token endpoint");
+		}
+		return { userId: user.id, token: minted.jwt };
 	}
 
 	// --- internals ----------------------------------------------------

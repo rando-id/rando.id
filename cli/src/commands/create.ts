@@ -4,6 +4,7 @@
 import { Command } from "commander";
 
 import type { Adapters } from "../config";
+import { MissingConfigError } from "../domain/errors";
 import type { Io } from "../output";
 
 export function createCommand(adapters: Adapters, io: Io): Command {
@@ -28,6 +29,22 @@ export function createCommand(adapters: Adapters, io: Io): Command {
 			io.stdout(
 				`${io.colors.success("✓")} created clerk user ${io.colors.bold(user.email)} ${io.colors.hint(`(${user.id})`)}`
 			);
+		});
+
+	create
+		.command("token")
+		.description(
+			"Print a fresh Clerk session token for the test user, to use as AUTH_TOKEN. The instance is the one $CLERK_SECRET_KEY belongs to (development only)."
+		)
+		.argument("[email]", "The user's email. Default: $RANDO_TEST_USER_EMAIL.")
+		.action(async (email: string | undefined) => {
+			const address = email ?? process.env.RANDO_TEST_USER_EMAIL;
+			if (!address) {
+				throw new MissingConfigError("RANDO_TEST_USER_EMAIL", "clerk token (or pass the email)");
+			}
+			const { token } = await adapters.clerk().createSessionToken(address);
+			// Only the token goes to stdout, so `AUTH_TOKEN=$(rando create token)` captures it and nothing else.
+			io.stdout(token);
 		});
 
 	return create;

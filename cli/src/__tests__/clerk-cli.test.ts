@@ -99,4 +99,47 @@ describe("ClerkCliAdapter", () => {
 			/password too short/
 		);
 	});
+
+	describe("createSessionToken", () => {
+		it("finds the user, creates a session and mints a token from it", async () => {
+			const spawn = vi
+				.fn()
+				.mockReturnValueOnce(ok('[{"id":"user_1"}]'))
+				.mockReturnValueOnce(ok('{"id":"sess_1"}'))
+				.mockReturnValueOnce(ok('{"jwt":"a.b.c"}'));
+			const result = await adapter(spawn).createSessionToken("a+b@rando.dev");
+			expect(result).toEqual({ userId: "user_1", token: "a.b.c" });
+			const calls = spawn.mock.calls.map((c) => (c[1] as string[]).slice(1, 5));
+			expect(calls[0]).toEqual(["api", "-X", "GET", "/users?email_address=a%2Bb%40rando.dev"]);
+			expect(calls[1]).toEqual(["api", "-X", "POST", "/sessions"]);
+			expect(spawn.mock.calls[1]?.[1]).toContain('{"user_id":"user_1"}');
+			expect(calls[2]).toEqual(["api", "-X", "POST", "/sessions/sess_1/tokens"]);
+		});
+
+		it("refuses a production key before any call", async () => {
+			const spawn = vi.fn();
+			const live = new ClerkCliAdapter({
+				spawn: spawn as unknown as typeof spawnSyncType,
+				secretKey: "sk_live_FAKE",
+			});
+			await expect(live.createSessionToken("a@b.dev")).rejects.toThrow(/production/);
+			expect(spawn).not.toHaveBeenCalled();
+		});
+
+		it("says so when no user has that email", async () => {
+			const spawn = vi.fn(() => ok("[]"));
+			await expect(adapter(spawn).createSessionToken("nobody@rando.dev")).rejects.toThrow(
+				/not found: nobody@rando.dev/
+			);
+		});
+
+		it("fails when the token endpoint returns no jwt", async () => {
+			const spawn = vi
+				.fn()
+				.mockReturnValueOnce(ok('[{"id":"user_1"}]'))
+				.mockReturnValueOnce(ok('{"id":"sess_1"}'))
+				.mockReturnValueOnce(ok("{}"));
+			await expect(adapter(spawn).createSessionToken("a@b.dev")).rejects.toBeInstanceOf(ProviderApiError);
+		});
+	});
 });

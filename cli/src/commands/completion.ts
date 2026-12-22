@@ -13,7 +13,7 @@ const TOP_LEVEL = ["sync", "copy", "create", "enable", "render", "lint", "start"
 const SUBCOMMANDS: Record<string, string[]> = {
 	sync: ["db"],
 	copy: ["db"],
-	create: ["users"],
+	create: ["users", "token"],
 	enable: ["extension"],
 	render: ["spec"],
 	lint: ["spec"],

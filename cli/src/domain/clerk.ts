@@ -35,6 +35,14 @@ export interface ClerkProvider {
 	 * into a development instance without touching the dashboard.
 	 */
 	createUser(input: ClerkCreateUserInput): Promise<ClerkUser>;
+
+	/**
+	 * A fresh session token for an existing user, from the Backend API (find the user by email, create a session,
+	 * mint a token from it). The token is the same short-lived JWT the web app sends the API as a bearer token, so
+	 * a script can call the API signed in. Only Clerk development instances allow creating a session, and a
+	 * production key is refused before any call.
+	 */
+	createSessionToken(email: string): Promise<{ userId: string; token: string }>;
 }
 
 export interface ClerkCreateUserInput {

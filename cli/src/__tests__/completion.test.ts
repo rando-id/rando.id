@@ -14,7 +14,7 @@ describe("completion command", () => {
 		const out = await emit("bash");
 		expect(out).toContain("complete -F _rando_completion rando");
 		expect(out).toContain('compgen -W "sync copy create enable render lint start completion help"');
-		expect(out).toContain('compgen -W "users"');
+		expect(out).toContain('compgen -W "users token"');
 	});
 
 	it("prints a zsh script", async () => {
