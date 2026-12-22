@@ -14,17 +14,17 @@
   },
   "dependencies": {
     "@rando/config": "workspace:*",
-    "@tamagui/config": "catalog:tamagui",
-    "tamagui": "catalog:tamagui"
+    "@tamagui/config": "catalog:",
+    "tamagui": "catalog:"
   },
   "devDependencies": {
-    "@theholocron/tsconfig": "catalog:holocron",
-    "@types/react": "catalog:react",
-    "@vitest/coverage-v8": "catalog:vitest",
-    "react": "^19.2.7",
+    "@theholocron/tsconfig": "catalog:",
+    "@types/react": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "react": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:vitest"
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "react": "^19.2.7"

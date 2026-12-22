@@ -14,14 +14,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "msw": "^3.0.11"
+    "msw": "catalog:packages"
   },
   "devDependencies": {
-    "@theholocron/tsconfig": "catalog:holocron",
-    "@vitest/coverage-v8": "catalog:vitest",
+    "@theholocron/tsconfig": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:vitest"
+    "vitest": "catalog:"
   },
   "engines": {
     "node": ">=22"

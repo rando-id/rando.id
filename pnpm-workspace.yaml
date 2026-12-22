@@ -3,42 +3,70 @@ packages:
   - "cli"
   - "packages/*"
 
-# Catalog layout: the default catalog holds truly cross-cutting deps
-# with no sibling cluster (typescript, @types/node, tsx, zod). Each
-# framework with sibling-package potential lives in its own named
-# catalog so:
-#
-#   1. Lockstep is structural (bumping any member forces bumping the
-#      others — most relevant for tamagui + vitest today).
-#   2. Future sibling packages (@clerk/themes, @next/*, etc.) drop
-#      into the right block without reorg.
-#   3. Per-catalog version policy is possible — could freeze one
-#      framework while bumping others.
+# Catalog layout (Holocron's, checked by `holocron probe deps check`): a group is a
+# top-level folder (`apps`, `cli`, `packages`); the root is none. A dependency used by
+# two or more groups is in the default catalog, one used by a single group is in that
+# group's named catalog, and no manifest carries a version of its own. `holocron` and
+# `release` hold what only the root's tooling uses. A lockstep set (tamagui, vitest)
+# can therefore span catalogs: bump every member in the same pull request.
 #
 # Per-workspace overrides remain valid for cases where the catalog
-# version doesn't fit — e.g. apps/native pinning `~5.7.2` for Reac
+# version doesn't fit — e.g. apps/native pinning `~5.7.2` for React
 # Native compat.
 catalog:
+  "@eslint/js": ^10.0.1
+  # Tamagui — a tamagui v2 won't load v1 config / plugin / theme and vice versa.
+  # `@tamagui/*` in `apps` and `tamagui` here move together.
+  #
+  # HELD on 1.144 (the last 1.x). Tried 2.7.7 (2026-12): it typechecks, but
+  # `Button disabled` no longer sets the DOM `disabled` attribute (two
+  # ContactDetailView tests fail) and the web build cannot bundle the config
+  # (`Cannot find package '@tamagui/web'`). 3.3.3 drops `@tamagui/config/v4`,
+  # so it needs a choice of v5 or v6 theme, a visible design change. Needs a
+  # migration of its own, checked on a device for the native app.
+  "@stoplight/spectral-cli": ^6.17.1
+  "@tamagui/config": ^1.144.0
+  "@theholocron/eslint-config": ^9.2.2
+  "@theholocron/tsconfig": ^9.2.2
+  # Held on the 22 line: .nvmrc and every engines field say Node 22, and
+  # @types/node must match the runtime's API surface (26 is the latest).
+  "@types/node": ^22.20.8
+  # React typings — must lockstep with the runtime React major (held at 19.2, see the held-back list below).
+  "@types/react": ^19.0.2
+  # The Bruno CLI (`bru run`): the integration tests' runner (`pnpm api:test`).
+  "@usebruno/cli": ^4.4.0
+  # Test runner + coverage: one version, always (`@vitest/ui` in `apps` and `vitest` here are the third).
+  "@vitest/coverage-v8": ^5.1.2
+  "@vitest/eslint-plugin": ^1.6.28
+  # Lint. `eslint` and the plugins `@theholocron/eslint-config` takes as peers (the versions its
+  # `peerDependencies` ask for), so every package that lints resolves one copy of each.
+  # `eslint-plugin-react` 7.37.5 calls APIs eslint 10 removed; the shared config wraps it
+  # with `@eslint/compat`, so eslint 10 runs.
+  eslint: ^10.17.0
+  eslint-plugin-react: ^7.37.5
+  eslint-plugin-react-hooks: ^7.1.1
+  eslint-plugin-simple-import-sort: ^14.0.0
+  globals: ^17.15.0
+  husky: ^9.1.7
+  lint-staged: ^17.7.0
+  # The browser `holocron screenshot` drives (Holocron loads it from this repository, so the version is ours to pin).
+  playwright: ^1.66.1
+  prettier: ^3.10.3
+  react: ^19.2.7
+  sort-package-json: ^4.1.0
+  tamagui: ^1.144.0
+  tsx: ^4.23.16
+  turbo: ^2.11.14
   # Type checker — most workspaces use the catalog; apps/native pins
   # `~5.7.2` outside the catalog for React Native compat.
   # HELD on 6.0: typescript 7 (the native port) is outside typescript-eslint's
   # peer range (>=4.8.4 <6.1.0) and next 16's; revisit when both accept 7.
-
-  # Standalone tools, no sibling clusters today.
-  # Held on the 22 line: .nvmrc and every engines field say Node 22, and
-  # @types/node must match the runtime's API surface (26 is the latest).
-  "@types/node": ^22.20.8
-  # The Bruno CLI (`bru run`): the integration tests' runner (`pnpm api:test`).
-  "@usebruno/cli": ^4.4.0
-  # The browser `holocron screenshot` drives (Holocron loads it from this repository, so the version is ours to pin).
-  playwright: ^1.66.1
-  tsx: ^4.23.16
   typescript: ^6.0.3
-
+  typescript-eslint: ^8.76.0
   # Vite — the bundler vitest 5 and @vitejs/plugin-react 6 run on (vite 8). Each
   # workspace with a vitest suite lists it so the peer resolves to one copy.
   vite: ^8.4.3
-
+  vitest: ^5.1.2
   # Schema validation — 5 consumer workspaces. Runtime dep, version
   # drift would mean two schemas can't share a parser type.
   zod: ^3.25.76
@@ -59,40 +87,16 @@ catalog:
 #   @anatine/zod-openapi 1.14: 2.x emits OpenAPI 3.1 `type: [...]` arrays and
 #     inlines refs, which changes the published spec (the snapshot test caught it).
 
-# Named catalogs group deps that MUST move together OR have a known
-# sibling-package roadmap that makes a named block future-proof.
+# Named catalogs: one per group that uses a dependency alone (`apps`, `cli`, `packages`),
+# and `holocron` and `release` for the root's tooling.
 catalogs:
-  # Test runner + coverage + UI — three packages that share internal
-  # types and break across major boundaries. All three at the same
-  # version, always.
-
-  # Clerk auth — apps/admin, apps/api, apps/web consume @clerk/nextjs
-  # today. Named catalog future-proofs for @clerk/themes, @clerk/clerk-js,
-  # @clerk/types as those get adopted.
-  clerk:
-    "@clerk/nextjs": ^7.15.0
-
-  # Lint. `eslint` and the plugins `@theholocron/eslint-config` takes as peers
-  # (the versions its `peerDependencies` ask for), so every package that lints
-  # resolves one copy of each. `eslint-plugin-react` 7.37.5 calls APIs eslint 10
-  # removed; the shared config wraps it with `@eslint/compat`, so eslint 10 runs.
-  eslint:
-    "@eslint/js": ^10.0.1
-    "@next/eslint-plugin-next": ^16.5.2
-    "@vitest/eslint-plugin": ^1.6.28
-    eslint: ^10.17.0
-    eslint-plugin-n: ^18.6.0
-    eslint-plugin-react: ^7.37.5
-    eslint-plugin-react-hooks: ^7.1.1
-    eslint-plugin-simple-import-sort: ^14.0.0
-    globals: ^17.15.0
-    typescript-eslint: ^8.76.0
+  # Holocron — the CLI and the plugins `holocron.config.ts` names. They publish
+  # in lockstep, so bump them together. 6.5.0 adds the `deployment` option `project`.
   holocron:
     "@theholocron/astromech": ^6.29.3
-    "@theholocron/cli": ^6.29.3
     # The Clerk plugin peers on an older client, so a lockfile can keep one without `signInTokens`: the sign-in ticket `holocron screenshot` signs in with is in 2.18.0.
     "@theholocron/clerk-client": ^2.18.0
-    "@theholocron/eslint-config": ^9.2.2
+    "@theholocron/cli": ^6.29.3
     "@theholocron/holocron-plugin-1password": ^6.29.3
     "@theholocron/holocron-plugin-bruno": ^6.29.3
     "@theholocron/holocron-plugin-clerk": ^6.29.3
@@ -104,27 +108,9 @@ catalogs:
     "@theholocron/lint-staged-config": ^9.2.2
     "@theholocron/prettier-config": ^9.2.2
     "@theholocron/semantic-release-config": ^9.2.2
-    "@theholocron/tsconfig": ^9.2.2
     # The Vercel plugin peers on `^2.14.0`, so a lockfile can keep an old client: `domains.update` (branch-assigned hosts) is in 2.12.0, and `aliases.get` (the check that a deploy's domain moved) in 2.16.0.
     "@theholocron/vercel-client": ^2.18.1
 
-  # React typings — must lockstep with the runtime React major. (The
-  # runtime react + react-dom live in `overrides:` for transitive
-  # dedup; they belong here once that override is reconciled — see
-  # #228.)
-  # Held at 19.2 with the runtime (see the held-back list above).
-  react:
-    "@types/react": ^19.0.2
-    "@types/react-dom": ^19.0.2
-
-  # React Query — apps/web + apps/native consume the core package.
-  # Named catalog future-proofs for @tanstack/query-core, react-query
-  # devtools, etc.
-  react-query:
-    "@tanstack/react-query": ^5.108.7
-
-  # Holocron — the CLI and the plugins `holocron.config.ts` names. They publish
-  # in lockstep, so bump them together. 6.5.0 adds the `deployment` option `project`.
   # The release (semantic-release on main, like Holocron): the ranges @theholocron/semantic-release-config peers on.
   release:
     "@semantic-release/changelog": ^6.0.3
@@ -136,25 +122,55 @@ catalogs:
     conventional-changelog-conventionalcommits: ^10.0.0
     semantic-release: ^26.0.0
 
-  # Tamagui ecosystem — a tamagui v2 won't load v1 config / plugin /
-  # theme and vice versa. Bumping is one PR editing this block.
-  #
-  # HELD on 1.144 (the last 1.x). Tried 2.7.7 (2026-12): it typechecks, bu
-  # `Button disabled` no longer sets the DOM `disabled` attribute (two
-  # ContactDetailView tests fail) and the web build cannot bundle the config
-  # (`Cannot find package '@tamagui/web'`). 3.3.3 drops `@tamagui/config/v4`,
-  # so it needs a choice of v5 or v6 theme, a visible design change. Needs a
-  # migration of its own, checked on a device for the native app.
-  tamagui:
+  # The apps (`apps/admin`, `apps/api`, `apps/native`, `apps/web`). The `@tamagui/*` entries move with
+  # `tamagui` and `@tamagui/config` in the default catalog (held on 1.144, see the comment there), and
+  # `@vitest/ui` with `vitest` and `@vitest/coverage-v8`. `react-dom` follows `react` (held with it).
+  apps:
+    "@anatine/zod-openapi": ^1.14.2
+    "@babel/core": ^7.26.0
+    "@clerk/clerk-expo": ^2.19.0
+    "@clerk/nextjs": ^7.15.0
+    "@expo/metro-runtime": ~56.0.21
+    "@next/eslint-plugin-next": ^16.5.2
     "@tamagui/babel-plugin": ^1.144.0
-    "@tamagui/config": ^1.144.0
     "@tamagui/next-plugin": ^1.144.0
     "@tamagui/next-theme": ^1.144.0
-    tamagui: ^1.144.0
-  vitest:
-    "@vitest/coverage-v8": ^5.1.2
+    "@tanstack/react-query": ^5.108.7
+    "@testing-library/jest-dom": ^8.0.0
+    "@testing-library/react": ^16.3.3
+    "@testing-library/user-event": ^14.6.15
+    "@ts-rest/open-api": ^3.52.1
+    "@ts-rest/serverless": ^3.52.1
+    "@types/react-dom": ^19.0.2
+    "@vitejs/plugin-react": ^6.3.1
     "@vitest/ui": ^5.1.2
-    vitest: ^5.1.2
+    babel-preset-expo: ~56.0.21
+    expo: ~56.0.24
+    expo-crypto: ~56.0.5
+    expo-location: ~56.0.26
+    expo-secure-store: ~56.0.4
+    expo-status-bar: ~56.0.4
+    jsdom: ^31.3.0
+    maplibre-gl: ^6.22.0
+    next: ^16.5.1
+    react-dom: ^19.2.7
+    react-native: 0.86.0
+    react-native-safe-area-context: ^5.11.1
+    react-native-web: ~0.21.0
+    svix: ^2.11.2
+  cli:
+    "@inquirer/prompts": ^10.0.0
+    chalk: ^6.0.1
+    commander: ^15.1.0
+    eslint-plugin-n: ^18.6.0
+    ora: ^10.0.0
+  packages:
+    "@ts-rest/core": ^3.52.1
+    drizzle-kit: ^0.31.11
+    drizzle-orm: ^0.45.4
+    msw: ^3.0.11
+    openapi-typescript: ^7.4.5
+    postgres: ^4.3.0
 
 # Single-instance pins and security floors (moved from `package.json`'s `pnpm.overrides`).
 overrides:

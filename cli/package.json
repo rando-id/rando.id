@@ -14,28 +14,28 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@inquirer/prompts": "^10.0.0",
-    "chalk": "^6.0.1",
-    "commander": "^15.1.0",
-    "ora": "^10.0.0",
+    "@inquirer/prompts": "catalog:cli",
+    "chalk": "catalog:cli",
+    "commander": "catalog:cli",
+    "ora": "catalog:cli",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@eslint/js": "catalog:eslint",
-    "@theholocron/eslint-config": "catalog:holocron",
-    "@theholocron/tsconfig": "catalog:holocron",
+    "@eslint/js": "catalog:",
+    "@theholocron/eslint-config": "catalog:",
+    "@theholocron/tsconfig": "catalog:",
     "@types/node": "catalog:",
-    "@vitest/coverage-v8": "catalog:vitest",
-    "@vitest/eslint-plugin": "catalog:eslint",
-    "eslint": "catalog:eslint",
-    "eslint-plugin-n": "catalog:eslint",
-    "eslint-plugin-simple-import-sort": "catalog:eslint",
-    "globals": "catalog:eslint",
+    "@vitest/coverage-v8": "catalog:",
+    "@vitest/eslint-plugin": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-n": "catalog:cli",
+    "eslint-plugin-simple-import-sort": "catalog:",
+    "globals": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
-    "typescript-eslint": "catalog:eslint",
+    "typescript-eslint": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:vitest"
+    "vitest": "catalog:"
   },
   "engines": {
     "node": ">=22"
