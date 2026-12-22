@@ -30,6 +30,31 @@ describe("create token", () => {
 		expect(createSessionToken).toHaveBeenCalledWith("env@rando.dev");
 	});
 
+	it("reads the test user from the Rando 1Password vault when nothing else names one", async () => {
+		vi.stubEnv("RANDO_TEST_USER_EMAIL", "");
+		const read = vi.fn((_reference: string): string | null => "vault@rando.dev");
+		const createSessionToken = vi.fn(async () => ({ userId: "user_3", token: "t" }));
+		const io = captureIo();
+		await run(["create", "token"], {
+			adapters: adaptersWith({ clerk: { createSessionToken }, secrets: { read } }),
+			io: io.io,
+			exit,
+		});
+		expect(read).toHaveBeenCalledWith("op://Rando/Clerk Test Account/username");
+		expect(createSessionToken).toHaveBeenCalledWith("vault@rando.dev");
+	});
+
+	it("does not touch the vault when an email is given", async () => {
+		const read = vi.fn((_reference: string): string | null => null);
+		const createSessionToken = vi.fn(async () => ({ userId: "user_4", token: "t" }));
+		await run(["create", "token", "arg@rando.dev"], {
+			adapters: adaptersWith({ clerk: { createSessionToken }, secrets: { read } }),
+			io: captureIo().io,
+			exit,
+		});
+		expect(read).not.toHaveBeenCalled();
+	});
+
 	it("says what is missing when there is no email at all", async () => {
 		vi.stubEnv("RANDO_TEST_USER_EMAIL", "");
 		const io = captureIo();

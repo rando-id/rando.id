@@ -7,6 +7,9 @@ import type { Adapters } from "../config";
 import { MissingConfigError } from "../domain/errors";
 import type { Io } from "../output";
 
+// The test user's login in the Rando vault; its `username` field is the email. Read last, after the argument and the env var.
+const TEST_USER_OP_REFERENCE = "op://Rando/Clerk Test Account/username";
+
 export function createCommand(adapters: Adapters, io: Io): Command {
 	const create = new Command("create").description("Make something new");
 
@@ -36,11 +39,18 @@ export function createCommand(adapters: Adapters, io: Io): Command {
 		.description(
 			"Print a fresh Clerk session token for the test user, to use as AUTH_TOKEN. The instance is the one $CLERK_SECRET_KEY belongs to (development only)."
 		)
-		.argument("[email]", "The user's email. Default: $RANDO_TEST_USER_EMAIL.")
+		.argument(
+			"[email]",
+			"The user's email. Default: $RANDO_TEST_USER_EMAIL, else the Clerk Test Account login in the Rando 1Password vault."
+		)
 		.action(async (email: string | undefined) => {
-			const address = email ?? process.env.RANDO_TEST_USER_EMAIL;
+			const address =
+				email || process.env.RANDO_TEST_USER_EMAIL || adapters.secrets().read(TEST_USER_OP_REFERENCE);
 			if (!address) {
-				throw new MissingConfigError("RANDO_TEST_USER_EMAIL", "clerk token (or pass the email)");
+				throw new MissingConfigError(
+					"RANDO_TEST_USER_EMAIL",
+					"clerk token (pass the email, set it, or sign in to 1Password for op://Rando/Clerk Test Account)"
+				);
 			}
 			const { token } = await adapters.clerk().createSessionToken(address);
 			// Only the token goes to stdout, so `AUTH_TOKEN=$(rando create token)` captures it and nothing else.

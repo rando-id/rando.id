@@ -3,15 +3,22 @@
 import type { Adapters } from "../config";
 import type { ClerkProvider } from "../domain/clerk";
 import type { DbProvider } from "../domain/db";
+import type { SecretReader } from "../domain/secrets";
 
 const never = (): never => {
 	throw new Error("not expected to be called");
 };
 
-export function adaptersWith(parts: { db?: Partial<DbProvider>; clerk?: Partial<ClerkProvider> }): Adapters {
+export function adaptersWith(parts: {
+	db?: Partial<DbProvider>;
+	clerk?: Partial<ClerkProvider>;
+	secrets?: Partial<SecretReader>;
+}): Adapters {
 	return {
 		db: parts.db ? () => parts.db as DbProvider : never,
 		clerk: parts.clerk ? () => parts.clerk as ClerkProvider : never,
+		// With none given, the vault has nothing to offer.
+		secrets: parts.secrets ? () => parts.secrets as SecretReader : () => ({ read: () => null }),
 	};
 }
 
