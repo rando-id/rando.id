@@ -22,7 +22,7 @@ git clone https://github.com/rando-id/rando.id.git && cd rando.id
 
 `./.humans/setup.sh` installs the tools in `.humans/Brewfile`, checks Node and pnpm, runs `pnpm install`, links the
 `rando` command (the four commands Holocron does not cover, see [`cli/README.md`](../cli/README.md)) and its shell
-completion, allows `.envrc` for direnv, and starts Postgres with its schema. Re-running is safe: every step does nothing
+completion, and starts Postgres with its schema. Re-running is safe: every step does nothing
 when it is already done. `./.humans/setup.sh doctor` reports what is missing and changes nothing. What it cannot do for
 you (signing in to `gh` and 1Password, `OP_ACCOUNT`, `.env`) it lists at the end.
 
@@ -30,37 +30,12 @@ you (signing in to `gh` and 1Password, `OP_ACCOUNT`, `.env`) it lists at the end
 
 ```bash
 pnpm install
-direnv allow .                       # if you installed direnv — see below
 pnpm dev:db                          # docker compose up -d --wait postgres, then the migrations
 ```
 
 `pnpm dev` runs `pnpm dev:db` first, so a later start needs no separate step. The script uses the URL
 `docker-compose.yml` fixes (`postgres://rando:rando@localhost:5432/rando`), never the one in your environment, and with
 no Docker running it says so and starts the apps anyway.
-
-### Shell hook for direnv
-
-`direnv allow` only takes effect once your shell has the `direnv hook`
-loaded — that's a one-time edit to your rc file. Pick the matching
-line for your shell and add it:
-
-```bash
-echo 'eval "$(direnv hook zsh)"'  >> ~/.zshrc
-echo 'eval "$(direnv hook bash)"' >> ~/.bashrc
-echo 'direnv hook fish | source'  >> ~/.config/fish/config.fish
-```
-
-Restart your shell after. From then on, `cd rando.id` auto-exports
-every variable in your `.env` — required for the Neon MCP server (and
-any direct `pnpm exec …` calls that need `NEON_API_KEY` /
-`VERCEL_TOKEN` / etc. outside the `rando` bin wrapper). `./.humans/setup.sh`
-prints the same hint when it detects the hook isn't installed.
-
-Once the hook is loaded, you'll see a `direnv: loading …/.envrc` line
-every time you start a shell inside the repo (or `cd` into it). That's
-direnv announcing which variables it exported — normal, not an error.
-To silence those status lines without disabling direnv, add
-`export DIRENV_LOG_FORMAT=""` to your rc file.
 
 ## Secrets
 

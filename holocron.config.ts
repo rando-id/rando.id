@@ -27,7 +27,7 @@ export default defineConfig({
 	// here when its workflow is replaced, one at a time; every other workflow is `# HAND-MAINTAINED` until then.
 	//   - `typecheck`: replaces `typecheck.yml` (every workspace's `tsc --noEmit`, only when code changed: `affected`).
 	//   - `lint:code`, `lint:data`, `scan:secrets`: replace `lint.yml`'s ESLint and Prettier half and add yamllint and
-	//     gitleaks (the OpenAPI Spectral half is the hand-maintained `spec-lint.yml`).
+	//     the secret scan (the OpenAPI Spectral half is the hand-maintained `spec-lint.yml`).
 	//   - `test:unit`: replaces `unit-tests.yml`; coverage goes to Codecov, one flag per workspace (`uploads`).
 	//   - `build`: a workflow that builds every workspace (`turbo run build`, `affected`), so a change that stops an app
 	//     compiling fails a pull request. It needs no secret: with an empty environment (`env -i`, no Clerk key, no
@@ -43,7 +43,7 @@ export default defineConfig({
 	//     (`theholocron-sentinel`, production, allowlisted to `theholocron` and `rando-id`) is installed on this repository,
 	//     so `sentinel: true` generates no workflow and its check satisfies the entry. `validate:dco` needs no entry.
 	//     Not listed: `validate:specs` and `validate:docs` (Sentinel posts neither here), `lint:language` and
-	//     `validate:config` (no task of that name), and `lint:unused` (no knip config).
+	//     `validate:config` (Sentinel posts both, so they need no entry either), and `lint:unused` (no knip config).
 	tasks: [
 		{ name: "typecheck", required: true, with: { affected: true } },
 		{ name: "build", with: { affected: true } },

@@ -17,7 +17,7 @@ workspace packages for the tools it ships.
 
 Contacts organized by **where you met them**, not by name.
 
-See [specs/apps.md](./specs/apps.md) for the product spec and locked technical decisions.
+See [docs/wiki/apps.md](./docs/wiki/apps.md) for the product spec and locked technical decisions.
 
 ## Getting started
 
@@ -34,8 +34,8 @@ git clone https://github.com/rando-id/rando.id.git && cd rando.id
 
 `./.humans/setup.sh` is the one script that sets up a clone. It is safe to run again, and `./.humans/setup.sh doctor`
 reports what is missing without changing anything. It installs the tools in [`.humans/Brewfile`](./.humans/Brewfile),
-checks Node and pnpm, runs `pnpm install`, links `rando` into `~/.local/bin` with its shell completion, allows `.envrc`
-for direnv, and starts Postgres + PostGIS with the schema applied. It lists what only you can do (signing in to `gh`
+checks Node and pnpm, runs `pnpm install`, links `rando` into `~/.local/bin` with its shell completion,
+and starts Postgres + PostGIS with the schema applied. It lists what only you can do (signing in to `gh`
 and 1Password, `OP_ACCOUNT`, filling `.env`) at the end; see [`.humans/README.md`](./.humans/README.md).
 
 After it finishes:
@@ -135,4 +135,4 @@ The full spec is auto-generated at `/v1/openapi.json` (zero drift — see [`pack
 - **API requests (Bruno)**: the canonical test loop is collection-as-code. The requests live in [`apps/api/requests/rando-api.collection.json`](./apps/api/requests/rando-api.collection.json) and the committed [`.bruno/`](./.bruno) workspace (open it in Bruno with **Open Workspace**) is kept in step with them by `holocron sync requests`. Run them with `pnpm api:test` locally, or let `.github/workflows/integration-tests.yml` run them against the preview of `main` (`https://api.preview.rando-id.dev`).
 - **Storybook + Playwright + CI**: not started.
 
-See [specs/apps.md](./specs/apps.md) §5 for the phased feature plan.
+See [docs/wiki/apps.md](./docs/wiki/apps.md) §5 for the phased feature plan.

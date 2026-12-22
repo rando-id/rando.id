@@ -17,9 +17,6 @@ cask "betterleaks/tap/betterleaks" # bin: betterleaks
 # desktop app that `op` signs in through is installed by hand (see the README).
 cask "1password-cli" # bin: op
 
-# `.envrc` loads `.env` into the shell when you cd into the repo (the Neon MCP server reads NEON_API_KEY from it).
-brew "direnv"
-
 # The local Postgres + PostGIS container (`docker compose up -d`) and the tunnel run in Docker, so `cloudflared` and
 # `postgresql` are not needed on the host. OrbStack is the lighter default; any runtime that provides `docker` works.
 cask "orbstack" # bin: docker

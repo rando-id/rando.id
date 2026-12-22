@@ -52,7 +52,7 @@ repo gets the same setup.
 
 - **Vercel MCP** is remote (`https://mcp.vercel.com`) with OAuth — first connect triggers a browser flow, token cached by Claude Code locally per-user. Not stored in the repo.
 - **Clerk MCP** is remote (`https://mcp.clerk.com/mcp`) and does **not require per-user OAuth/API credentials from Claude Code to connect** — it serves docs/SDK guidance only and does not expose tenant user/session data. (For per-instance user inspection we'd still use `rando clerk users …` or the Clerk CLI.)
-- **Neon MCP** is a local `npx -y @neondatabase/mcp-server-neon start <key>` process. The key is read from `${NEON_API_KEY}` in the calling shell's env, which `op environment read <dev-id> > .env` populates ([CONTRIBUTING.md → Secrets](../../../.github/CONTRIBUTING.md#secrets)). **Caveat:** Claude Code itself doesn't auto-load `.env` — you need to either `source .env` before running `claude`, or set up direnv to auto-export when entering the directory.
+- **Neon MCP** is remote (`https://mcp.neon.tech/mcp`) with OAuth, like Vercel. It started as a local `npx -y @neondatabase/mcp-server-neon start <key>` process that read `${NEON_API_KEY}` from the shell (hence direnv and `.envrc`); both are gone, because the hosted server needs no key. `NEON_API_KEY` stays in `.env.example` for `rando sync db` and `rando enable extension`.
 
 ## Decision
 
@@ -64,4 +64,5 @@ actually wired into the apps.
 
 - ✅ `.mcp.json` committed with all three servers
 - ✅ Follow-up ticket filed for `rando-admin-mcp`
-- ⏳ Next time you run `claude` in this directory: first session prompts you to authorize Vercel via OAuth; Neon needs `NEON_API_KEY` exported in the shell (either `source .env` or direnv).
+- ⏳ Next time you run `claude` in this directory: first session prompts you to authorize Vercel, Clerk and Neon via OAuth.
+- ℹ️ Sentry and PostHog are wired into the apps now, so the "skip until wired" condition above is met. They are not added: Sentry and PostHog have MCP servers, but a server goes in `.mcp.json` only when it does something neither the Holocron CLI nor the `rando` CLI does, and each one adds an OAuth prompt for everyone who opens the repo.

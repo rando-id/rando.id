@@ -9,8 +9,8 @@
       "url": "https://mcp.clerk.com/mcp"
     },
     "neon": {
-      "command": "npx",
-      "args": ["-y", "@neondatabase/mcp-server-neon", "start", "${NEON_API_KEY}"]
+      "type": "http",
+      "url": "https://mcp.neon.tech/mcp"
     }
   }
 }
