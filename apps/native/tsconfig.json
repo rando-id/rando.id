@@ -1,6 +1,9 @@
 {
-  "extends": "@rando/tsconfig/expo.json",
+  "extends": "@theholocron/tsconfig/react",
   "compilerOptions": {
+    "allowJs": true,
+    "noEmit": true,
+    "types": ["expo"],
     "paths": {
       "@/*": ["./src/*"]
     }

@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@rando/tsconfig": "workspace:*",
+    "@theholocron/tsconfig": "catalog:holocron",
     "@vitest/coverage-v8": "catalog:vitest",
     "typescript": "catalog:",
     "vite": "catalog:",

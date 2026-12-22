@@ -1,5 +1,11 @@
 {
-  "extends": "../tooling/tsconfig/base.json",
-  "compilerOptions": { "types": ["node"], "noEmit": true },
+  "extends": "@theholocron/tsconfig/node-lts",
+  "compilerOptions": {
+    "lib": ["es2024", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "types": ["node"]
+  },
   "include": ["*.ts"]
 }

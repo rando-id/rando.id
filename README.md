@@ -97,8 +97,6 @@ packages/
   maps/        Map/geocoding adapter (OSM today, swappable)
   observability/  Sentry + PostHog wrappers + analytics taxonomy
   testing/     MSW handlers + fixtures
-tooling/
-  tsconfig/    Shared TS configs (base, library, nextjs, expo)
 ```
 
 ## Architecture notes

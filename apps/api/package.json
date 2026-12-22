@@ -32,8 +32,8 @@
   "devDependencies": {
     "@eslint/js": "catalog:eslint",
     "@next/eslint-plugin-next": "catalog:eslint",
-    "@rando/tsconfig": "workspace:*",
     "@theholocron/eslint-config": "catalog:holocron",
+    "@theholocron/tsconfig": "catalog:holocron",
     "@types/node": "catalog:",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",

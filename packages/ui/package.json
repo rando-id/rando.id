@@ -18,7 +18,7 @@
     "tamagui": "catalog:tamagui"
   },
   "devDependencies": {
-    "@rando/tsconfig": "workspace:*",
+    "@theholocron/tsconfig": "catalog:holocron",
     "@types/react": "catalog:react",
     "@vitest/coverage-v8": "catalog:vitest",
     "react": "^19.2.7",

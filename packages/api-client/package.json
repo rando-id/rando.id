@@ -19,7 +19,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@rando/tsconfig": "workspace:*",
+    "@theholocron/tsconfig": "catalog:holocron",
     "@vitest/coverage-v8": "catalog:vitest",
     "openapi-typescript": "^7.4.5",
     "typescript": "catalog:",

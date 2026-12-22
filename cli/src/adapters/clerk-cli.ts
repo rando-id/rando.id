@@ -130,7 +130,7 @@ export class ClerkCliAdapter implements ClerkProvider {
 
 	private spawn(args: string[]): ClerkResult {
 		const fullArgs = [...this.invocation.slice(1), ...args, "--secret-key", this.secretKey, "--yes"];
-		const out = this.spawnImpl(this.invocation[0]!, fullArgs, {
+		const out = this.spawnImpl(this.invocation[0], fullArgs, {
 			encoding: "utf-8",
 			stdio: ["ignore", "pipe", "pipe"],
 		});

@@ -1,5 +1,5 @@
 {
-  "extends": "@rando/tsconfig/library.json",
+  "extends": "@theholocron/tsconfig/react",
   "compilerOptions": { "types": ["node"] },
   "include": ["src/**/*", "drizzle.config.ts"]
 }
