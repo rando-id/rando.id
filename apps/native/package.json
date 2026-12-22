@@ -6,7 +6,7 @@
   "main": "./index.ts",
   "scripts": {
     "android": "expo run:android",
-    "build": "echo 'native build via EAS — eas build --profile preview'",
+    "build": "expo export --platform ios --output-dir dist",
     "dev": "expo start",
     "ios": "expo run:ios",
     "lint:code": "eslint .",
