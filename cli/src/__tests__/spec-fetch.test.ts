@@ -103,9 +103,11 @@ describe("fetchSpecToFile", () => {
 	});
 
 	it("treats a missing content type as not JSON", async () => {
-		const fetchStub = vi.fn(async () => new Response("{}", { status: 200 }));
+		// A real Response always gets a type from its body, so stub one that has no header at all.
+		const noHeader = { ok: true, headers: { get: () => null }, text: async () => "{}" };
+		const fetchStub = vi.fn(async () => noHeader);
 		await expect(fetchSpecToFile(URL_, { fetch: fetchStub as unknown as typeof fetch, env: {} })).rejects.toThrow(
-			/got Content-Type "(text\/plain[^"]*)?"/
+			/got Content-Type ""/
 		);
 	});
 

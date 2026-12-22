@@ -63,8 +63,8 @@ export async function fetchSpecToFile(url: string, deps: FetchSpecDeps = {}): Pr
 	try {
 		parsed = JSON.parse(body);
 	} catch (e) {
-		const detail = e instanceof Error ? e.message : String(e);
-		throw new Error(`Response from ${url} did not parse as JSON: ${detail}`, { cause: e });
+		// JSON.parse only ever throws a SyntaxError.
+		throw new Error(`Response from ${url} did not parse as JSON: ${(e as SyntaxError).message}`, { cause: e });
 	}
 
 	const dir = mkdtempSync(join(tmpdir(), "rando-spec-lint-"));
