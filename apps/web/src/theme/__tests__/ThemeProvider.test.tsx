@@ -1,17 +1,24 @@
 import { DEFAULT_PREFS, parsePrefs, THEME_COOKIE, type ThemePrefs } from "@rando/config/themes";
-import { act, screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useTheme } from "tamagui";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const auth = vi.hoisted(() => ({ isSignedIn: false as boolean | undefined }));
+const api = vi.hoisted(() => ({ getThemePrefs: vi.fn(), putThemePrefs: vi.fn() }));
+vi.mock("@clerk/nextjs", () => ({ useAuth: () => auth }));
+vi.mock("@rando/api-client", () => api);
+vi.mock("../../lib/client-api", () => ({ useApiClient: () => ({}) }));
 
 import { renderWithTamagui } from "../../test/render";
 import { AppThemeProvider, useThemePrefs } from "../ThemeProvider";
 
 function Probe() {
 	const theme = useTheme();
-	const { prefs, setMode, select, shuffle, toggleSave } = useThemePrefs();
+	const { prefs, limit, setMode, select, shuffle, toggleSave } = useThemePrefs();
 	return (
 		<div>
+			<output data-testid="limit">{limit}</output>
 			<output data-testid="bg">{String(theme.background?.val)}</output>
 			<output data-testid="prefs">{JSON.stringify(prefs)}</output>
 			<button onClick={() => setMode("dark")}>dark</button>
@@ -34,6 +41,13 @@ const cookiePrefs = () => {
 	const raw = document.cookie.split("; ").find((c) => c.startsWith(`${THEME_COOKIE}=`));
 	return parsePrefs(raw?.slice(THEME_COOKIE.length + 1));
 };
+
+beforeEach(() => {
+	auth.isSignedIn = false;
+	api.getThemePrefs.mockReset();
+	api.putThemePrefs.mockReset();
+	api.putThemePrefs.mockImplementation(async (_client: unknown, prefs: ThemePrefs) => ({ prefs, limit: 2 }));
+});
 
 afterEach(() => {
 	document.cookie = `${THEME_COOKIE}=; max-age=0; path=/`;
@@ -83,6 +97,92 @@ describe("AppThemeProvider", () => {
 		query.matches = false;
 		act(() => listener());
 		expect(screen.getByTestId("bg")).toHaveTextContent("#F7F5F0");
+	});
+});
+
+describe("account sync", () => {
+	const account = { mode: "dark" as const, selection: "valentines", saved: ["valentines"] };
+	const shown = () => JSON.parse(screen.getByTestId("prefs").textContent ?? "{}") as ThemePrefs;
+
+	it("does not touch the API when signed out", async () => {
+		mount();
+		await userEvent.click(screen.getByText("halloween"));
+		expect(api.getThemePrefs).not.toHaveBeenCalled();
+		expect(api.putThemePrefs).not.toHaveBeenCalled();
+		expect(screen.getByTestId("limit")).toHaveTextContent("2");
+	});
+
+	it("adopts the account's choice and limit, and rewrites the cookie", async () => {
+		auth.isSignedIn = true;
+		api.getThemePrefs.mockResolvedValue({ prefs: account, limit: 5 });
+		mount();
+		await waitFor(() => expect(shown()).toEqual(account));
+		expect(screen.getByTestId("limit")).toHaveTextContent("5");
+		expect(cookiePrefs()).toEqual(account);
+		expect(api.putThemePrefs).not.toHaveBeenCalled();
+	});
+
+	it("seeds a new account with this browser's choice", async () => {
+		auth.isSignedIn = true;
+		api.getThemePrefs.mockResolvedValue({ prefs: null, limit: 2 });
+		const local = { ...DEFAULT_PREFS, selection: "halloween" };
+		mount(local);
+		await waitFor(() => expect(api.putThemePrefs).toHaveBeenCalledWith({}, local));
+		expect(shown()).toEqual(local);
+	});
+
+	it("sends each later change, in order", async () => {
+		auth.isSignedIn = true;
+		api.getThemePrefs.mockResolvedValue({ prefs: account, limit: 2 });
+		mount();
+		await waitFor(() => expect(shown()).toEqual(account));
+		await userEvent.click(screen.getByText("halloween"));
+		await userEvent.click(screen.getByText("save"));
+		await waitFor(() => expect(api.putThemePrefs).toHaveBeenCalledTimes(2));
+		expect(api.putThemePrefs.mock.calls.map((call) => (call[1] as ThemePrefs).saved)).toEqual([
+			["valentines"],
+			["valentines", "halloween"],
+		]);
+	});
+
+	it("keeps a change made before the account answered", async () => {
+		auth.isSignedIn = true;
+		let answer: (value: unknown) => void = () => {};
+		api.getThemePrefs.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+		mount();
+		await userEvent.click(screen.getByText("halloween"));
+		await act(async () => answer({ prefs: account, limit: 2 }));
+		await waitFor(() => expect(api.putThemePrefs).toHaveBeenCalled());
+		expect(shown().selection).toBe("halloween");
+		expect((api.putThemePrefs.mock.calls[0]?.[1] as ThemePrefs).selection).toBe("halloween");
+	});
+
+	it("keeps working when the API fails", async () => {
+		auth.isSignedIn = true;
+		api.getThemePrefs.mockRejectedValue(new Error("offline"));
+		mount();
+		await userEvent.click(screen.getByText("halloween"));
+		expect(shown().selection).toBe("halloween");
+		expect(api.putThemePrefs).not.toHaveBeenCalled();
+	});
+
+	it("survives a failed save and ignores a late answer after unmount", async () => {
+		auth.isSignedIn = true;
+		api.getThemePrefs.mockResolvedValue({ prefs: account, limit: 2 });
+		api.putThemePrefs.mockRejectedValue(new Error("400"));
+		const view = mount();
+		await waitFor(() => expect(shown()).toEqual(account));
+		await userEvent.click(screen.getByText("dark"));
+		await waitFor(() => expect(api.putThemePrefs).toHaveBeenCalled());
+		expect(shown().mode).toBe("dark");
+
+		let answer: (value: unknown) => void = () => {};
+		api.getThemePrefs.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+		view.unmount();
+		const second = mount();
+		second.unmount();
+		await act(async () => answer({ prefs: { ...account, selection: "halloween" }, limit: 5 }));
+		expect(api.putThemePrefs).toHaveBeenCalledTimes(1);
 	});
 });
 

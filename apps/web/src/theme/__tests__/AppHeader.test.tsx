@@ -14,7 +14,11 @@ vi.mock("@rando/brand/assets/v0/logo/logo-transparent.png", () => ({
 
 // `Show` renders its children only for the matching state, so each test picks one.
 let signedIn = false;
+vi.mock("@rando/api-client", () => ({ getThemePrefs: vi.fn(), putThemePrefs: vi.fn() }));
+vi.mock("../../lib/client-api", () => ({ useApiClient: () => ({}) }));
 vi.mock("@clerk/nextjs", () => ({
+	// The provider only reads the account when signed in; these tests only look at the header.
+	useAuth: () => ({ isSignedIn: false }),
 	Show: ({ when, children }: { when: "signed-in" | "signed-out"; children: ReactNode }) =>
 		(when === "signed-in") === signedIn ? <>{children}</> : null,
 	SignInButton: () => <button type="button">Sign in</button>,

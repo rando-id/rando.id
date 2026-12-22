@@ -1,7 +1,13 @@
 import { DEFAULT_PREFS, type ThemePrefs } from "@rando/config/themes";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const auth = vi.hoisted(() => ({ isSignedIn: false }));
+const api = vi.hoisted(() => ({ getThemePrefs: vi.fn(), putThemePrefs: vi.fn() }));
+vi.mock("@clerk/nextjs", () => ({ useAuth: () => auth }));
+vi.mock("@rando/api-client", () => api);
+vi.mock("../../lib/client-api", () => ({ useApiClient: () => ({}) }));
 
 import { renderWithTamagui } from "../../test/render";
 import { ThemePicker } from "../ThemePicker";
@@ -9,14 +15,19 @@ import { AppThemeProvider, useThemePrefs } from "../ThemeProvider";
 
 const december = new Date(2026, 11, 22);
 
+beforeEach(() => {
+	auth.isSignedIn = false;
+	api.getThemePrefs.mockReset();
+});
+
 function Selected() {
 	return <output data-testid="selected">{useThemePrefs().prefs.selection}</output>;
 }
 
-async function open(prefs: ThemePrefs = DEFAULT_PREFS, limit?: number) {
+async function open(prefs: ThemePrefs = DEFAULT_PREFS) {
 	renderWithTamagui(
 		<AppThemeProvider initialPrefs={prefs}>
-			<ThemePicker now={december} limit={limit} />
+			<ThemePicker now={december} />
 			<Selected />
 		</AppThemeProvider>
 	);
@@ -69,14 +80,23 @@ describe("ThemePicker", () => {
 	});
 
 	it("lists saved themes, labelling seeded ones", async () => {
-		await open({ mode: "light", selection: "default", saved: ["halloween", "seed:abc1"] }, 5);
+		await open({ mode: "light", selection: "default", saved: ["halloween", "seed:abc1"] });
 		expect(screen.getByRole("button", { name: /Halloween · saved/ })).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: /Shuffled · saved/ })).toBeInTheDocument();
-		expect(screen.getByText("2 of 5 saved themes used")).toBeInTheDocument();
+		expect(screen.getByText("2 of 2 saved themes used")).toBeInTheDocument();
+	});
+
+	it("uses the account's limit once signed in (pro keeps more)", async () => {
+		auth.isSignedIn = true;
+		const saved = ["halloween", "seed:abc1"];
+		api.getThemePrefs.mockResolvedValue({ prefs: { mode: "light", selection: "valentines", saved }, limit: 5 });
+		await open();
+		expect(await screen.findByText("2 of 5 saved themes used")).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
 	});
 
 	it("falls back to the id for a saved theme that no longer exists", async () => {
-		await open({ mode: "light", selection: "default", saved: ["retired-theme"] }, 5);
+		await open({ mode: "light", selection: "default", saved: ["retired-theme"] });
 		expect(screen.getByRole("button", { name: /retired-theme · saved/ })).toBeInTheDocument();
 	});
 });
