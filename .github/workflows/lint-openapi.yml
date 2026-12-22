@@ -25,7 +25,7 @@ jobs:
     name: lint:openapi
     uses: theholocron/holocron/.github/workflows/lint-openapi.yml@ci-v1
     with:
-      prepare: pnpm exec tsx scripts/render-spec.ts
+      prepare: pnpm rando render spec
       spec: apps/api/.openapi-rendered.json
       ruleset: .spectral.yaml
     secrets: inherit

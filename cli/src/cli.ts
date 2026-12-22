@@ -1,4 +1,4 @@
-// Top-level CLI entry point. Wires commander, registers the verb groups (sync, copy, create, enable),
+// Top-level CLI entry point. Wires commander, registers the verb groups (sync, copy, create, enable, render, lint, start),
 // and handles errors uniformly (exits non-zero with a stderr message).
 
 import { Command } from "commander";
@@ -7,6 +7,9 @@ import { completionCommand } from "./commands/completion";
 import { copyCommand } from "./commands/copy";
 import { createCommand } from "./commands/create";
 import { enableCommand } from "./commands/enable";
+import { lintCommand } from "./commands/lint";
+import { renderCommand } from "./commands/render";
+import { startCommand } from "./commands/start";
 import { syncCommand } from "./commands/sync";
 import { type Adapters, createAdapters } from "./config";
 import { MissingConfigError, NotFoundError, ProviderApiError } from "./domain/errors";
@@ -40,6 +43,9 @@ export async function run(argv: string[], options: RunOptions = {}): Promise<voi
 	program.addCommand(copyCommand(io));
 	program.addCommand(createCommand(adapters, io));
 	program.addCommand(enableCommand(adapters, io));
+	program.addCommand(renderCommand(io));
+	program.addCommand(lintCommand(io));
+	program.addCommand(startCommand(io));
 	program.addCommand(completionCommand(io));
 
 	try {

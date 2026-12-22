@@ -50,6 +50,9 @@
     "//#lint:data": {
       "cache": false
     },
+    "//#lint:unused": {
+      "cache": false
+    },
     "//#scan:secrets": {
       "cache": false
     },
@@ -57,7 +60,7 @@
       "dependsOn": ["test:unit"]
     },
     "lint": {
-      "dependsOn": ["lint:code", "//#lint:editorconfig", "//#lint:markdown", "//#lint:data"]
+      "dependsOn": ["lint:code", "//#lint:editorconfig", "//#lint:markdown", "//#lint:data", "//#lint:unused"]
     },
     "scan": {
       "dependsOn": ["//#scan:secrets"]
