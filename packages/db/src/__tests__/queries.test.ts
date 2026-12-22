@@ -21,8 +21,10 @@ import {
 	getContactById,
 	getContactsNearby,
 	getListById,
+	getThemePrefs,
 	listLists,
 	removeListMember,
+	saveThemePrefs,
 	updateContact,
 	updateListName,
 } from "../queries";
@@ -545,6 +547,18 @@ describe.skipIf(!TEST_URL)("queries (PostGIS)", () => {
 		it("createList honours an explicit kind", async () => {
 			const list = await createList(db, userId, "Faves", "favorites");
 			expect(list.kind).toBe("favorites");
+		});
+
+		it("saveThemePrefs inserts then replaces; getThemePrefs reads it back", async () => {
+			expect(await getThemePrefs(db, userId)).toBeNull();
+			await saveThemePrefs(db, userId, { mode: "dark", selection: "halloween", saved: ["halloween"] });
+			expect(await getThemePrefs(db, userId)).toEqual({
+				mode: "dark",
+				selection: "halloween",
+				saved: ["halloween"],
+			});
+			await saveThemePrefs(db, userId, { mode: "light", selection: "seed:abc1", saved: [] });
+			expect(await getThemePrefs(db, userId)).toEqual({ mode: "light", selection: "seed:abc1", saved: [] });
 		});
 	});
 });

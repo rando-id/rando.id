@@ -692,6 +692,105 @@
       "protocolProfileBehavior": {
         "disableBodyPruning": true
       }
+    },
+    {
+      "name": "The signed-in user's theme choice",
+      "request": {
+        "name": "The signed-in user's theme choice",
+        "description": {
+          "content": "`prefs` is null until the user saves a choice. `limit` is how many themes their tier may keep saved (2 free, 5 pro).",
+          "type": "text/plain"
+        },
+        "url": {
+          "path": ["v1", "me", "theme"],
+          "host": ["{{baseUrl}}"],
+          "query": [],
+          "variable": [],
+          "raw": "{{baseUrl}}/v1/me/theme"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "method": "GET",
+        "body": {},
+        "auth": null
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects unauthenticated requests', () => {",
+              "  // 404 accepted like the other protected routes: see #63.",
+              "  pm.expect(pm.response.code).to.be.oneOf([401, 403, 404]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      }
+    },
+    {
+      "name": "Replace the signed-in user's theme choice",
+      "request": {
+        "name": "Replace the signed-in user's theme choice",
+        "description": {
+          "content": "Unknown theme ids are rejected, and so is adding a saved theme beyond the tier's limit (the default and in-season themes never count). Returns the stored choice.",
+          "type": "text/plain"
+        },
+        "url": {
+          "path": ["v1", "me", "theme"],
+          "host": ["{{baseUrl}}"],
+          "query": [],
+          "variable": [],
+          "raw": "{{baseUrl}}/v1/me/theme"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mode\": \"dark\",\n  \"selection\": \"halloween\",\n  \"saved\": [\n    \"halloween\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "headerFamily": "json",
+              "language": "json"
+            }
+          }
+        },
+        "auth": null
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('rejects unauthenticated requests', () => {",
+              "  // 404 accepted like the other protected routes: see #63.",
+              "  pm.expect(pm.response.code).to.be.oneOf([401, 403, 404]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      }
     }
   ],
   "variable": [

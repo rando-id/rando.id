@@ -31,7 +31,7 @@ const config: KnipConfig = {
 			ignoreBinaries: ["yamllint", "editorconfig-checker", "markdownlint-cli2", "betterleaks"],
 		},
 		"apps/admin": nextApp(["@rando/api-client", "@rando/auth", "@rando/config", "@rando/observability"]),
-		"apps/api": nextApp(["@rando/config", "@rando/observability"]),
+		"apps/api": nextApp(["@rando/observability"]),
 		"apps/web": nextApp([
 			"@rando/auth",
 			"@rando/maps",

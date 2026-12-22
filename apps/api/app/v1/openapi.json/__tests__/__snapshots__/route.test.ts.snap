@@ -448,6 +448,63 @@ exports[`GET /v1/openapi.json > matches the committed snapshot (drift gate) 1`] 
         ],
         "type": "object",
       },
+      "ThemeMode": {
+        "enum": [
+          "light",
+          "dark",
+          "system",
+        ],
+        "type": "string",
+      },
+      "ThemePrefsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/ThemeMode",
+          },
+          "saved": {
+            "items": {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string",
+            },
+            "maxItems": 10,
+            "type": "array",
+          },
+          "selection": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string",
+          },
+        },
+        "required": [
+          "mode",
+          "selection",
+          "saved",
+        ],
+        "type": "object",
+      },
+      "ThemePrefsResponse": {
+        "properties": {
+          "limit": {
+            "description": "How many themes this account may keep saved.",
+            "type": "integer",
+          },
+          "prefs": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ThemePrefsBody",
+              },
+            ],
+            "nullable": true,
+          },
+        },
+        "required": [
+          "prefs",
+          "limit",
+        ],
+        "type": "object",
+      },
     },
     "securitySchemes": {
       "bearerAuth": {
@@ -1050,6 +1107,69 @@ exports[`GET /v1/openapi.json > matches the committed snapshot (drift gate) 1`] 
         ],
       },
     },
+    "/v1/me/theme": {
+      "get": {
+        "description": "\`prefs\` is null until the user saves a choice. \`limit\` is how many themes their tier may keep saved (2 free, 5 pro).",
+        "operationId": "getThemePrefs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemePrefsResponse",
+                },
+              },
+            },
+            "description": "200",
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+          },
+        },
+        "summary": "The signed-in user's theme choice",
+        "tags": [
+          "Account",
+        ],
+      },
+      "put": {
+        "description": "Unknown theme ids are rejected, and so is adding a saved theme beyond the tier's limit (the default and in-season themes never count). Returns the stored choice.",
+        "operationId": "putThemePrefs",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThemePrefsBody",
+              },
+            },
+          },
+          "description": "Body",
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemePrefsResponse",
+                },
+              },
+            },
+            "description": "200",
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+          },
+        },
+        "summary": "Replace the signed-in user's theme choice",
+        "tags": [
+          "Account",
+        ],
+      },
+    },
   },
   "security": [
     {
@@ -1078,6 +1198,10 @@ exports[`GET /v1/openapi.json > matches the committed snapshot (drift gate) 1`] 
     {
       "description": "Custom lists of contacts and their members.",
       "name": "Lists",
+    },
+    {
+      "description": "The signed-in user's own settings, such as their theme.",
+      "name": "Account",
     },
   ],
 }

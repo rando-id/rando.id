@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { boolean, index, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 import { geographyPoint } from "./types";
@@ -162,4 +163,9 @@ export const userThemePrefs = pgTable("user_theme_prefs", {
 	mode: text("mode").notNull().default("system"),
 	activeThemeId: text("active_theme_id").notNull().default("default"),
 	autoSeasonal: boolean("auto_seasonal").notNull().default(false),
+	// Themes the person keeps in their picker: pack ids and "seed:<id>" selections. Capped by tier at the API.
+	savedThemes: text("saved_themes")
+		.array()
+		.notNull()
+		.default(sql`ARRAY[]::text[]`),
 });

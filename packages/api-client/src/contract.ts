@@ -106,6 +106,23 @@ export const PatchListBody = z
 	.describe("Request body for PATCH /v1/lists/:id — rename an existing list.");
 export const AddMemberBody = z.object({ contactId: z.string().uuid() }).strict();
 
+export const ThemeMode = z.enum(["light", "dark", "system"]);
+
+// A person's theme choice. `selection` is a theme pack id or "seed:<id>" for a shuffled theme; `saved` are the
+// themes kept in their picker. The server checks the ids and the per-tier limit (see @rando/config themes).
+export const ThemePrefsBody = z
+	.object({
+		mode: ThemeMode,
+		selection: z.string().min(1).max(40),
+		saved: z.array(z.string().min(1).max(40)).max(10),
+	})
+	.strict();
+
+export const ThemePrefsResponse = z.object({
+	prefs: ThemePrefsBody.nullable(),
+	limit: z.number().int().describe("How many themes this account may keep saved."),
+});
+
 export const ErrorBody = z.object({
 	error: z.string(),
 	issues: z.array(z.unknown()).optional(),
@@ -139,6 +156,32 @@ export const contract = c.router({
 				version: z.string(),
 				timestamp: z.string(),
 			}),
+		},
+	},
+
+	getThemePrefs: {
+		method: "GET",
+		path: "/v1/me/theme",
+		summary: "The signed-in user's theme choice",
+		description:
+			"`prefs` is null until the user saves a choice. `limit` is how many themes their tier may keep saved (2 free, 5 pro).",
+		responses: {
+			200: ThemePrefsResponse,
+			401: ErrorBody,
+		},
+	},
+
+	putThemePrefs: {
+		method: "PUT",
+		path: "/v1/me/theme",
+		summary: "Replace the signed-in user's theme choice",
+		description:
+			"Unknown theme ids are rejected, and so is adding a saved theme beyond the tier's limit (the default and in-season themes never count). Returns the stored choice.",
+		body: ThemePrefsBody,
+		responses: {
+			200: ThemePrefsResponse,
+			400: ErrorBody,
+			401: ErrorBody,
 		},
 	},
 
