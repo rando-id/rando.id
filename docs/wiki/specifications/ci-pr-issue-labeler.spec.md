@@ -1,9 +1,12 @@
 ---
-status: proposed
+status: superseded
 issue: 246
+closed: 2026-12-22
 ---
 
 # Auto-label PRs + issues based on paths and content
+
+> **Superseded (2026-12-22).** The `actions/labeler` + `issue-labeler` design below was never built (#246 is closed). Labelling is Holocron's now: the label bots come with the task preset in `holocron.config.ts`, and the `area:*` labels are Holocron's area labels.
 
 ## Why
 

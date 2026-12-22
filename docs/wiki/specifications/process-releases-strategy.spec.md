@@ -1,8 +1,11 @@
 ---
-status: draft
+status: superseded
+closed: 2026-12-22
 ---
 
 # Releases strategy — what ships when, recorded how
+
+> **Superseded (2026-12-22).** The date-versioned `release.yml` below was never built. Rando releases with semantic-release on `main` (`release.config.ts`, the `release` task in `holocron.config.ts`): a `vX.Y.Z` tag and a GitHub Release from the Conventional Commit PR titles.
 
 ## Decision (proposed)
 
