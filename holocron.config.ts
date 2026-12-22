@@ -50,12 +50,11 @@ export default defineConfig({
 		{ name: "lint:code", required: true },
 		{ name: "lint:data", required: true },
 		// `lint:unused` (#667): knip reports unused files, exports and dependencies; what it cannot see (what Holocron loads by
-		// name, `transpilePackages`, the Brewfile tools) is declared in `knip.config.ts` with the reason. Not `required` yet:
-		// the check has to be seen green on a few pull requests first, then it is added to the ruleset.
-		{ name: "lint:unused" },
+		// name, `transpilePackages`, the Brewfile tools) is declared in `knip.config.ts` with the reason.
+		{ name: "lint:unused", required: true },
 		// `validate:deps` (#662): `holocron probe deps check` fails on a hard-coded version, a dependency in the wrong catalog
-		// or an unused catalog entry. Not `required` yet, for the same reason as `lint:unused`.
-		{ name: "validate:deps" },
+		// or an unused catalog entry.
+		{ name: "validate:deps", required: true },
 		{ name: "scan:secrets", required: true },
 		{
 			name: "scan:code",
