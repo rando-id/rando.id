@@ -83,7 +83,6 @@ catalog:
 #     `expo export` fails today (see apps/native/babel.config.js), so there is no
 #     build to prove the jump with.
 #   @babel/core 7 (apps/native): babel-preset-expo 56 is built for Babel 7.
-#   typescript ~5.7 (apps/native): kept for react-native compatibility.
 #   zod 3: @ts-rest/* peer on zod ^3 (and @anatine/zod-openapi 1.x with it).
 #   @anatine/zod-openapi 1.14: 2.x emits OpenAPI 3.1 `type: [...]` arrays and
 #     inlines refs, which changes the published spec (the snapshot test caught it).
