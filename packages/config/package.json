@@ -20,13 +20,13 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@theholocron/tsconfig": "catalog:holocron",
+    "@theholocron/tsconfig": "catalog:",
     "@types/node": "catalog:",
-    "@vitest/coverage-v8": "catalog:vitest",
+    "@vitest/coverage-v8": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:vitest"
+    "vitest": "catalog:"
   },
   "engines": {
     "node": ">=22"

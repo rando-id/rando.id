@@ -22,18 +22,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "drizzle-orm": "^0.45.4",
-    "postgres": "^4.3.0"
+    "drizzle-orm": "catalog:packages",
+    "postgres": "catalog:packages"
   },
   "devDependencies": {
-    "@theholocron/tsconfig": "catalog:holocron",
+    "@theholocron/tsconfig": "catalog:",
     "@types/node": "catalog:",
-    "@vitest/coverage-v8": "catalog:vitest",
-    "drizzle-kit": "^0.31.11",
+    "@vitest/coverage-v8": "catalog:",
+    "drizzle-kit": "catalog:packages",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:vitest"
+    "vitest": "catalog:"
   },
   "engines": {
     "node": ">=22"
