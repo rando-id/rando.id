@@ -21,7 +21,7 @@ git clone https://github.com/rando-id/rando.id.git && cd rando.id
 ```
 
 `./.humans/setup.sh` installs the tools in `.humans/Brewfile`, checks Node and pnpm, runs `pnpm install`, links the
-`rando` command (the four commands Holocron does not cover, see [`cli/README.md`](../cli/README.md)) and its shell
+`rando` command (the commands Holocron does not cover, see [`cli/README.md`](../cli/README.md)) and its shell
 completion, and starts Postgres with its schema. Re-running is safe: every step does nothing
 when it is already done. `./.humans/setup.sh doctor` reports what is missing and changes nothing. What it cannot do for
 you (signing in to `gh` and 1Password, `OP_ACCOUNT`, `.env`) it lists at the end.
@@ -232,7 +232,7 @@ Once Docker is up, DB seeded, and Clerk keys in place:
 
 - **Commit messages:** Conventional Commits (`feat(scope):` / `fix(scope):` / `chore(scope):` / `docs(scope):`) with a one-line subject. Short body if it adds context. Sign every commit off (`git commit -s`, the DCO) and add no `Co-Authored-By` trailer. `feat` and `fix` on `main` cut a release; `docs`, `chore`, `ci` and `test` do not.
 - **Pre-commit hook:** husky + lint-staged run ESLint + Prettier against staged files before each commit. The same checks run in CI. Auto-installed by `pnpm install` via the root `prepare` script.
-- **ESLint config:** Holocron's shared [`@theholocron/eslint-config`](https://www.npmjs.com/package/@theholocron/eslint-config), composed in the `eslint.config.ts` of each app and of `cli` (the root one covers `packages/*`, `scripts/` and `tooling/`). A rule that Rando overrides sits next to the reason in that file; there is no config package in this repo.
+- **ESLint config:** Holocron's shared [`@theholocron/eslint-config`](https://www.npmjs.com/package/@theholocron/eslint-config), composed in the `eslint.config.ts` of each app and of `cli` (the root one covers `packages/*`). A rule that Rando overrides sits next to the reason in that file; there is no config package in this repo.
 - **Bypassing the hook:** `git commit --no-verify` skips it. Use only on intentionally-broken WIP branches — never on `main`.
 - **Generated files:** a workflow marked `AUTO-GENERATED` is written by `holocron sync`; change `holocron.config.ts` and run `pnpm exec holocron sync`, never edit it. `pnpm exec holocron probe generated check` fails when a committed copy has drifted.
 - **Another service:** new vendor work belongs in Holocron (`theholocron/holocron`), where repository automation lives. The `rando` CLI keeps only what Holocron does not cover, and a command there is one file under `cli/src/commands/` over an interface in `cli/src/domain/` and an adapter in `cli/src/adapters/`.

@@ -13,7 +13,7 @@ describe("completion command", () => {
 	it("prints a bash script that registers the completer", async () => {
 		const out = await emit("bash");
 		expect(out).toContain("complete -F _rando_completion rando");
-		expect(out).toContain('compgen -W "sync copy create enable completion help"');
+		expect(out).toContain('compgen -W "sync copy create enable spec start completion help"');
 		expect(out).toContain('compgen -W "users"');
 	});
 

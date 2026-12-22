@@ -149,7 +149,7 @@ grows.
 3. Root `package.json` `test:api` script — forward
    `$VERCEL_AUTOMATION_BYPASS_SECRET` to Postman via
    `--env-var`.
-4. `scripts/spec-lint.mjs` — read
+4. `cli/src/domain/spec-fetch.ts` (`rando spec lint`; it was `scripts/spec-lint.mjs`) — read
    `process.env.VERCEL_AUTOMATION_BYPASS_SECRET` and pass
    it as `x-vercel-protection-bypass` on the spec fetch.
    Without this, fetching `/v1/openapi.json` from a preview
@@ -280,7 +280,7 @@ grows.
   CodeQL's default JS model doesn't recognize the round-trip
   as a sanitizer either way, so alerts 8 and 14 stayed open
   even after the sanitization landed. Resolved with a
-  file-scoped `paths-ignore: scripts/spec-lint.mjs` in
+  file-scoped `paths-ignore` of the spec fetch (`cli/src/domain/spec-fetch.ts`, then `scripts/spec-lint.mjs`) in
   `.github/codeql/codeql-config.yml` (narrower than excluding
   `js/network-data-written-to-file` repo-wide — the rule still
   runs on `apps/` and `packages/` where untrusted-data-to-FS

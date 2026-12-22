@@ -1,7 +1,7 @@
 // /v1/openapi.json — Next handler that serves the generated OpenAPI spec.
 //
 // All the build logic lives in `./spec.ts` (pure, no Next runtime
-// dependencies) so node scripts like `scripts/render-spec.ts` can
+// dependencies) so `rando spec render` can
 // invoke it without booting a server. This file is just the HTTP
 // wrapper.
 

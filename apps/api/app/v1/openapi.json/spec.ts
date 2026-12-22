@@ -1,5 +1,5 @@
 // Pure OpenAPI spec builder. Lives next to route.ts but doesn't depend
-// on Next.js, so it's safe to import from node scripts (scripts/render-spec.ts)
+// on Next.js, so it is safe to import from `rando spec render`
 // AND from the Next handler (./route.ts).
 //
 // What this file does:
@@ -201,7 +201,7 @@ function securityForPath(path: string): Array<Record<string, string[]>> | undefi
 /**
  * Build the OpenAPI 3.0 document. Pure — no I/O, no Next runtime
  * dependencies. The route handler wraps the result in NextResponse;
- * scripts (e.g. `pnpm spec:lint:static`) write it to a file.
+ * `rando spec render` (`pnpm spec:lint:static`) writes it to a file.
  */
 export function buildSpec(): unknown {
 	return generateOpenApi(

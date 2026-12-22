@@ -80,8 +80,8 @@ runs:
           # Combined with the `api` workspace signal into `specLint`.
           specLintConfig:
             - '.spectral.yaml'
-            - 'scripts/render-spec.ts'
-            - 'scripts/spec-lint.mjs'
+            - 'cli/src/commands/spec.ts'
+            - 'cli/src/domain/spec-fetch.ts'
 
     # Resolve the base ref (PR base, or HEAD~1 on push, or "everything"
     # for schedule / workflow_dispatch). Fetched shallowly so Turbo's

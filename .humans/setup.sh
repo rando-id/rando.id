@@ -279,7 +279,7 @@ else
 fi
 
 step "Local database"
-# Postgres + PostGIS run in the container docker-compose.yml describes. scripts/dev-db.sh starts it and applies the schema, the
+# Postgres + PostGIS run in the container docker-compose.yml describes. `rando start db` starts it and applies the schema, the
 # same script `pnpm dev` runs; both steps are safe to repeat.
 if ! have docker; then
 	todo "Install a container runtime (OrbStack: brew install --cask orbstack), then run ./.humans/setup.sh again for the local database"
@@ -289,7 +289,7 @@ elif [ "$CHECK" -eq 1 ]; then
 	if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx rando-postgres; then ok "the rando-postgres container is running"; else bad "the rando-postgres container is not running (run ./.humans/setup.sh)"; fi
 elif ! have pnpm || [ ! -d node_modules ]; then
 	bad "skipped: the dependencies are not installed"
-elif bash scripts/dev-db.sh; then
+elif pnpm dev:db; then
 	ok "Postgres is up and the schema is migrated (sample data: pnpm --filter @rando/db db:seed)"
 else
 	bad "docker compose up or the migrations failed"

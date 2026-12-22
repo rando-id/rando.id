@@ -48,6 +48,7 @@ catalog:
   eslint-plugin-simple-import-sort: ^14.0.0
   globals: ^17.15.0
   husky: ^9.1.7
+  knip: ^6.53.0
   lint-staged: ^17.7.0
   # The browser `holocron screenshot` drives (Holocron loads it from this repository, so the version is ours to pin).
   playwright: ^1.66.1

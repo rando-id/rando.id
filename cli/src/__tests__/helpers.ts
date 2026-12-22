@@ -4,7 +4,7 @@ import { type Mock, vi } from "vitest";
 
 import type { Io, IoSpinner, SelectChoice } from "../output";
 
-export interface CapturedSpinner {
+interface CapturedSpinner {
 	/** Final text on this spinner (start text overwritten by setText/resolvers). */
 	text: string;
 	/** Sequence of state transitions on this spinner. */
@@ -104,7 +104,7 @@ export function captureIo(options: CaptureOptions = {}): CapturedIo {
 	return { io, stdout, stderr, confirmCalls, spinners, selectCalls, inputCalls };
 }
 
-export interface FetchCall {
+interface FetchCall {
 	url: string;
 	method: string;
 	headers: Record<string, string>;

@@ -43,12 +43,16 @@ export default defineConfig({
 	//     (`theholocron-sentinel`, production, allowlisted to `theholocron` and `rando-id`) is installed on this repository,
 	//     so `sentinel: true` generates no workflow and its check satisfies the entry. `validate:dco` needs no entry.
 	//     Not listed: `validate:specs` and `validate:docs` (Sentinel posts neither here), `lint:language` and
-	//     `validate:config` (Sentinel posts both, so they need no entry either), and `lint:unused` (no knip config).
+	//     `validate:config` (Sentinel posts both, so they need no entry either).
 	tasks: [
 		{ name: "typecheck", required: true, with: { affected: true } },
 		{ name: "build", with: { affected: true } },
 		{ name: "lint:code", required: true },
 		{ name: "lint:data", required: true },
+		// `lint:unused` (#667): knip reports unused files, exports and dependencies; what it cannot see (what Holocron loads by
+		// name, `transpilePackages`, the Brewfile tools) is declared in `knip.config.ts` with the reason. Not `required` yet:
+		// the check has to be seen green on a few pull requests first, then it is added to the ruleset.
+		{ name: "lint:unused" },
 		{ name: "scan:secrets", required: true },
 		{
 			name: "scan:code",
@@ -61,13 +65,13 @@ export default defineConfig({
 		},
 		{ name: "test:unit", required: true, with: { affected: true, uploads } },
 		// `lint:openapi` (#567): replaces `spec-lint.yml`. The spec is rendered from the API contract, then Spectral lints it with
-		// Rando's ruleset: `tsx scripts/render-spec.ts`, then `spectral lint --ruleset .spectral.yaml --fail-severity error
+		// Rando's ruleset: `rando spec render`, then `spectral lint --ruleset .spectral.yaml --fail-severity error
 		// apps/api/.openapi-rendered.json`. Not path-gated: the lint takes seconds. The check is `lint:openapi / Run spectral`.
 		{
 			name: "lint:openapi",
 			required: true,
 			with: {
-				prepare: "pnpm exec tsx scripts/render-spec.ts",
+				prepare: "pnpm rando spec render",
 				spec: "apps/api/.openapi-rendered.json",
 				ruleset: ".spectral.yaml",
 			},

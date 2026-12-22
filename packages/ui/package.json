@@ -13,7 +13,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rando/config": "workspace:*",
     "@tamagui/config": "catalog:",
     "tamagui": "catalog:"
   },

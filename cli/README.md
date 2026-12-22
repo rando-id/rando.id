@@ -18,6 +18,9 @@ the CLI runs from source through `tsx`. Without the script: `pnpm rando <command
 | `rando copy db --from-conn … --to-conn …`   | Copy a Postgres database with `pg_dump \| pg_restore` (across projects or accounts)        | `pg_dump` and `pg_restore` on `PATH`                                     |
 | `rando enable extension <name>`             | Enable a Postgres extension (for example `postgis`) on a Neon branch                       | `NEON_API_KEY`; `--project` or `NEON_PROJECT_ID`; `--branch`             |
 | `rando create users --email … --password …` | Create a Clerk user, to seed a development or preview instance                             | `CLERK_SECRET_KEY` (`sk_test_` is development, `sk_live_` is production) |
+| `rando start db`                            | Start the local Postgres + PostGIS container and apply the schema (`pnpm dev:db`)          | Docker (OrbStack); with none running it says so and succeeds             |
+| `rando spec render [--out <path>]`          | Write the OpenAPI spec from the API contract to a file, no server (`lint:openapi` runs it) |                                                                          |
+| `rando spec lint [--url …] [--file …]`      | Lint the live spec, or a file, with Spectral and `.spectral.yaml` (`pnpm spec:lint`)       | `SPEC_URL` or `SPEC_PATH` (optional); `VERCEL_AUTOMATION_BYPASS_SECRET`  |
 | `rando completion <bash\|zsh\|fish>`        | Print the shell completion script                                                          |                                                                          |
 
 Arguments left out are asked for when the command runs in a terminal; without one, the command names what is missing.
@@ -28,11 +31,13 @@ The CLI reads its credentials from the environment and from nothing else: no con
 Environment for one command with `op run --environment <id> -- rando create users …` (`op environment list` shows the
 ids), or put the values in `.env` (the `rando` bin loads it).
 
-| Variable           | Used by                                |
-| ------------------ | -------------------------------------- |
-| `NEON_API_KEY`     | `sync db`, `enable extension`          |
-| `NEON_PROJECT_ID`  | the default for `--project` (optional) |
-| `CLERK_SECRET_KEY` | `create users`                         |
+| Variable                          | Used by                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------- |
+| `NEON_API_KEY`                    | `sync db`, `enable extension`                                              |
+| `NEON_PROJECT_ID`                 | the default for `--project` (optional)                                     |
+| `CLERK_SECRET_KEY`                | `create users`                                                             |
+| `SPEC_URL`, `SPEC_PATH`           | `spec lint`: the default for `--url` (else the local API) and `--file`     |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | `spec lint`: sent as `x-vercel-protection-bypass` to reach a preview's URL |
 
 ## Exit codes
 
