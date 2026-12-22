@@ -126,7 +126,7 @@ fi
 step "Node and pnpm"
 need="$(node_minimum)"
 if ! have node; then
-	bad "node is not installed. Install Node ${need:-22} or newer (see .nvmrc; for example with n, nvm or fnm)."
+	bad "node is not installed. Install Node ${need:-22} or newer (see .node-version; for example with n, nvm or fnm)."
 else
 	have_node="$(node -p 'process.versions.node')"
 	if [ -n "$need" ] && ! version_at_least "$have_node" "$need"; then
@@ -276,21 +276,6 @@ else
 			ok "fish loads $comp_file by itself; open a new shell to use it"
 		fi
 	fi
-fi
-
-step "direnv"
-# `.envrc` loads `.env` into the shell on cd; direnv asks for one `direnv allow` per machine, and needs its hook in the rc.
-if ! have direnv; then
-	ok "direnv is not installed; .env is not loaded into your shell on cd (see .humans/Brewfile)"
-elif [ "$CHECK" -eq 1 ]; then
-	if direnv status 2>/dev/null | grep -q 'Found RC allowed 0'; then ok ".envrc is allowed"; else todo "Authorize .envrc: direnv allow"; fi
-elif direnv allow . >/dev/null 2>&1; then
-	ok "allowed .envrc"
-else
-	todo "Authorize .envrc: direnv allow"
-fi
-if have direnv && ! grep -qsE 'direnv hook' "${ZDOTDIR:-$HOME}/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.config/fish/config.fish"; then
-	todo "Add direnv's hook to your shell rc so .env loads on cd: zsh: eval \"\$(direnv hook zsh)\"  bash: eval \"\$(direnv hook bash)\"  fish: direnv hook fish | source"
 fi
 
 step "Local database"

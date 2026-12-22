@@ -28,7 +28,7 @@ catalog:
   "@tamagui/config": ^1.144.0
   "@theholocron/eslint-config": ^9.2.2
   "@theholocron/tsconfig": ^9.2.2
-  # Held on the 22 line: .nvmrc and every engines field say Node 22, and
+  # Held on the 22 line: .node-version and every engines field say Node 22, and
   # @types/node must match the runtime's API surface (26 is the latest).
   "@types/node": ^22.20.8
   # React typings — must lockstep with the runtime React major (held at 19.2, see the held-back list below).

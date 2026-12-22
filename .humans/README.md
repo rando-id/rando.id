@@ -29,10 +29,9 @@ do. Running it again installs only what is missing and upgrades what Homebrew al
 6. **Links `rando`** into `~/.local/bin` (or `~/bin`, when that is the one on your `PATH`). `cli/bin/rando.mjs` runs from
    source through `tsx`, so there is no build. An existing file that is not a symlink is never replaced.
 7. **Installs the shell completion** for zsh, bash or fish (see below).
-8. **Allows `.envrc`** with `direnv allow` when direnv is installed, and tells you if its hook is not in your rc.
-9. **Starts Postgres + PostGIS** and applies the schema (`pnpm dev:db`, the script `pnpm dev` runs too), when Docker is
+8. **Starts Postgres + PostGIS** and applies the schema (`pnpm dev:db`, the script `pnpm dev` runs too), when Docker is
    running. Both are safe to repeat.
-10. **Reports whether `.env` exists.**
+9. **Reports whether `.env` exists.**
 
 `doctor` does the same checks and installs, links, writes and starts nothing.
 
