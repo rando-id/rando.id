@@ -77,7 +77,7 @@ export default defineConfig({
 		// release token and the per-Environment Vercel tokens only reach jobs that run here.
 		// `release` (#572): semantic-release on `main` from the Conventional Commit PR titles, like Holocron: a `vX.Y.Z` tag, a root
 		// CHANGELOG.md and a GitHub Release, nothing published to npm (the apps are deployed, not versioned). No build: nothing is
-		// published. The config is `release.config.js`; the job needs `HOLOCRON_RELEASE_TOKEN` (an admin-role token that can bypass
+		// published. The config is `release.config.ts`; the job needs `HOLOCRON_RELEASE_TOKEN` (an admin-role token that can bypass
 		// the ruleset to push the release commit) and a `v0.1.0` baseline tag on `main` before the first run.
 		{ name: "release", inline: true, with: { "run-build": false } },
 		// `deploy-app` and `deploy-main` (#577): Vercel builds the three apps from git, so Holocron deploys them by git source (each app's

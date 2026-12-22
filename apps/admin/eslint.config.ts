@@ -1,13 +1,17 @@
 import { fileURLToPath } from "node:url";
 
 import { base, packageJson, typescript } from "@theholocron/eslint-config";
+import { next } from "@theholocron/eslint-config/next";
 import { react } from "@theholocron/eslint-config/react";
 import { vitest } from "@theholocron/eslint-config/vitest";
+import type { Linter } from "eslint";
 
-export default [
+// Holocron's `nextApp()` bundle without its Storybook and Cypress parts: this app has neither.
+const config: Linter.Config[] = [
 	...base(),
 	...typescript(),
 	...react(),
+	...next(),
 	...vitest(),
 	...packageJson(),
 	// Resolve each package's `tsconfig.json` from this folder, not from the folder `eslint` was started in: the
@@ -17,8 +21,8 @@ export default [
 			parserOptions: { tsconfigRootDir: fileURLToPath(new URL(".", import.meta.url)) },
 		},
 	},
-	// Expo reads Metro's config as CommonJS (`require`), whatever the package's `type` says.
-	{ files: ["metro.config.js"], rules: { "@typescript-eslint/no-require-imports": "off" } },
-	// Expo starts the app from `main`; an `exports` map would not replace it.
-	{ files: ["package.json"], rules: { "package-json/prefer-exports": "off" } },
+	// The Next.js rules look for the app (`app/`) next to where `eslint` was started; from the repository root that is the wrong folder.
+	{ settings: { next: { rootDir: fileURLToPath(new URL(".", import.meta.url)) } } },
 ];
+
+export default config;
