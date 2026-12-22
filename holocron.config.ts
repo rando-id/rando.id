@@ -209,6 +209,9 @@ export default defineConfig({
 		// Custom properties are an organization definition (`lifecycle`, `holocron_stack`, ...) that `theholocron` owns
 		// for searching its fleet; `rando-id` defines none and has one repository, so there is nothing to sync (#540).
 		properties: { sync: false },
+		// Anyone with write access may dismiss a review: one maintainer, so no actor list. Declared so `doctor repo` does not
+		// report the ruleset's own `dismissalRestriction` (off) as undeclared (#536).
+		ruleset: { ...preset.repo?.ruleset, dismissalRestriction: { enabled: false, allowedActors: [] } },
 		// The one repository secret `holocron sync secrets --env ci` writes (#574): the release job's token (#572), an admin's
 		// token that may bypass the ruleset to push the release commit. `HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN` is set by hand (`doctor.manualSecrets`).
 		secrets: {
