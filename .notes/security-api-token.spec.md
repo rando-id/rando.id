@@ -16,14 +16,14 @@ copy a token out of the browser console, and it lasts about a minute.
 
 Two ways to get a token, one for people and one for scripts. Neither adds a route to the API.
 
-1. **`GET /token` in the admin app.** Returns `{ "token": "...", "expiresAt": <epoch seconds> }` for the signed-in
+1. **`GET /me/token` in the admin app.** Returns `{ "token": "...", "expiresAt": <epoch seconds> }` for the signed-in
    admin, from Clerk's `auth().getToken()`. The admin app's proxy already refuses anyone not on `ADMIN_ALLOWED_EMAILS`
    (403), so the route needs no gating of its own. It is a route in the admin app, not in the API: the API is on
    another host, so it cannot read the web session, and an API route that mints tokens would be a credential issuer
    on the public surface.
-2. **`rando token <email>` in `cli/`.** Uses the Clerk Backend API (the secret key of the layer named by `--env`) to
-   create a session for an existing user and mint a token from it, and prints the token. For scripts and CI:
-   `AUTH_TOKEN=$(rando token me@example.com --env preview) pnpm api:test`. It follows the adapter pattern of the other
+2. **`rando token [email]` in `cli/`.** Uses the Clerk Backend API (the secret key of the layer named by `--env`) to
+   create a session for the dedicated test user (the email argument, else `RANDO_TEST_USER_EMAIL` from the layer's 1Password Environment) and mint a token from it, and prints the token. For scripts and CI:
+   `AUTH_TOKEN=$(rando token --env preview) pnpm api:test`. It follows the adapter pattern of the other
    `cli/` commands, is idempotent, and soft-skips with a message when the secret key is not set.
 
 ## Safety
