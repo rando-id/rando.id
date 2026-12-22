@@ -59,6 +59,6 @@
     "vitest": "catalog:"
   },
   "engines": {
-    "node": "22.x"
+    "node": "26.x"
   }
 }

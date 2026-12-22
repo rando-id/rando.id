@@ -303,9 +303,10 @@ rest nowhere by hand. Each app's `turbo.json` declares its build-time variables 
 the cache hash.
 
 **Node version.** Vercel builds and runs each app on the Node its `package.json` `engines.node` allows, and a range
-lets it pick the newest major (it picked 26 in December). CI runs the Node in `.node-version` (26: semantic-release 26 needs 26.13 or later). The three
-apps pin `22.x`, so what Vercel runs is one major behind what CI tests; change it together with `.node-version`, or run
-`holocron upgrade node`.
+lets it pick the newest major (it picked 26 in December). CI runs the Node in `.node-version` (26: semantic-release 26
+needs 26.13 or later), and the three deployed apps pin `26.x`, so what Vercel runs is what CI tests. Change them together
+with `.node-version`, or run `holocron upgrade node`. `apps/native` and the root keep `>=22`: they are not deployed to
+Vercel.
 
 **Check a production deploy.** `holocron deploy` prints `✓ ready` before it knows the custom domain was assigned. After
 a release, check that each app's alias moved to the new deployment (`GET /v4/aliases/<domain>` on the Vercel API, or the
