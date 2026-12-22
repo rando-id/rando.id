@@ -247,9 +247,11 @@ jobs:
               echo "::error::The PR has the deploy-preview-api label, but no successful API preview of ${HEAD_SHA} appeared within 10 minutes"
               exit 1
             fi
-            # Only a preview host of this project is trusted with the bypass secret, whatever the deployment record says.
-            if ! [[ "$url" =~ ^https://[a-z0-9-]+-api\.rando-id\.dev/?$ ]]; then
-              echo "::error::The API preview URL '${url}' is not a https://<branch>-api.rando-id.dev host; refusing to send the bypass secret to it"
+            # Only a preview host of this project is trusted with the bypass secret, whatever the deployment record says: the
+            # branch host (`<branch>-api.rando-id.dev`) or the deployment's own address, which is what the record holds
+            # (`<project>-<hash>-rando-id.vercel.app`, the `rando-id` team).
+            if ! [[ "$url" =~ ^https://([a-z0-9-]+-api\.rando-id\.dev|[a-z0-9-]+-rando-id\.vercel\.app)/?$ ]]; then
+              echo "::error::The API preview URL '${url}' is not a rando-id preview host (<branch>-api.rando-id.dev or <deployment>-rando-id.vercel.app); refusing to send the bypass secret to it"
               exit 1
             fi
             printf 'url=%s\n' "${url%/}" >> "$GITHUB_OUTPUT"
