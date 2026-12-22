@@ -53,6 +53,9 @@ export default defineConfig({
 		// name, `transpilePackages`, the Brewfile tools) is declared in `knip.config.ts` with the reason. Not `required` yet:
 		// the check has to be seen green on a few pull requests first, then it is added to the ruleset.
 		{ name: "lint:unused" },
+		// `validate:deps` (#662): `holocron probe deps check` fails on a hard-coded version, a dependency in the wrong catalog
+		// or an unused catalog entry. Not `required` yet, for the same reason as `lint:unused`.
+		{ name: "validate:deps" },
 		{ name: "scan:secrets", required: true },
 		{
 			name: "scan:code",
