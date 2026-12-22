@@ -21,18 +21,20 @@ Two ways to get a token, one for people and one for scripts. Neither adds a rout
    (403), so the route needs no gating of its own. It is a route in the admin app, not in the API: the API is on
    another host, so it cannot read the web session, and an API route that mints tokens would be a credential issuer
    on the public surface.
-2. **`rando token [email]` in `cli/`.** Uses the Clerk Backend API (the secret key of the layer named by `--env`) to
-   create a session for the dedicated test user (the email argument, else `RANDO_TEST_USER_EMAIL` from the layer's 1Password Environment) and mint a token from it, and prints the token. For scripts and CI:
-   `AUTH_TOKEN=$(rando token --env preview) pnpm api:test`. It follows the adapter pattern of the other
-   `cli/` commands, is idempotent, and soft-skips with a message when the secret key is not set.
+2. **`rando create token [email]` in `cli/`.** Uses the Clerk Backend API to create a session for the dedicated test
+   user (the email argument, else `RANDO_TEST_USER_EMAIL`) and mint a token from it, and prints only the token. Like
+   `rando create users`, the Clerk instance is the one `$CLERK_SECRET_KEY` belongs to, so the layer is chosen by
+   loading its 1Password Environment (`op run --environment <id> -- rando create token`). For scripts and CI:
+   `AUTH_TOKEN=$(op run --environment <id> -- rando create token) pnpm api:test`. It follows the adapter pattern of
+   the other `cli/` commands and reports what is missing when the key or the email is not set.
 
 ## Safety
 
 - The token is the user's own session token, short-lived (Clerk's default is 60 seconds); the route does not extend
   it and never logs it. `Cache-Control: no-store`.
 - Admin only, on the same allowlist as every admin page. A 403 is the same answer for every refusal.
-- `rando token` needs the Clerk secret key, which is already the trust level of `rando create users`. It refuses the
-  `prod` layer.
+- `rando create token` needs the Clerk secret key, which is already the trust level of `rando create users`. Clerk
+  only lets a development instance create a session, and the command refuses an `sk_live_` key before any call.
 - Neither path is reachable from the public web app or the API.
 
 ## Open
