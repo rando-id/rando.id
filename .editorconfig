@@ -27,3 +27,7 @@ indent_style = unset
 [.*{rc,ignore}]
 indent_style = space
 indent_size = 2
+
+# Vitest writes snapshots with spaces; they are generated, not edited (theholocron/holocron#3422).
+[*.snap]
+indent_style = unset
