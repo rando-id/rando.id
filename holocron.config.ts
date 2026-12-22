@@ -46,7 +46,7 @@ export default defineConfig({
 	//     `validate:config` (Sentinel posts both, so they need no entry either).
 	tasks: [
 		{ name: "typecheck", required: true, with: { affected: true } },
-		{ name: "build", with: { affected: true } },
+		{ name: "build", required: true, with: { affected: true } },
 		{ name: "lint:code", required: true },
 		{ name: "lint:data", required: true },
 		// `lint:unused` (#667): knip reports unused files, exports and dependencies; what it cannot see (what Holocron loads by
