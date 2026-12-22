@@ -1187,6 +1187,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@rando/config':
+        specifier: workspace:*
+        version: link:../config
       '@tamagui/config':
         specifier: 'catalog:'
         version: 1.144.4(react-dom@19.2.3(react@19.2.3))(react-native-reanimated@4.4.0(react-native-worklets@0.5.1(@babel/core@7.29.7)(react-native@0.86.0(@babel/core@7.29.7)(@types/react@19.2.16)(bufferutil@4.2.0)(react@19.2.3)(utf-8-validate@6.1.0))(react@19.2.3))(react-native@0.86.0(@babel/core@7.29.7)(@types/react@19.2.16)(bufferutil@4.2.0)(react@19.2.3)(utf-8-validate@6.1.0))(react@19.2.3))(react-native@0.86.0(@babel/core@7.29.7)(@types/react@19.2.16)(bufferutil@4.2.0)(react@19.2.3)(utf-8-validate@6.1.0))(react@19.2.3)
