@@ -65,13 +65,13 @@ export default defineConfig({
 		},
 		{ name: "test:unit", required: true, with: { affected: true, uploads } },
 		// `lint:openapi` (#567): replaces `spec-lint.yml`. The spec is rendered from the API contract, then Spectral lints it with
-		// Rando's ruleset: `rando spec render`, then `spectral lint --ruleset .spectral.yaml --fail-severity error
+		// Rando's ruleset: `rando render spec`, then `spectral lint --ruleset .spectral.yaml --fail-severity error
 		// apps/api/.openapi-rendered.json`. Not path-gated: the lint takes seconds. The check is `lint:openapi / Run spectral`.
 		{
 			name: "lint:openapi",
 			required: true,
 			with: {
-				prepare: "pnpm rando spec render",
+				prepare: "pnpm rando render spec",
 				spec: "apps/api/.openapi-rendered.json",
 				ruleset: ".spectral.yaml",
 			},

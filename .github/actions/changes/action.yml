@@ -80,7 +80,9 @@ runs:
           # Combined with the `api` workspace signal into `specLint`.
           specLintConfig:
             - '.spectral.yaml'
-            - 'cli/src/commands/spec.ts'
+            - 'cli/src/commands/render.ts'
+            - 'cli/src/commands/lint.ts'
+            - 'cli/src/domain/spec.ts'
             - 'cli/src/domain/spec-fetch.ts'
 
     # Resolve the base ref (PR base, or HEAD~1 on push, or "everything"

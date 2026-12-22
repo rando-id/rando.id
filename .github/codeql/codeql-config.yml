@@ -14,7 +14,7 @@ name: "Rando CodeQL config"
 #     — no user-controlled path component, so the rule's stated concern
 #     (arbitrary file upload to attacker-chosen paths) doesn't apply.
 #   • The content is treated as DATA by Spectral, never executed,
-#     and the file is deleted by `rando spec lint` immediately after.
+#     and the file is deleted by `rando lint spec` immediately after.
 #   • We additionally validate Content-Type + JSON.parse + round-trip
 #     re-serialize before writing (see the file's header SECURITY block).
 #
@@ -31,7 +31,7 @@ name: "Rando CodeQL config"
 #      caching, etc.) if we ever add them.
 #
 # The write lives in its own file for that reason: the command that uses it
-# (`cli/src/commands/spec.ts`) is scanned. If spec-fetch.ts grows beyond
+# (`cli/src/commands/lint.ts`) is scanned. If spec-fetch.ts grows beyond
 # its current scope, split the trusted file write out again.
 
 paths-ignore:

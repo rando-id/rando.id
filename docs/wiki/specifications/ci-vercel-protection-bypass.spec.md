@@ -149,7 +149,7 @@ grows.
 3. Root `package.json` `test:api` script — forward
    `$VERCEL_AUTOMATION_BYPASS_SECRET` to Postman via
    `--env-var`.
-4. `cli/src/domain/spec-fetch.ts` (`rando spec lint`; it was `scripts/spec-lint.mjs`) — read
+4. `cli/src/domain/spec-fetch.ts` (`rando lint spec`; it was `scripts/spec-lint.mjs`) — read
    `process.env.VERCEL_AUTOMATION_BYPASS_SECRET` and pass
    it as `x-vercel-protection-bypass` on the spec fetch.
    Without this, fetching `/v1/openapi.json` from a preview

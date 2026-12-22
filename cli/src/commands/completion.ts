@@ -7,7 +7,7 @@ import { Command } from "commander";
 
 import type { Io } from "../output";
 
-const TOP_LEVEL = ["sync", "copy", "create", "enable", "spec", "start", "completion", "help"] as const;
+const TOP_LEVEL = ["sync", "copy", "create", "enable", "render", "lint", "start", "completion", "help"] as const;
 
 /** subcommand structure for each top-level group, indexed by name. */
 const SUBCOMMANDS: Record<string, string[]> = {
@@ -15,7 +15,8 @@ const SUBCOMMANDS: Record<string, string[]> = {
 	copy: ["db"],
 	create: ["users"],
 	enable: ["extension"],
-	spec: ["render", "lint"],
+	render: ["spec"],
+	lint: ["spec"],
 	start: ["db"],
 	completion: ["bash", "zsh", "fish"],
 };

@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const spawnSync = vi.fn();
 vi.mock("node:child_process", () => ({ spawnSync: (...args: unknown[]) => spawnSync(...args) }));
 
-import { defaultSpecDeps, specCommand, type SpecDeps } from "../commands/spec";
+import { lintCommand } from "../commands/lint";
+import { renderCommand } from "../commands/render";
+import { defaultSpecDeps, type SpecDeps } from "../domain/spec";
 import { captureIo } from "./helpers";
 
 function makeDeps(overrides: Partial<SpecDeps> = {}): SpecDeps & { cleanups: number } {
@@ -27,12 +29,14 @@ function makeDeps(overrides: Partial<SpecDeps> = {}): SpecDeps & { cleanups: num
 }
 
 async function runSpec(deps: SpecDeps, args: string[]) {
+	const [verb, ...rest] = args;
+	const command = verb === "render" ? renderCommand : lintCommand;
 	const cap = captureIo();
-	await specCommand(cap.io, deps).parseAsync(["node", "spec", ...args]);
+	await command(cap.io, deps).parseAsync(["node", verb as string, "spec", ...rest]);
 	return cap;
 }
 
-describe("spec render", () => {
+describe("render spec", () => {
 	it("writes the spec to the default path under the repository root", async () => {
 		const deps = makeDeps();
 		const cap = await runSpec(deps, ["render"]);
@@ -60,7 +64,7 @@ describe("spec render", () => {
 	});
 });
 
-describe("spec lint", () => {
+describe("lint spec", () => {
 	const saved = { url: process.env["SPEC_URL"], path: process.env["SPEC_PATH"] };
 	beforeEach(() => {
 		delete process.env["SPEC_URL"];
