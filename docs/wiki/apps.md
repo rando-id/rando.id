@@ -165,6 +165,12 @@ PostGIS index on `locations.geo` (GIST) makes this near-constant time.
 
 Two-layer system: `mode` (light/dark/system, per user) × `theme` (palette pack). Each theme exports both light and dark palettes. Tamagui themes feature handles this natively — we define theme packs at build time and the user's selection switches Tamagui's active theme at runtime.
 
+**Adding a theme.** Copy `packages/config/src/themes/example.theme.ts` (or add to `holiday.theme.ts`), fill in both palettes, and register it in `THEME_PACKS`. Nothing else: `@rando/ui` turns every registered pack into Tamagui `light_<id>` / `dark_<id>` themes, and the picker lists it. Rules the tests enforce: the id is unique and uses only `a-z`, `0-9` and `-` (Tamagui splits theme names on `_`; ids are stored in preferences, so never rename one), and `foreground` on `background` reaches WCAG AA (4.5:1) in both palettes. A seasonal pack sets `activeFrom` / `activeTo` and is suggested in the picker during that window.
+
+**Shuffle.** `generateThemePack(seed)` builds a pack from a seed, with the same contrast guarantee. It is not registered, so the web app applies it as CSS variables (`themeCssVars`) on the root surface; only the seed (`seed:<id>`) is stored.
+
+**Choice and limits.** The choice lives in the `rando-theme` cookie (`apps/web/src/theme/prefs.ts`), which the root layout reads so the first paint is already themed. Everyone can preview every theme. A user keeps `FREE_THEME_LIMIT` (2) or `PAID_THEME_LIMIT` (5) saved themes; the default and the in-season pack never use a slot. Syncing the choice to the account is tracked in #670.
+
 ### Avatars
 
 Five variants: photo (uploaded to Vercel Blob), gravatar (resolve email → md5 hash → URL), monogram (computed from name initials + deterministic shade), emoji (single grapheme), random-design (paid; generative seeded by user_id). Stored as `(avatar_kind, avatar_value)` — value semantics depend on kind.
