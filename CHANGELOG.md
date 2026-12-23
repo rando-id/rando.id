@@ -1,3 +1,9 @@
+## [0.11.0](https://github.com/rando-id/rando.id/compare/v0.10.4...v0.11.0) (2026-12-23)
+
+### Features
+
+* **cli:** ask Clerk for a one-hour token from rando create token ([#697](https://github.com/rando-id/rando.id/issues/697)) ([6923f5b](https://github.com/rando-id/rando.id/commit/6923f5b9062408b28ac99a0a0912c2a0e7aa46ac)), references [#63](https://github.com/rando-id/rando.id/issues/63) [#687](https://github.com/rando-id/rando.id/issues/687)
+
 ## [0.10.4](https://github.com/rando-id/rando.id/compare/v0.10.3...v0.10.4) (2026-12-23)
 
 ### Bug Fixes
