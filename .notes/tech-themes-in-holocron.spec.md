@@ -64,18 +64,20 @@ Each layer is a Holocron release followed by a Rando PR, so a layer cannot merge
   people's choice. The move must keep every id; a test pins the id list.
 - **Version lockstep.** Rando pins Holocron through the workspace catalog, so each layer needs the Holocron release
   first. The stack can be built locally against a linked checkout, but it cannot merge until the release is out.
-- **Scope in Holocron.** `design-tokens` forbids a UI library, so the picker cannot live there; it needs a component
-  package (see Open).
+- **Scope in Holocron.** `design-tokens` forbids a UI library, so the picker cannot live there; it lives in the new
+  `theme-component` package.
 - **Palette change.** Adding three slots to every pack touches ~45 files; derive them, do not hand-pick.
 
 ## Out of scope
 
 Account sync and the saved-slot rules (they stay in Rando), native and admin pickers, and any payment logic.
 
-## Open
+## Decisions on the open questions
 
-- Which Holocron package hosts the picker and provider: a new `theme-component`, or inside `interaction-component`.
-- Whether the in-season rule (a seasonal pack is free and never uses a slot) is a generic helper
-  (`getActiveSeasonalPacks` plus a `usesSlot`) or stays Rando's.
-- Whether Rando's `everyday` and `holiday` packs live in design-tokens or in a separate `theme-packs` package, so a
-  consumer that wants only the default does not ship 45 palettes.
+- **Picker and provider:** a new `theme-component` package in the components repo. It depends on `design-tokens` for the
+  types and packs, and holds no pack data of its own.
+- **In-season rule:** stays in Rando. "A seasonal pack is free and never uses a slot" is a pricing rule, so `usesSlot`
+  and the limits are Rando's. Holocron only exposes `getActiveSeasonalPacks` (which packs are in their window).
+- **Packs:** one package, `design-tokens`, with separate exports (the default theme from the root, the packs from a
+  `/packs` subpath), so a consumer that wants only the default does not import 45 palettes. If that proves awkward, the
+  packs split into their own `theme-packs` package later without changing the ids.
