@@ -108,7 +108,8 @@ export class ClerkCliAdapter implements ClerkProvider {
 		const user = users[0];
 		if (!user) throw new NotFoundError("clerk user", email);
 		const session = await this.api<{ id: string }>("POST", "/sessions", { user_id: user.id });
-		const minted = await this.api<{ jwt?: string }>("POST", `/sessions/${session.id}/tokens`);
+		// An empty JSON body: Clerk refuses a POST with none ("Content-Type is unsupported").
+		const minted = await this.api<{ jwt?: string }>("POST", `/sessions/${session.id}/tokens`, {});
 		if (!minted.jwt) {
 			throw new ProviderApiError("clerk", 500, "no jwt returned from the session token endpoint");
 		}
@@ -172,6 +173,7 @@ export class ClerkCliAdapter implements ClerkProvider {
 		} catch {
 			// Not JSON — keep the raw output.
 		}
-		return new ProviderApiError("clerk", 0, `${operation} failed`, detail);
+		// `body` is what the CLI prints under the error, so it carries Clerk's reason; the message names the operation too.
+		return new ProviderApiError("clerk", 0, detail, `${operation} failed: ${detail}`);
 	}
 }
