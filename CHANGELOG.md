@@ -1,3 +1,9 @@
+## [0.11.1](https://github.com/rando-id/rando.id/compare/v0.11.0...v0.11.1) (2026-12-23)
+
+### Bug Fixes
+
+* **api:** make the Bruno base URL override apply in the app and skip unfilled secrets ([#698](https://github.com/rando-id/rando.id/issues/698)) ([4c7c0b9](https://github.com/rando-id/rando.id/commit/4c7c0b9d44537cecc5bca3333e73671ed423b4f9)), references [#687](https://github.com/rando-id/rando.id/issues/687)
+
 ## [0.11.0](https://github.com/rando-id/rando.id/compare/v0.10.4...v0.11.0) (2026-12-23)
 
 ### Features
