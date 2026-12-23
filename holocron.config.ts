@@ -295,7 +295,9 @@ export default defineConfig({
 				// the Rando vault). `--url` points the session at a pull request's own API preview, on these domains only.
 				secretRefs: { vercelBypass: "VERCEL_AUTOMATION_BYPASS_SECRET" },
 				secretCommands: {
-					authToken: { command: ["rando", "create", "token"], env: ["CLERK_SECRET_KEY"] },
+					// By path: there is no `rando` on the PATH inside the repository (it is the root script `pnpm rando`), and a
+					// bare `rando` finds whatever an old global install left behind.
+					authToken: { command: ["node", "cli/bin/rando.mjs", "create", "token"], env: ["CLERK_SECRET_KEY"] },
 				},
 				environmentLayers: { "Rando (preview)": "preview" },
 				baseUrlDomains: ["rando-id.dev", "rando.id"],
