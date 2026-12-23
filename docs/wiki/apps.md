@@ -106,7 +106,7 @@ themes
 
 user_theme_prefs
   user_id, mode ('light' | 'dark' | 'system'),
-  active_theme_id, auto_seasonal (bool, paid)
+  active_theme_id, saved_themes (text[])
 ```
 
 ### Spatial query — "sort by closest"
