@@ -1,7 +1,7 @@
 info:
   name: Partial update of mutable contact fields
   type: http
-  seq: 5
+  seq: 4
 
 http:
   method: PATCH

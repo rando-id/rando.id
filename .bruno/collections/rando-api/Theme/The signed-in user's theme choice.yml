@@ -1,11 +1,11 @@
 info:
-  name: List the user's custom lists
+  name: The signed-in user's theme choice
   type: http
-  seq: 6
+  seq: 1
 
 http:
   method: GET
-  url: "{{baseUrl}}/v1/lists"
+  url: "{{baseUrl}}/v1/me/theme"
   headers:
     - name: Accept
       value: application/json
@@ -16,10 +16,7 @@ runtime:
     - type: after-response
       code: |-
         test('rejects unauthenticated requests', () => {
-          // 404 currently accepted because the ts-rest handler
-          // does not propagate the 401 Response thrown by
-          // requireCurrentUser — see #63. Tighten to [401, 403]
-          // once that's fixed.
+          // 404 accepted like the other protected routes: see #63.
           expect(res.getStatus()).to.be.oneOf([401, 403, 404]);
         });
 
@@ -30,4 +27,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Returns ListItem rows ordered by creation date ASC. memberCount is precomputed.
+docs: "`prefs` is null until the user saves a choice. `limit` is how many themes their tier may keep saved (2 free, 5 pro)."

@@ -1,10 +1,10 @@
 info:
-  name: Rename a list
+  name: Delete a list (cascades to list_members)
   type: http
-  seq: 9
+  seq: 5
 
 http:
-  method: PATCH
+  method: DELETE
   url: "{{baseUrl}}/v1/lists/:id"
   headers:
     - name: Content-Type
@@ -18,10 +18,7 @@ http:
       description: "(Required) "
   body:
     type: json
-    data: |-
-      {
-        "name": "<string>"
-      }
+    data: ""
   auth: inherit
 
 settings:

@@ -1,24 +1,22 @@
 info:
-  name: Delete a list (cascades to list_members)
+  name: Create a new custom list
   type: http
-  seq: 10
+  seq: 2
 
 http:
-  method: DELETE
-  url: "{{baseUrl}}/v1/lists/:id"
+  method: POST
+  url: "{{baseUrl}}/v1/lists"
   headers:
     - name: Content-Type
       value: application/json
     - name: Accept
       value: application/json
-  params:
-    - name: id
-      value: <string>
-      type: path
-      description: "(Required) "
   body:
     type: json
-    data: ""
+    data: |-
+      {
+        "name": "<string>"
+      }
   auth: inherit
 
 settings:
