@@ -42,7 +42,7 @@ export interface ClerkProvider {
 	 * a script can call the API signed in. Only Clerk development instances allow creating a session, and a
 	 * production key is refused before any call.
 	 */
-	createSessionToken(email: string): Promise<{ userId: string; token: string }>;
+	createSessionToken(email: string, expiresInSeconds?: number): Promise<{ userId: string; token: string }>;
 }
 
 export interface ClerkCreateUserInput {
