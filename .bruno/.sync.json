@@ -5,8 +5,8 @@
       "kind": "collection",
       "source": "apps/api/requests/rando-api.collection.json",
       "workspace": "collections/rando-api",
-      "sourceHash": "6685c8f2810dfe87dafeccafd3341c9f3f63d5c47e5586ef08b26761865945f9",
-      "workspaceHash": "ab60200147dff97e972b65cd09aa16be82f70589258e5a5efcdaf5a7c78e5e92"
+      "sourceHash": "4d3211efe91eeb2aec8f87f546492d212a1d6a6f1c0460a40069f760e1778385",
+      "workspaceHash": "82de94ef507a1b334fa9a91a8a80f7fca58c78c5f21715c1e571e4cf4d6c77f5"
     },
     {
       "kind": "environment",
