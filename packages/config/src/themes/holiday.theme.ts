@@ -170,6 +170,7 @@ export const LUNAR_NEW_YEAR_THEME: ThemePack = {
 	},
 };
 
+// The month's name; the language check reads "Black" as a possible profanity. <!--alex ignore black-->
 export const BLACK_HISTORY_THEME: ThemePack = {
 	id: "black-history",
 	name: "Black History Month",
