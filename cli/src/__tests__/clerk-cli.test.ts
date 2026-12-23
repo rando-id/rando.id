@@ -93,6 +93,16 @@ describe("ClerkCliAdapter", () => {
 		});
 	});
 
+	it("puts Clerk's reason in the error body, which the CLI prints", async () => {
+		const spawn = vi.fn(() => fail('{"errors":[{"message":"nope","long_message":"Content-Type is unsupported"}]}'));
+		const error = await adapter(spawn)
+			.createUser({ email: "a@b.com", password: "x" })
+			.catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ProviderApiError);
+		expect((error as ProviderApiError).body).toBe("Content-Type is unsupported");
+		expect((error as ProviderApiError).message).toBe("POST /users failed: Content-Type is unsupported");
+	});
+
 	it("surfaces the long_message from Clerk error JSON", async () => {
 		const spawn = vi.fn(() => fail('{"errors":[{"message":"oops","long_message":"password too short"}]}'));
 		await expect(adapter(spawn).createUser({ email: "a@b.com", password: "x" })).rejects.toThrow(
@@ -114,6 +124,8 @@ describe("ClerkCliAdapter", () => {
 			expect(calls[1]).toEqual(["api", "-X", "POST", "/sessions"]);
 			expect(spawn.mock.calls[1]?.[1]).toContain('{"user_id":"user_1"}');
 			expect(calls[2]).toEqual(["api", "-X", "POST", "/sessions/sess_1/tokens"]);
+			// The token call sends an empty object: Clerk refuses a POST with no body.
+			expect(spawn.mock.calls[2]?.[1]).toEqual(expect.arrayContaining(["-d", "{}"]));
 		});
 
 		it("refuses a production key before any call", async () => {
