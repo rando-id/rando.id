@@ -12,6 +12,12 @@
       "value": "",
       "enabled": false,
       "type": "secret"
+    },
+    {
+      "key": "vercelBypass",
+      "value": "",
+      "enabled": false,
+      "type": "secret"
     }
   ],
   "_postman_variable_scope": "environment"

@@ -2,7 +2,7 @@ opencollection: 1.0.0
 
 info:
   name: Rando API
-  version: "0.1.1"
+  version: "0.10.0"
 
 request:
   variables:
@@ -11,6 +11,11 @@ request:
   scripts:
     - type: before-request
       code: |-
+        // `holocron open requests --url <api>` puts the API to test in HOLOCRON_BASE_URL (a private file Bruno reads), so a pull
+        // request's own API preview can be tried without editing the environment. Unset, `baseUrl` stays the environment's.
+        const baseUrl = bru.getProcessEnv('HOLOCRON_BASE_URL');
+        if (baseUrl) bru.setVar('baseUrl', baseUrl);
+
         // Vercel Protection Bypass header. Lets CI reach preview deploys
         // that Vercel's Deployment Protection would otherwise 302 to
         // vercel.com/sso-api on every request. The `vercelBypass` env var

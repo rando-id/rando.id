@@ -289,6 +289,16 @@ export default defineConfig({
 					"apps/api/requests/rando-api.environment.preview.json",
 					"apps/api/requests/rando-api.environment.prod.json",
 				],
+				// `holocron open requests` (Holocron #3426): Bruno desktop with the secrets filled in from the layer's vault
+				// Environment. `vercelBypass` is a vault entry; `authToken` is a Clerk session token that lasts about a minute, so
+				// it is minted at launch by `rando create token` (which gets only the Clerk key, and falls back to the test user in
+				// the Rando vault). `--url` points the session at a pull request's own API preview, on these domains only.
+				secretRefs: { vercelBypass: "VERCEL_AUTOMATION_BYPASS_SECRET" },
+				secretCommands: {
+					authToken: { command: ["rando", "create", "token"], env: ["CLERK_SECRET_KEY"] },
+				},
+				environmentLayers: { "Rando (preview)": "preview" },
+				baseUrlDomains: ["rando-id.dev", "rando.id"],
 			},
 		],
 	},

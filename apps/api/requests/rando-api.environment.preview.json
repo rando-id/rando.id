@@ -10,7 +10,13 @@
     {
       "key": "authToken",
       "value": "",
-      "enabled": false,
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "vercelBypass",
+      "value": "",
+      "enabled": true,
       "type": "secret"
     }
   ],
