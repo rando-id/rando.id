@@ -187,8 +187,15 @@ BASE_URL=https://api.preview.rando-id.dev API_ENV="Rando (preview)" pnpm api:tes
 # Inject 1Password secrets (when authed tests land):
 op run --env-file=apps/api/requests/.op.env -- pnpm api:test
 
-# Signed-in requests need a Clerk session token in `authToken`. As an admin, sign in to the admin app and
-# open /me/token: it returns { token, expiresAt } for you (the token lasts about a minute).
+# Try the API in Bruno desktop, signed in, with the secrets filled in from the `preview` 1Password Environment:
+# `authToken` is minted at launch by `rando create token` (the test user in the Rando vault), `vercelBypass` is
+# the Vercel protection bypass. `--url` points the session at a pull request's own API preview (its
+# `deploy-preview-api` label), `<branch-slug>-api.rando-id.dev`; leave it out for the preview of `main`.
+# 1Password asks you to approve the first read.
+pnpm exec holocron open requests --environment preview --url https://<branch-slug>-api.rando-id.dev
+pnpm exec holocron open requests --dry-run --environment preview    # what it would fill, reads nothing
+
+# Without Bruno, an admin can also sign in to the admin app and open /me/token for a token (about a minute).
 
 # After editing the request files, regenerate the workspace; after
 # editing in Bruno, the same command writes the change back to the

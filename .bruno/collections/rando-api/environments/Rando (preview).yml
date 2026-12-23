@@ -2,6 +2,7 @@ name: Rando (preview)
 variables:
   - name: baseUrl
     value: https://api.preview.rando-id.dev
-  - secret: true
-    name: authToken
-    disabled: true
+  - name: authToken
+    value: "{{process.env.PREVIEW_AUTH_TOKEN}}"
+  - name: vercelBypass
+    value: "{{process.env.PREVIEW_VERCEL_AUTOMATION_BYPASS_SECRET}}"

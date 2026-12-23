@@ -5,3 +5,6 @@ variables:
   - secret: true
     name: authToken
     disabled: true
+  - secret: true
+    name: vercelBypass
+    disabled: true
