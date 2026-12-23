@@ -1,3 +1,22 @@
+## [0.13.0](https://github.com/rando-id/rando.id/compare/v0.12.0...v0.13.0) (2026-12-23)
+
+### Features
+
+* **api:** create the users row on the first authenticated request ([#710](https://github.com/rando-id/rando.id/issues/710)) ([a24b734](https://github.com/rando-id/rando.id/commit/a24b734ace723a088601757bc5ba005b8a353f70)), closes [#701](https://github.com/rando-id/rando.id/issues/701)
+
+### Bug Fixes
+
+* **web:** avoid a light-to-dark flash when the theme mode is system ([#711](https://github.com/rando-id/rando.id/issues/711)) ([4e53511](https://github.com/rando-id/rando.id/commit/4e53511359dc7250dd97b8438dc5d44c03b234fc)), closes [#704](https://github.com/rando-id/rando.id/issues/704)
+
+### Documentation
+
+* **db:** spec for a scrubbed parent of the preview databases ([#709](https://github.com/rando-id/rando.id/issues/709)) ([7943a36](https://github.com/rando-id/rando.id/commit/7943a3689fc4d79419119172374d55f1489ce0c5)), references [#702](https://github.com/rando-id/rando.id/issues/702)
+
+### Chores
+
+* **api:** group the Bruno requests into folders ([#700](https://github.com/rando-id/rando.id/issues/700)) ([379e030](https://github.com/rando-id/rando.id/commit/379e030c96fcfe5fab671d25e2ec633d803d586f)), closes [#699](https://github.com/rando-id/rando.id/issues/699)
+* **db:** drop the unused auto_seasonal column ([#712](https://github.com/rando-id/rando.id/issues/712)) ([03b2252](https://github.com/rando-id/rando.id/commit/03b2252777a50f072660c2b632c8946c1e35df51)), closes [#705](https://github.com/rando-id/rando.id/issues/705)
+
 ## [0.12.0](https://github.com/rando-id/rando.id/compare/v0.11.1...v0.12.0) (2026-12-23)
 
 ### Features
