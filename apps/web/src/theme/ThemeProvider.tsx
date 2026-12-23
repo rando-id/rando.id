@@ -19,6 +19,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { Theme, YStack } from "tamagui";
 
 import { useApiClient } from "../lib/client-api";
+import { PENDING_ATTR, type Scheme, SCHEME_COOKIE } from "./systemScheme";
 
 type ThemeContextValue = {
 	prefs: ThemePrefs;
@@ -47,18 +48,30 @@ function writeCookie(prefs: ThemePrefs): void {
 	document.cookie = `${THEME_COOKIE}=${serializePrefs(prefs)}; path=/; max-age=${ONE_YEAR}; SameSite=Lax`;
 }
 
-function useSystemDark(enabled: boolean): boolean {
-	const [dark, setDark] = useState(false);
+function useSystemDark(enabled: boolean, hint: Scheme | undefined): boolean {
+	const [dark, setDark] = useState(hint === "dark");
+	const [resolved, setResolved] = useState(false);
 	useEffect(() => {
 		if (!enabled) {
 			return;
 		}
 		const query = window.matchMedia("(prefers-color-scheme: dark)");
-		const update = () => setDark(query.matches);
+		const update = () => {
+			setDark(query.matches);
+			// Remember the scheme so the server can render it on the next visit.
+			document.cookie = `${SCHEME_COOKIE}=${query.matches ? "dark" : "light"}; path=/; max-age=${ONE_YEAR}; SameSite=Lax`;
+			setResolved(true);
+		};
 		update();
 		query.addEventListener("change", update);
 		return () => query.removeEventListener("change", update);
 	}, [enabled]);
+	// Runs after the commit that carries the resolved scheme, so the page is revealed already themed.
+	useEffect(() => {
+		if (resolved) {
+			document.documentElement.removeAttribute(PENDING_ATTR);
+		}
+	}, [resolved]);
 	return dark;
 }
 
@@ -128,11 +141,20 @@ function useAccountSync(
  * Applies the person's chosen theme to everything below it. A registered pack is a Tamagui theme (`light_<id>`);
  * a shuffled one is the default theme with the generated palette laid on as CSS variables.
  */
-export function AppThemeProvider({ initialPrefs, children }: { initialPrefs: ThemePrefs; children: ReactNode }) {
+export function AppThemeProvider({
+	initialPrefs,
+	systemHint,
+	children,
+}: {
+	initialPrefs: ThemePrefs;
+	/** The scheme this browser last resolved for `system` mode (from a cookie): what the server renders with. */
+	systemHint?: Scheme;
+	children: ReactNode;
+}) {
 	const { isSignedIn } = useAuth();
 	const [prefs, setPrefs] = useState(initialPrefs);
 	const prefsRef = useRef(initialPrefs);
-	const systemDark = useSystemDark(prefs.mode === "system");
+	const systemDark = useSystemDark(prefs.mode === "system", systemHint);
 
 	const apply = useCallback((next: ThemePrefs) => {
 		prefsRef.current = next;
