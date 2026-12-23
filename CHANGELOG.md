@@ -1,3 +1,9 @@
+## [0.10.2](https://github.com/rando-id/rando.id/compare/v0.10.1...v0.10.2) (2026-12-23)
+
+### Bug Fixes
+
+* **cli:** read the test user from the Holocron CI Test User login ([#694](https://github.com/rando-id/rando.id/issues/694)) ([e0848a7](https://github.com/rando-id/rando.id/commit/e0848a7736c4f6343aa2a126a44d669a63d1fd8c)), references [#687](https://github.com/rando-id/rando.id/issues/687)
+
 ## [0.10.1](https://github.com/rando-id/rando.id/compare/v0.10.0...v0.10.1) (2026-12-23)
 
 ### Bug Fixes
