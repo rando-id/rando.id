@@ -1,3 +1,9 @@
+## [0.14.0](https://github.com/rando-id/rando.id/compare/v0.13.0...v0.14.0) (2026-12-23)
+
+### Features
+
+* **config:** add holiday and everyday theme packs ([#713](https://github.com/rando-id/rando.id/issues/713)) ([fc5d732](https://github.com/rando-id/rando.id/commit/fc5d73258de9046636d42f130ed5ed7abe53a24b)), closes [#707](https://github.com/rando-id/rando.id/issues/707)
+
 ## [0.13.0](https://github.com/rando-id/rando.id/compare/v0.12.0...v0.13.0) (2026-12-23)
 
 ### Features
