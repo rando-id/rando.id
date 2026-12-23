@@ -1,3 +1,13 @@
+## [0.10.1](https://github.com/rando-id/rando.id/compare/v0.10.0...v0.10.1) (2026-12-23)
+
+### Bug Fixes
+
+* **api:** run rando create token by path in holocron open requests ([#693](https://github.com/rando-id/rando.id/issues/693)) ([59086ae](https://github.com/rando-id/rando.id/commit/59086ae7273c120e6f4a05a169d405f5ea410282)), references [#63](https://github.com/rando-id/rando.id/issues/63) [#687](https://github.com/rando-id/rando.id/issues/687)
+
+### CI
+
+* **api:** open the Bruno workspace with secrets and a PR's API preview ([#692](https://github.com/rando-id/rando.id/issues/692)) ([f1e14d6](https://github.com/rando-id/rando.id/commit/f1e14d6d605cf7e737b9a7f992490ec03129e1e3)), references [#3426](https://github.com/rando-id/rando.id/issues/3426) [#687](https://github.com/rando-id/rando.id/issues/687)
+
 ## [0.10.0](https://github.com/rando-id/rando.id/compare/v0.9.0...v0.10.0) (2026-12-23)
 
 ### Features
