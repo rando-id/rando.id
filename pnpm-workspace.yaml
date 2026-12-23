@@ -93,23 +93,23 @@ catalogs:
   # Holocron — the CLI and the plugins `holocron.config.ts` names. They publish
   # in lockstep, so bump them together. 6.5.0 adds the `deployment` option `project`.
   holocron:
-    "@theholocron/astromech": ^6.29.3
+    "@theholocron/astromech": ^6.31.0
     # The Clerk plugin peers on an older client, so a lockfile can keep one without `signInTokens`: the sign-in ticket `holocron screenshot` signs in with is in 2.18.0.
     "@theholocron/clerk-client": ^2.18.0
-    "@theholocron/cli": ^6.29.3
-    "@theholocron/holocron-plugin-1password": ^6.29.3
-    "@theholocron/holocron-plugin-bruno": ^6.29.3
-    "@theholocron/holocron-plugin-clerk": ^6.29.3
-    "@theholocron/holocron-plugin-cloudflare": ^6.29.3
-    "@theholocron/holocron-plugin-codecov": ^6.29.3
-    "@theholocron/holocron-plugin-github": ^6.29.3
-    "@theholocron/holocron-plugin-neon": ^6.29.3
-    "@theholocron/holocron-plugin-vercel": ^6.29.3
+    "@theholocron/cli": ^6.31.0
+    "@theholocron/holocron-plugin-1password": ^6.31.0
+    "@theholocron/holocron-plugin-bruno": ^6.31.0
+    "@theholocron/holocron-plugin-clerk": ^6.31.0
+    "@theholocron/holocron-plugin-cloudflare": ^6.31.0
+    "@theholocron/holocron-plugin-codecov": ^6.31.0
+    "@theholocron/holocron-plugin-github": ^6.31.0
+    "@theholocron/holocron-plugin-neon": ^6.31.0
+    "@theholocron/holocron-plugin-vercel": ^6.31.0
     "@theholocron/lint-staged-config": ^9.2.2
     "@theholocron/prettier-config": ^9.2.2
     "@theholocron/semantic-release-config": ^9.2.2
     # The Vercel plugin peers on `^2.14.0`, so a lockfile can keep an old client: `domains.update` (branch-assigned hosts) is in 2.12.0, and `aliases.get` (the check that a deploy's domain moved) in 2.16.0.
-    "@theholocron/vercel-client": ^2.18.1
+    "@theholocron/vercel-client": ^2.19.0
 
   # The release (semantic-release on main, like Holocron): the ranges @theholocron/semantic-release-config peers on.
   release:
