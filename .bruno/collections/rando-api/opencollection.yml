@@ -2,7 +2,7 @@ opencollection: 1.0.0
 
 info:
   name: Rando API
-  version: "0.10.0"
+  version: "0.10.3"
 
 request:
   variables:
@@ -26,6 +26,14 @@ request:
         const bypass = bru.getEnvVar('vercelBypass') || bru.getVar('vercelBypass') || '';
         if (bypass) {
           req.setHeader('x-vercel-protection-bypass', bypass);
+        }
+
+        // A Clerk session token for the signed-in requests: `authToken` is filled by `holocron open requests` (minted by
+        // `rando create token`) or by `--env-var authToken=...`. The requests say `auth: inherit` and the collection has
+        // none, so the header is set here, and only when there is a token: an empty bearer is not sent in CI.
+        const token = bru.getEnvVar('authToken') || bru.getVar('authToken') || '';
+        if (token) {
+          req.setHeader('Authorization', 'Bearer ' + token);
         }
 
 docs:

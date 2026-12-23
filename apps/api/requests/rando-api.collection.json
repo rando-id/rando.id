@@ -20,6 +20,14 @@
           "const bypass = pm.environment.get('vercelBypass') || pm.variables.get('vercelBypass') || '';",
           "if (bypass) {",
           "  pm.request.headers.upsert({ key: 'x-vercel-protection-bypass', value: bypass });",
+          "}",
+          "",
+          "// A Clerk session token for the signed-in requests: `authToken` is filled by `holocron open requests` (minted by",
+          "// `rando create token`) or by `--env-var authToken=...`. The requests say `auth: inherit` and the collection has",
+          "// none, so the header is set here, and only when there is a token: an empty bearer is not sent in CI.",
+          "const token = pm.environment.get('authToken') || pm.variables.get('authToken') || '';",
+          "if (token) {",
+          "  pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
           "}"
         ]
       }
