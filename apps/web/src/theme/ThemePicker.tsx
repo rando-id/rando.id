@@ -2,7 +2,6 @@
 
 import {
 	canSave,
-	FREE_THEME_LIMIT,
 	inSeasonPacks,
 	isSeedSelection,
 	resolvePack,
@@ -32,8 +31,8 @@ function Swatch({ selection }: { selection: string }) {
 	);
 }
 
-export function ThemePicker({ limit = FREE_THEME_LIMIT, now = new Date() }: { limit?: number; now?: Date }) {
-	const { prefs, setMode, select, shuffle, toggleSave } = useThemePrefs();
+export function ThemePicker({ now = new Date() }: { now?: Date }) {
+	const { prefs, limit, setMode, select, shuffle, toggleSave } = useThemePrefs();
 	const [open, setOpen] = useState(false);
 
 	const inSeason = inSeasonPacks(now);

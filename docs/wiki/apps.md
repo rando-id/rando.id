@@ -169,7 +169,7 @@ Two-layer system: `mode` (light/dark/system, per user) × `theme` (palette pack)
 
 **Shuffle.** `generateThemePack(seed)` builds a pack from a seed, with the same contrast guarantee. It is not registered, so the web app applies it as CSS variables (`themeCssVars`) on the root surface; only the seed (`seed:<id>`) is stored.
 
-**Choice and limits.** The choice lives in the `rando-theme` cookie (`apps/web/src/theme/prefs.ts`), which the root layout reads so the first paint is already themed. Everyone can preview every theme. A user keeps `FREE_THEME_LIMIT` (2) or `PAID_THEME_LIMIT` (5) saved themes; the default and the in-season pack never use a slot. Syncing the choice to the account is tracked in #670.
+**Choice and limits.** The choice lives in the `rando-theme` cookie (`apps/web/src/theme/prefs.ts`), which the root layout reads so the first paint is already themed. Everyone can preview every theme. A user keeps `FREE_THEME_LIMIT` (2) or `PAID_THEME_LIMIT` (5) saved themes; the default and the in-season pack never use a slot. Signed in, the account is the source of truth: `GET`/`PUT /v1/me/theme` (stored in `user_theme_prefs`) is read once on load, every later change is sent to it in order, and the cookie is rewritten from it. The API checks theme ids and the limit with the same `@rando/config` rules as the picker, using the user's `subscription_tier` (`free` 2, `pro` 5), and the web app takes its limit from the response. If the API is unreachable the cookie keeps working.
 
 ### Avatars
 

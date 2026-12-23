@@ -1,6 +1,9 @@
 "use client";
 
+import { useAuth } from "@clerk/nextjs";
+import { getThemePrefs, putThemePrefs } from "@rando/api-client";
 import {
+	FREE_THEME_LIMIT,
 	isSeedSelection,
 	randomSeed,
 	resolvePack,
@@ -12,11 +15,15 @@ import {
 	toggleSaved,
 } from "@rando/config/themes";
 import { themeCssVars } from "@rando/ui";
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Theme, YStack } from "tamagui";
+
+import { useApiClient } from "../lib/client-api";
 
 type ThemeContextValue = {
 	prefs: ThemePrefs;
+	/** How many themes this account may keep saved (from the API once signed in; the free limit until then). */
+	limit: number;
 	setMode: (mode: ThemeMode) => void;
 	select: (selection: string) => void;
 	/** Picks a new random theme from a fresh seed. */
@@ -56,30 +63,103 @@ function useSystemDark(enabled: boolean): boolean {
 }
 
 /**
+ * Keeps the account's copy of the choice in step with this browser's. The cookie is the fast path (the server renders
+ * from it); once signed in, the account is the source of truth: it is read once, and every change after that is sent
+ * to it, one request at a time and in order. Nothing here may break the UI, so failures are swallowed and the cookie
+ * keeps working.
+ */
+function useAccountSync(
+	isSignedIn: boolean | undefined,
+	prefsRef: { current: ThemePrefs },
+	apply: (prefs: ThemePrefs) => void
+) {
+	const client = useApiClient();
+	const clientRef = useRef(client);
+	clientRef.current = client;
+	const [limit, setLimit] = useState(FREE_THEME_LIMIT);
+	const synced = useRef(false);
+	const dirty = useRef(false);
+	const queue = useRef<Promise<unknown>>(Promise.resolve());
+
+	useEffect(() => {
+		if (!isSignedIn) {
+			synced.current = false;
+			return;
+		}
+		let cancelled = false;
+		void (async () => {
+			try {
+				const res = await getThemePrefs(clientRef.current);
+				if (cancelled) {
+					return;
+				}
+				setLimit(res.limit);
+				if (res.prefs && !dirty.current) {
+					apply(res.prefs);
+				} else {
+					// A new account, or a change made before the first answer arrived: this browser's choice wins.
+					await putThemePrefs(clientRef.current, prefsRef.current);
+				}
+				synced.current = true;
+			} catch {
+				// Offline, or the API is down: the cookie still works, and the next load tries again.
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [isSignedIn, apply, prefsRef]);
+
+	const push = useCallback((next: ThemePrefs) => {
+		dirty.current = true;
+		if (!synced.current) {
+			return;
+		}
+		queue.current = queue.current
+			.then(() => putThemePrefs(clientRef.current, next))
+			.then((res) => setLimit(res.limit))
+			.catch(() => {});
+	}, []);
+
+	return { limit, push };
+}
+
+/**
  * Applies the person's chosen theme to everything below it. A registered pack is a Tamagui theme (`light_<id>`);
  * a shuffled one is the default theme with the generated palette laid on as CSS variables.
  */
 export function AppThemeProvider({ initialPrefs, children }: { initialPrefs: ThemePrefs; children: ReactNode }) {
+	const { isSignedIn } = useAuth();
 	const [prefs, setPrefs] = useState(initialPrefs);
+	const prefsRef = useRef(initialPrefs);
 	const systemDark = useSystemDark(prefs.mode === "system");
 
-	const update = useCallback((change: (prev: ThemePrefs) => ThemePrefs) => {
-		setPrefs((prev) => {
-			const next = change(prev);
-			writeCookie(next);
-			return next;
-		});
+	const apply = useCallback((next: ThemePrefs) => {
+		prefsRef.current = next;
+		setPrefs(next);
+		writeCookie(next);
 	}, []);
+	const { limit, push } = useAccountSync(isSignedIn, prefsRef, apply);
+
+	const update = useCallback(
+		(change: (prev: ThemePrefs) => ThemePrefs) => {
+			const next = change(prefsRef.current);
+			apply(next);
+			push(next);
+		},
+		[apply, push]
+	);
 
 	const value = useMemo<ThemeContextValue>(
 		() => ({
 			prefs,
+			limit,
 			setMode: (mode) => update((p) => ({ ...p, mode })),
 			select: (selection) => update((p) => ({ ...p, selection })),
 			shuffle: () => update((p) => ({ ...p, selection: seedSelection(randomSeed()) })),
 			toggleSave: (selection) => update((p) => toggleSaved(p, selection)),
 		}),
-		[prefs, update]
+		[prefs, limit, update]
 	);
 
 	const mode = prefs.mode === "system" ? (systemDark ? "dark" : "light") : prefs.mode;
