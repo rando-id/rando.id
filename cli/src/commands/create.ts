@@ -8,7 +8,7 @@ import { MissingConfigError } from "../domain/errors";
 import type { Io } from "../output";
 
 // The test user's login in the Rando vault; its `username` field is the email. Read last, after the argument and the env var.
-const TEST_USER_OP_REFERENCE = "op://Rando/Clerk Test Account/username";
+const TEST_USER_OP_REFERENCE = "op://Rando/Holocron CI Test User/username";
 
 export function createCommand(adapters: Adapters, io: Io): Command {
 	const create = new Command("create").description("Make something new");
@@ -41,7 +41,7 @@ export function createCommand(adapters: Adapters, io: Io): Command {
 		)
 		.argument(
 			"[email]",
-			"The user's email. Default: $RANDO_TEST_USER_EMAIL, else the Clerk Test Account login in the Rando 1Password vault."
+			"The user's email. Default: $RANDO_TEST_USER_EMAIL, else the Holocron CI Test User login in the Rando 1Password vault."
 		)
 		.action(async (email: string | undefined) => {
 			const address =
@@ -49,7 +49,7 @@ export function createCommand(adapters: Adapters, io: Io): Command {
 			if (!address) {
 				throw new MissingConfigError(
 					"RANDO_TEST_USER_EMAIL",
-					"clerk token (pass the email, set it, or sign in to 1Password for op://Rando/Clerk Test Account)"
+					"clerk token (pass the email, set it, or sign in to 1Password for op://Rando/Holocron CI Test User)"
 				);
 			}
 			const { token } = await adapters.clerk().createSessionToken(address);
