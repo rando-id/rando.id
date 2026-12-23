@@ -15,6 +15,13 @@
       "when": 1797959342813,
       "tag": "0001_open_grandmaster",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798061156585,
+      "tag": "0002_cloudy_shatterstar",
+      "breakpoints": true
     }
   ]
 }

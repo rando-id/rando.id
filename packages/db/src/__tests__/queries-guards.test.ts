@@ -50,7 +50,6 @@ describe("theme prefs queries (stub db)", () => {
 		userId: "u1",
 		mode: "dark",
 		activeThemeId: "halloween",
-		autoSeasonal: false,
 		savedThemes: ["valentines"],
 	};
 
