@@ -11,6 +11,7 @@ vi.mock("@rando/api-client", () => api);
 vi.mock("../../lib/client-api", () => ({ useApiClient: () => ({}) }));
 
 import { renderWithTamagui } from "../../test/render";
+import { PENDING_ATTR, SCHEME_COOKIE } from "../systemScheme";
 import { AppThemeProvider, useThemePrefs } from "../ThemeProvider";
 
 function Probe() {
@@ -97,6 +98,37 @@ describe("AppThemeProvider", () => {
 		query.matches = false;
 		act(() => listener());
 		expect(screen.getByTestId("bg")).toHaveTextContent("#F7F5F0");
+	});
+});
+
+describe("system mode first paint", () => {
+	const stubScheme = (dark: boolean) =>
+		vi.stubGlobal(
+			"matchMedia",
+			vi.fn(() => ({ matches: dark, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+		);
+	afterEach(() => {
+		document.cookie = `${SCHEME_COOKIE}=; max-age=0; path=/`;
+		document.documentElement.removeAttribute(PENDING_ATTR);
+	});
+
+	it("renders the hinted scheme on the first render", () => {
+		stubScheme(true);
+		renderWithTamagui(
+			<AppThemeProvider initialPrefs={{ ...DEFAULT_PREFS, mode: "system" }} systemHint="dark">
+				<Probe />
+			</AppThemeProvider>
+		);
+		expect(screen.getByTestId("bg")).toHaveTextContent("#1A1D1C");
+	});
+
+	it("remembers the resolved scheme in a cookie and reveals the page", async () => {
+		stubScheme(true);
+		document.documentElement.setAttribute(PENDING_ATTR, "");
+		mount({ ...DEFAULT_PREFS, mode: "system" });
+		await waitFor(() => expect(document.documentElement.hasAttribute(PENDING_ATTR)).toBe(false));
+		expect(document.cookie).toContain(`${SCHEME_COOKIE}=dark`);
+		expect(screen.getByTestId("bg")).toHaveTextContent("#1A1D1C");
 	});
 });
 
