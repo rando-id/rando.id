@@ -34,7 +34,6 @@ const config: KnipConfig = {
 		"apps/api": nextApp(["@rando/config", "@rando/observability"]),
 		"apps/web": nextApp([
 			"@rando/auth",
-			"@rando/config",
 			"@rando/maps",
 			"@rando/observability",
 			"@tamagui/config",
