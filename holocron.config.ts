@@ -127,6 +127,9 @@ export default defineConfig({
 				project: "rando-web",
 				app: "web",
 				label: "deploy-preview",
+				// With `deploy-preview-api` too, the build calls the PR's own API preview instead of the preview of `main` (Holocron #3420).
+				"api-label": "deploy-preview-api",
+				"api-url-env": "NEXT_PUBLIC_RANDO_API_URL",
 				environment: "pr-preview",
 			},
 		},
@@ -139,6 +142,8 @@ export default defineConfig({
 				project: "rando-admin",
 				app: "admin",
 				label: "deploy-preview",
+				"api-label": "deploy-preview-api",
+				"api-url-env": "NEXT_PUBLIC_RANDO_API_URL",
 				environment: "pr-preview",
 			},
 		},

@@ -10,9 +10,11 @@ import { z } from "zod";
 
 import { ClerkCliAdapter } from "./adapters/clerk-cli";
 import { NeonDbProvider } from "./adapters/neon";
+import { OpCliReader } from "./adapters/op";
 import type { ClerkProvider } from "./domain/clerk";
 import type { DbProvider } from "./domain/db";
 import { MissingConfigError } from "./domain/errors";
+import type { SecretReader } from "./domain/secrets";
 
 const NeonEnv = z.object({
 	NEON_API_KEY: z.string().min(1),
@@ -25,6 +27,7 @@ const ClerkEnv = z.object({
 export interface Adapters {
 	db(): DbProvider;
 	clerk(): ClerkProvider;
+	secrets(): SecretReader;
 }
 
 /**
@@ -38,6 +41,7 @@ export function createAdapters(env: NodeJS.ProcessEnv = process.env): Adapters {
 			if (!parsed.success) throw missingVar(parsed.error, "neon");
 			return new NeonDbProvider({ apiKey: parsed.data.NEON_API_KEY });
 		},
+		secrets: () => new OpCliReader(),
 		clerk: () => {
 			const parsed = ClerkEnv.safeParse(env);
 			if (!parsed.success) throw missingVar(parsed.error, "clerk");

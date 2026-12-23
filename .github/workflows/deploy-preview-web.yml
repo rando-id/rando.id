@@ -55,7 +55,8 @@ jobs:
       ${{ github.event.action != 'closed' && (
         ('deploy-preview' == '' && github.event.action != 'labeled') ||
         ('deploy-preview' != '' && contains(github.event.pull_request.labels.*.name, 'deploy-preview') &&
-          (github.event.action != 'labeled' || github.event.label.name == 'deploy-preview'))
+          (github.event.action != 'labeled' || github.event.label.name == 'deploy-preview' ||
+            ('deploy-preview-api' != '' && 'NEXT_PUBLIC_RANDO_API_URL' != '' && github.event.label.name == 'deploy-preview-api')))
       ) }}
     runs-on: ubuntu-latest
     # Setup/build/stage, plus the deploy capability's own
@@ -200,6 +201,11 @@ jobs:
           # The pull request's head branch, for an app whose `deployment` option `previewDomain` gives each branch its own
           # address (the host is assigned to this branch). Passed in the environment, never put into a command line.
           HOLOCRON_PREVIEW_BRANCH: ${{ github.event.pull_request.head.ref }}
+          # The pull request's own API preview (#3420). The variable to set is named whenever `api-url-env` is; the API app
+          # only while the pull request carries `api-label`, so a deploy without the label removes the branch's value
+          # again. Names only, never the branch: the CLI makes the host from HOLOCRON_PREVIEW_BRANCH above.
+          HOLOCRON_PREVIEW_API_ENV: ${{ 'deploy-preview-api' != '' && 'NEXT_PUBLIC_RANDO_API_URL' || '' }}
+          HOLOCRON_PREVIEW_API_APP: ${{ 'deploy-preview-api' != '' && 'NEXT_PUBLIC_RANDO_API_URL' != '' && contains(github.event.pull_request.labels.*.name, 'deploy-preview-api') && 'api' || '' }}
           # The `dns` provider's token, for an app whose `previewDomain` gives each branch its own host (the record is made
           # here and removed on close). Scope it to DNS edit on the preview zone only, never the production zone: this
           # step runs the pull request's build scripts, the same exposure class as VERCEL_TOKEN. With none, the host's
@@ -437,7 +443,7 @@ jobs:
         uses: theholocron/holocron/ci/actions/holocron@ci-v1
         with:
           command: deploy cleanup-preview ${{ github.event.pull_request.number }}
-          args: --cwd=apps/web --project=rando-web --repo=${{ github.repository }} --closed --yes ${{ 'web' != '' && format('--app={0}', 'web') || '' }}
+          args: --cwd=apps/web --project=rando-web --repo=${{ github.repository }} --closed --yes ${{ 'web' != '' && format('--app={0}', 'web') || '' }} ${{ 'deploy-preview-api' != '' && 'NEXT_PUBLIC_RANDO_API_URL' != '' && format('--api-env={0}', 'NEXT_PUBLIC_RANDO_API_URL') || '' }}
 
       - name: Mark the PR's GitHub deployments inactive
         # Only after the previews are confirmed deleted (or there were none): a deployment whose preview is still live
