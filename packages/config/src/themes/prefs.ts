@@ -4,6 +4,7 @@ import {
 	FREE_THEME_LIMIT,
 	getActiveSeasonalPacks,
 	getThemePack,
+	PAID_THEME_LIMIT,
 	THEME_PACKS,
 	type ThemeMode,
 	type ThemePack,
@@ -46,19 +47,26 @@ export function resolvePack(selection: string): ThemePack {
 	return getThemePack(THEME_PACKS, selection) ?? (getThemePack(THEME_PACKS, DEFAULT_THEME.id) as ThemePack);
 }
 
+/** Validates an unknown value into prefs. Tolerant: wrong types or unknown ids fall back to defaults. */
+export function normalizePrefs(data: unknown): ThemePrefs {
+	const obj = (typeof data === "object" && data !== null ? data : {}) as Record<string, unknown>;
+	return {
+		mode: MODES.includes(obj.mode as ThemeMode) ? (obj.mode as ThemeMode) : DEFAULT_PREFS.mode,
+		selection: isValidSelection(obj.selection) ? obj.selection : DEFAULT_PREFS.selection,
+		// Each theme once, in the order given: two copies would take two saved slots.
+		saved: Array.isArray(obj.saved) ? [...new Set(obj.saved.filter(isValidSelection))] : [],
+	};
+}
+
 /** Reads the cookie value. Tolerant: bad JSON, wrong types or unknown ids yield defaults, never an error. */
 export function parsePrefs(raw: string | undefined): ThemePrefs {
 	if (!raw) {
 		return DEFAULT_PREFS;
 	}
 	try {
-		const data: unknown = JSON.parse(decodeURIComponent(raw));
-		const obj = (typeof data === "object" && data !== null ? data : {}) as Record<string, unknown>;
-		return {
-			mode: MODES.includes(obj.m as ThemeMode) ? (obj.m as ThemeMode) : DEFAULT_PREFS.mode,
-			selection: isValidSelection(obj.s) ? obj.s : DEFAULT_PREFS.selection,
-			saved: Array.isArray(obj.v) ? obj.v.filter(isValidSelection) : [],
-		};
+		const data = JSON.parse(decodeURIComponent(raw)) as Record<string, unknown> | null;
+		// The cookie keeps short keys to stay small.
+		return normalizePrefs(data && { mode: data.m, selection: data.s, saved: data.v });
 	} catch {
 		return DEFAULT_PREFS;
 	}
@@ -84,6 +92,23 @@ export function slotsUsed(prefs: ThemePrefs, now: Date): number {
 
 export function canSave(prefs: ThemePrefs, now: Date, limit: number = FREE_THEME_LIMIT): boolean {
 	return !prefs.saved.includes(prefs.selection) && (!usesSlot(prefs.selection, now) || slotsUsed(prefs, now) < limit);
+}
+
+/** How many themes a tier may keep saved. `pro` is the paid tier (`users.subscription_tier`). */
+export function themeLimit(tier: "free" | "pro"): number {
+	return tier === "pro" ? PAID_THEME_LIMIT : FREE_THEME_LIMIT;
+}
+
+/**
+ * Why `next` can't replace `prev`, or null when it can. The update may not add a saved theme beyond the limit; an
+ * account already over it (an in-season theme ended) can still keep or trim what it has.
+ */
+export function checkPrefsUpdate(prev: ThemePrefs, next: ThemePrefs, limit: number, now: Date): string | null {
+	const added = next.saved.filter((selection) => !prev.saved.includes(selection));
+	if (added.length > 0 && slotsUsed(next, now) > limit) {
+		return `You can keep ${limit} saved themes`;
+	}
+	return null;
 }
 
 export function toggleSaved(prefs: ThemePrefs, selection: string): ThemePrefs {

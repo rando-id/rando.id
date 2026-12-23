@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Db } from "../client";
-import { createContactWithLocation, createList, getContactById } from "../queries";
+import { createContactWithLocation, createList, getContactById, getThemePrefs, saveThemePrefs } from "../queries";
 
 type Stub = { execute: () => Promise<unknown[]>; transaction?: unknown; insert?: unknown };
 
@@ -42,5 +42,48 @@ describe("queries guards (stub db)", () => {
 		const db = asDb({ execute: async () => [] });
 		expect(await getContactById(db, "u1", "c1", null)).toBeNull();
 		expect(await getContactById(db, "u1", "c1", { lat: 1, lng: 2 })).toBeNull();
+	});
+});
+
+describe("theme prefs queries (stub db)", () => {
+	const row = {
+		userId: "u1",
+		mode: "dark",
+		activeThemeId: "halloween",
+		autoSeasonal: false,
+		savedThemes: ["valentines"],
+	};
+
+	it("getThemePrefs maps the stored row, and returns null when there is none", async () => {
+		const select = (rows: unknown[]) => () => ({ from: () => ({ where: () => ({ limit: async () => rows }) }) });
+		expect(await getThemePrefs(asDb({ select: select([row]) }), "u1")).toEqual({
+			mode: "dark",
+			selection: "halloween",
+			saved: ["valentines"],
+		});
+		expect(await getThemePrefs(asDb({ select: select([]) }), "u1")).toBeNull();
+	});
+
+	it("saveThemePrefs upserts on the user id", async () => {
+		let inserted: unknown;
+		let conflict: unknown;
+		const db = asDb({
+			insert: () => ({
+				values: (v: unknown) => {
+					inserted = v;
+					return { onConflictDoUpdate: async (c: unknown) => void (conflict = c) };
+				},
+			}),
+		});
+		await saveThemePrefs(db, "u1", { mode: "dark", selection: "halloween", saved: ["valentines"] });
+		expect(inserted).toEqual({
+			userId: "u1",
+			mode: "dark",
+			activeThemeId: "halloween",
+			savedThemes: ["valentines"],
+		});
+		expect(conflict).toMatchObject({
+			set: { mode: "dark", activeThemeId: "halloween", savedThemes: ["valentines"] },
+		});
 	});
 });

@@ -8,6 +8,13 @@
       "when": 1780466264783,
       "tag": "0000_perfect_nemesis",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797959342813,
+      "tag": "0001_open_grandmaster",
+      "breakpoints": true
     }
   ]
 }

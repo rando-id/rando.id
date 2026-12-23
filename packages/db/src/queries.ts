@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 
 import type { Db } from "./client";
-import { contacts, interactions, lists, locations } from "./schema";
+import { contacts, interactions, lists, locations, userThemePrefs } from "./schema";
 
 /** How close (meters) a new pin has to be to an existing location to reuse it. */
 const LOCATION_DEDUP_RADIUS_M = 50;
@@ -474,4 +474,26 @@ export async function removeListMember(db: Db, userId: string, listId: string, c
 		RETURNING list_id
 	`);
 	return (result as unknown as Array<{ list_id: string }>).length;
+}
+
+export interface ThemePrefsRow {
+	mode: string;
+	selection: string;
+	saved: string[];
+}
+
+/** The person's stored theme choice, or null when they have never saved one. */
+export async function getThemePrefs(db: Db, userId: string): Promise<ThemePrefsRow | null> {
+	const rows = await db.select().from(userThemePrefs).where(eq(userThemePrefs.userId, userId)).limit(1);
+	const row = rows[0];
+	return row ? { mode: row.mode, selection: row.activeThemeId, saved: row.savedThemes } : null;
+}
+
+/** Insert or replace the person's theme choice. */
+export async function saveThemePrefs(db: Db, userId: string, prefs: ThemePrefsRow): Promise<void> {
+	const values = { mode: prefs.mode, activeThemeId: prefs.selection, savedThemes: prefs.saved };
+	await db
+		.insert(userThemePrefs)
+		.values({ userId, ...values })
+		.onConflictDoUpdate({ target: userThemePrefs.userId, set: values });
 }

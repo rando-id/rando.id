@@ -1,16 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { PAID_THEME_LIMIT } from "../themes";
 import {
 	canSave,
+	checkPrefsUpdate,
 	DEFAULT_PREFS,
+	FREE_THEME_LIMIT,
 	inSeasonPacks,
 	isSeedSelection,
+	normalizePrefs,
+	PAID_THEME_LIMIT,
 	parsePrefs,
 	resolvePack,
 	seedSelection,
 	serializePrefs,
 	slotsUsed,
+	themeLimit,
 	toggleSaved,
 	usesSlot,
 } from "../themes";
@@ -80,5 +84,52 @@ describe("saved slots", () => {
 		const once = toggleSaved(DEFAULT_PREFS, "halloween");
 		expect(once.saved).toEqual(["halloween"]);
 		expect(toggleSaved(once, "halloween").saved).toEqual([]);
+	});
+});
+
+describe("normalizePrefs", () => {
+	it("accepts good values and falls back on anything else", () => {
+		expect(normalizePrefs({ mode: "dark", selection: "halloween", saved: ["valentines"] })).toEqual({
+			mode: "dark",
+			selection: "halloween",
+			saved: ["valentines"],
+		});
+		expect(normalizePrefs(null)).toEqual(DEFAULT_PREFS);
+		expect(normalizePrefs("nope")).toEqual(DEFAULT_PREFS);
+		expect(normalizePrefs({ mode: "neon", selection: 4, saved: "x" })).toEqual(DEFAULT_PREFS);
+	});
+
+	it("keeps each saved theme once, in order, so a repeat cannot take a second slot", () => {
+		const prefs = normalizePrefs({
+			selection: "default",
+			saved: ["halloween", "valentines", "halloween", "bogus"],
+		});
+		expect(prefs.saved).toEqual(["halloween", "valentines"]);
+		expect(slotsUsed(prefs, new Date(2026, 5, 1))).toBe(2);
+	});
+});
+
+describe("themeLimit / checkPrefsUpdate", () => {
+	it("maps the tier to its limit", () => {
+		expect(themeLimit("free")).toBe(FREE_THEME_LIMIT);
+		expect(themeLimit("pro")).toBe(PAID_THEME_LIMIT);
+	});
+
+	it("rejects adding a saved theme past the limit, allows it within", () => {
+		const prev = { ...DEFAULT_PREFS, saved: ["halloween", "valentines"] };
+		const over = { ...prev, saved: [...prev.saved, "seed:a"] };
+		expect(checkPrefsUpdate(prev, over, 2, july)).toMatch(/2 saved themes/);
+		expect(checkPrefsUpdate(prev, over, 5, july)).toBeNull();
+	});
+
+	it("lets an account already over the limit keep or trim what it has", () => {
+		const prev = { ...DEFAULT_PREFS, saved: ["halloween", "valentines", "independence"] };
+		expect(checkPrefsUpdate(prev, prev, 2, december)).toBeNull();
+		expect(checkPrefsUpdate(prev, { ...prev, saved: ["halloween"] }, 2, december)).toBeNull();
+	});
+
+	it("does not count the in-season theme", () => {
+		const prev = { ...DEFAULT_PREFS, saved: ["halloween", "valentines"] };
+		expect(checkPrefsUpdate(prev, { ...prev, saved: [...prev.saved, "winter-holidays"] }, 2, december)).toBeNull();
 	});
 });

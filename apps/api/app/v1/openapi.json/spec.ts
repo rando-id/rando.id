@@ -29,6 +29,9 @@ import {
 	ListWithMembers,
 	PatchContactBody,
 	PatchListBody,
+	ThemeMode,
+	ThemePrefsBody,
+	ThemePrefsResponse,
 } from "@rando/api-client/contract";
 import { generateOpenApi } from "@ts-rest/open-api";
 
@@ -38,6 +41,7 @@ const TAGS = [
 	{ name: "Health", description: "Liveness + identity checks (unauthenticated)." },
 	{ name: "Contacts", description: "Create, read, and update a user’s contacts." },
 	{ name: "Lists", description: "Custom lists of contacts and their members." },
+	{ name: "Account", description: "The signed-in user's own settings, such as their theme." },
 ] as const;
 
 // ─── schemas → components ───────────────────────────────────────────
@@ -66,6 +70,9 @@ const NAMED_ZOD_SCHEMAS = {
 	CreateListBody,
 	PatchListBody,
 	AddMemberBody,
+	ThemeMode,
+	ThemePrefsBody,
+	ThemePrefsResponse,
 } as const;
 
 const COMPONENT_SCHEMAS: Record<string, unknown> = {
@@ -188,6 +195,7 @@ function tagForPath(path: string): string | null {
 	if (path.startsWith("/v1/health")) return "Health";
 	if (path.startsWith("/v1/contacts")) return "Contacts";
 	if (path.startsWith("/v1/lists")) return "Lists";
+	if (path.startsWith("/v1/me")) return "Account";
 	return null;
 }
 

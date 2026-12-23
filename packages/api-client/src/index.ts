@@ -3,6 +3,7 @@ export * from "./contacts";
 export type { Contract } from "./contract";
 export { contract } from "./contract";
 export * from "./lists";
+export * from "./theme";
 
 // Named zod schemas (ContactListItem, ListItem, etc.) are intentionally
 // NOT re-exported here — `./contacts` and `./lists` already publish
