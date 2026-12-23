@@ -1,14 +1,26 @@
 info:
-  name: The signed-in user's theme choice
+  name: Replace the signed-in user's theme choice
   type: http
-  seq: 13
+  seq: 2
 
 http:
-  method: GET
+  method: PUT
   url: "{{baseUrl}}/v1/me/theme"
   headers:
+    - name: Content-Type
+      value: application/json
     - name: Accept
       value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "mode": "dark",
+        "selection": "halloween",
+        "saved": [
+          "halloween"
+        ]
+      }
   auth: inherit
 
 runtime:
@@ -27,4 +39,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: "`prefs` is null until the user saves a choice. `limit` is how many themes their tier may keep saved (2 free, 5 pro)."
+docs: Unknown theme ids are rejected, and so is adding a saved theme beyond the tier's limit (the default and in-season themes never count). Returns the stored choice.

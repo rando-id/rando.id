@@ -1,11 +1,11 @@
 info:
-  name: Fetch one contact by id
+  name: Fetch one list + its members
   type: http
-  seq: 4
+  seq: 3
 
 http:
   method: GET
-  url: "{{baseUrl}}/v1/contacts/:id"
+  url: "{{baseUrl}}/v1/lists/:id"
   headers:
     - name: Accept
       value: application/json
@@ -26,4 +26,4 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: false
 
-docs: Owner-scoped — returns 404 if the contact does not exist OR is owned by a different user.
+docs: Owner-scoped. Members are returned as ContactListItem rows, distance-sorted from `near` when provided.

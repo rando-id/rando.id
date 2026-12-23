@@ -1,22 +1,27 @@
 info:
-  name: Fetch one list + its members
+  name: Rename a list
   type: http
-  seq: 8
+  seq: 4
 
 http:
-  method: GET
+  method: PATCH
   url: "{{baseUrl}}/v1/lists/:id"
   headers:
+    - name: Content-Type
+      value: application/json
     - name: Accept
       value: application/json
   params:
-    - name: near
-      value: <string>
-      type: query
     - name: id
       value: <string>
       type: path
       description: "(Required) "
+  body:
+    type: json
+    data: |-
+      {
+        "name": "<string>"
+      }
   auth: inherit
 
 settings:
@@ -25,5 +30,3 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Owner-scoped. Members are returned as ContactListItem rows, distance-sorted from `near` when provided.

@@ -1,7 +1,7 @@
 info:
   name: Create a contact + location + first interaction in one tx
   type: http
-  seq: 3
+  seq: 2
 
 http:
   method: POST
