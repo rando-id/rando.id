@@ -1,3 +1,9 @@
+## [0.10.4](https://github.com/rando-id/rando.id/compare/v0.10.3...v0.10.4) (2026-12-23)
+
+### Bug Fixes
+
+* **api:** send the session token as a bearer header in the Bruno collection ([#696](https://github.com/rando-id/rando.id/issues/696)) ([307e3b0](https://github.com/rando-id/rando.id/commit/307e3b0864eb0326cc189ba23eebb6457612734c)), references [#63](https://github.com/rando-id/rando.id/issues/63) [#687](https://github.com/rando-id/rando.id/issues/687)
+
 ## [0.10.3](https://github.com/rando-id/rando.id/compare/v0.10.2...v0.10.3) (2026-12-23)
 
 ### Bug Fixes
