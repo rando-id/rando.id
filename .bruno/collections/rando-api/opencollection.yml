@@ -2,7 +2,7 @@ opencollection: 1.0.0
 
 info:
   name: Rando API
-  version: "0.10.3"
+  version: "0.11.0"
 
 request:
   variables:
@@ -11,10 +11,19 @@ request:
   scripts:
     - type: before-request
       code: |-
+        // A value that is still `{{process.env.X}}` was never filled (its vault entry was missing, or its command failed):
+        // treat it as empty rather than sending the template text as a header.
+        const resolved = (v) => (v && !String(v).includes('{{') ? String(v) : '');
+
         // `holocron open requests --url <api>` puts the API to test in HOLOCRON_BASE_URL (a private file Bruno reads), so a pull
         // request's own API preview can be tried without editing the environment. Unset, `baseUrl` stays the environment's.
-        const baseUrl = bru.getProcessEnv('HOLOCRON_BASE_URL');
-        if (baseUrl) bru.setVar('baseUrl', baseUrl);
+        const baseUrl = resolved(bru.getProcessEnv('HOLOCRON_BASE_URL'));
+        if (baseUrl) {
+          bru.setVar('baseUrl', baseUrl);
+          // Also rewrite this request's own URL: which variable wins differs between Bruno's app and its CLI, and the URL is
+          // what is sent. The host is replaced, the path kept.
+          req.setUrl(baseUrl.replace(/\/$/, '') + req.getUrl().replace(/^(\{\{baseUrl\}\}|https?:\/\/[^/]+)/, ''));
+        }
 
         // Vercel Protection Bypass header. Lets CI reach preview deploys
         // that Vercel's Deployment Protection would otherwise 302 to
@@ -23,7 +32,7 @@ request:
         // it's empty and the empty-value header is a no-op (localhost
         // ignores it; Vercel ignores empty bypass values). See
         // .notes/archive/ci-vercel-protection-bypass.spec.md.
-        const bypass = bru.getEnvVar('vercelBypass') || bru.getVar('vercelBypass') || '';
+        const bypass = resolved(bru.getEnvVar('vercelBypass') || bru.getVar('vercelBypass'));
         if (bypass) {
           req.setHeader('x-vercel-protection-bypass', bypass);
         }
@@ -31,7 +40,7 @@ request:
         // A Clerk session token for the signed-in requests: `authToken` is filled by `holocron open requests` (minted by
         // `rando create token`) or by `--env-var authToken=...`. The requests say `auth: inherit` and the collection has
         // none, so the header is set here, and only when there is a token: an empty bearer is not sent in CI.
-        const token = bru.getEnvVar('authToken') || bru.getVar('authToken') || '';
+        const token = resolved(bru.getEnvVar('authToken') || bru.getVar('authToken'));
         if (token) {
           req.setHeader('Authorization', 'Bearer ' + token);
         }
