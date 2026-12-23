@@ -128,6 +128,16 @@ describe("ClerkCliAdapter", () => {
 			expect(spawn.mock.calls[2]?.[1]).toEqual(expect.arrayContaining(["-d", "{}"]));
 		});
 
+		it("asks Clerk for a longer life when given one", async () => {
+			const spawn = vi
+				.fn()
+				.mockReturnValueOnce(ok('[{"id":"user_1"}]'))
+				.mockReturnValueOnce(ok('{"id":"sess_1"}'))
+				.mockReturnValueOnce(ok('{"jwt":"a.b.c"}'));
+			await adapter(spawn).createSessionToken("a@b.dev", 3600);
+			expect(spawn.mock.calls[2]?.[1]).toEqual(expect.arrayContaining(["-d", '{"expires_in_seconds":3600}']));
+		});
+
 		it("refuses a production key before any call", async () => {
 			const spawn = vi.fn();
 			const live = new ClerkCliAdapter({

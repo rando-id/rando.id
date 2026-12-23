@@ -43,7 +43,16 @@ export function createCommand(adapters: Adapters, io: Io): Command {
 			"[email]",
 			"The user's email. Default: $RANDO_TEST_USER_EMAIL, else the Holocron CI Test User login in the Rando 1Password vault."
 		)
-		.action(async (email: string | undefined) => {
+		.option(
+			"--ttl <seconds>",
+			"How long the token should last, in seconds (Clerk's default is 60, too short to try requests by hand).",
+			"3600"
+		)
+		.action(async (email: string | undefined, opts: { ttl: string }) => {
+			const ttl = Number.parseInt(opts.ttl, 10);
+			if (!Number.isInteger(ttl) || ttl < 1 || ttl > 86_400) {
+				throw new Error(`--ttl must be a whole number of seconds from 1 to 86400, got "${opts.ttl}"`);
+			}
 			const address =
 				email || process.env.RANDO_TEST_USER_EMAIL || adapters.secrets().read(TEST_USER_OP_REFERENCE);
 			if (!address) {
@@ -52,7 +61,7 @@ export function createCommand(adapters: Adapters, io: Io): Command {
 					"clerk token (pass the email, set it, or sign in to 1Password for op://Rando/Holocron CI Test User)"
 				);
 			}
-			const { token } = await adapters.clerk().createSessionToken(address);
+			const { token } = await adapters.clerk().createSessionToken(address, ttl);
 			// Only the token goes to stdout, so `AUTH_TOKEN=$(rando create token)` captures it and nothing else.
 			io.stdout(token);
 		});

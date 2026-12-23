@@ -99,7 +99,7 @@ export class ClerkCliAdapter implements ClerkProvider {
 		return { id: body.id, email };
 	}
 
-	async createSessionToken(email: string): Promise<{ userId: string; token: string }> {
+	async createSessionToken(email: string, expiresInSeconds?: number): Promise<{ userId: string; token: string }> {
 		// Minting a session for someone is a development-instance feature, and never something to do with a live key.
 		if (this.secretKey.startsWith("sk_live_")) {
 			throw new Error("refusing to mint a session token with a production Clerk key (sk_live_)");
@@ -108,8 +108,13 @@ export class ClerkCliAdapter implements ClerkProvider {
 		const user = users[0];
 		if (!user) throw new NotFoundError("clerk user", email);
 		const session = await this.api<{ id: string }>("POST", "/sessions", { user_id: user.id });
-		// An empty JSON body: Clerk refuses a POST with none ("Content-Type is unsupported").
-		const minted = await this.api<{ jwt?: string }>("POST", `/sessions/${session.id}/tokens`, {});
+		// A JSON body is required (Clerk refuses a POST with none: "Content-Type is unsupported"); `expires_in_seconds`
+		// asks for a longer life than the default 60 seconds, which is too short to try requests by hand.
+		const minted = await this.api<{ jwt?: string }>(
+			"POST",
+			`/sessions/${session.id}/tokens`,
+			expiresInSeconds ? { expires_in_seconds: expiresInSeconds } : {}
+		);
 		if (!minted.jwt) {
 			throw new ProviderApiError("clerk", 500, "no jwt returned from the session token endpoint");
 		}
