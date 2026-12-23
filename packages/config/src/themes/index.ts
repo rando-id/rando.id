@@ -1,4 +1,5 @@
 import { DEFAULT_THEME } from "./default.theme";
+import { EVERYDAY_THEMES } from "./everyday.theme";
 import { HOLIDAY_THEMES } from "./holiday.theme";
 
 export type ThemeMode = "light" | "dark" | "system";
@@ -31,6 +32,7 @@ export const PAID_THEME_LIMIT = 5;
 // the individual constant or pull from THEME_PACKS below.
 export { DEFAULT_THEME };
 export * from "./color";
+export * from "./everyday.theme";
 export * from "./generate";
 export * from "./holiday.theme";
 export * from "./prefs";
@@ -42,7 +44,7 @@ export const DEFAULT_THEME_ID = DEFAULT_THEME.id;
 // `<name>.theme.ts` in this directory, import it above, then append
 // the constant here. The "pick a theme" UI stays data-driven against
 // this list. See `example.theme.ts` for the template.
-export const THEME_PACKS: readonly ThemePack[] = [DEFAULT_THEME, ...HOLIDAY_THEMES];
+export const THEME_PACKS: readonly ThemePack[] = [DEFAULT_THEME, ...HOLIDAY_THEMES, ...EVERYDAY_THEMES];
 
 export function getThemePack(packs: readonly ThemePack[], id: string): ThemePack | undefined {
 	return packs.find((pack) => pack.id === id);
