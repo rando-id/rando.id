@@ -40,7 +40,7 @@ describe("create token", () => {
 			io: io.io,
 			exit,
 		});
-		expect(read).toHaveBeenCalledWith("op://Rando/Clerk Test Account/username");
+		expect(read).toHaveBeenCalledWith("op://Rando/Holocron CI Test User/username");
 		expect(createSessionToken).toHaveBeenCalledWith("vault@rando.dev");
 	});
 
