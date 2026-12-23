@@ -67,7 +67,16 @@ export function ThemePicker({ now = new Date() }: { now?: Date }) {
 					role="dialog"
 					aria-label="Choose a theme"
 					position="absolute"
-					style={{ top: "100%", right: 0, marginTop: 8, zIndex: 50, width: 280 }}
+					style={{
+						top: "100%",
+						right: 0,
+						marginTop: 8,
+						zIndex: 50,
+						width: 280,
+						// The list is long (every pack is listed): keep the panel on screen and scroll inside it.
+						maxHeight: "min(80vh, 640px)",
+						overflowY: "auto",
+					}}
 					bg="$background"
 					borderWidth={1}
 					borderColor="$borderColor"
