@@ -1,3 +1,12 @@
+## [0.12.0](https://github.com/rando-id/rando.id/compare/v0.11.1...v0.12.0) (2026-12-23)
+
+### Features
+
+* **api:** store the theme choice on the account ([#676](https://github.com/rando-id/rando.id/issues/676)) ([0dd7c31](https://github.com/rando-id/rando.id/commit/0dd7c31e1ee76b6d51ac4214e0578d5a67521424)), references [#670](https://github.com/rando-id/rando.id/issues/670) [#670](https://github.com/rando-id/rando.id/issues/670)
+* **config:** theme packs, holiday themes and a seeded generator ([#674](https://github.com/rando-id/rando.id/issues/674)) ([1989910](https://github.com/rando-id/rando.id/commit/198991059d12a5994b09ab4a0d9a01dff325f941)), references [#670](https://github.com/rando-id/rando.id/issues/670) [#670](https://github.com/rando-id/rando.id/issues/670)
+* **web:** sync the theme choice with the account ([#677](https://github.com/rando-id/rando.id/issues/677)) ([42f81bb](https://github.com/rando-id/rando.id/commit/42f81bb6d15561651a5523dde0f177ff4f9385a3)), closes [#670](https://github.com/rando-id/rando.id/issues/670), references [#670](https://github.com/rando-id/rando.id/issues/670)
+* **web:** theme picker with a cookie-backed choice ([#675](https://github.com/rando-id/rando.id/issues/675)) ([a87f4d6](https://github.com/rando-id/rando.id/commit/a87f4d607f9d97a69c7dc2ab548a22ac0b27dd27)), references [#670](https://github.com/rando-id/rando.id/issues/670) [#670](https://github.com/rando-id/rando.id/issues/670)
+
 ## [0.11.1](https://github.com/rando-id/rando.id/compare/v0.11.0...v0.11.1) (2026-12-23)
 
 ### Bug Fixes
