@@ -1,3 +1,13 @@
+## [0.10.0](https://github.com/rando-id/rando.id/compare/v0.9.0...v0.10.0) (2026-12-23)
+
+### Features
+
+* **admin:** an admin-only /me/token route that returns the session token ([#689](https://github.com/rando-id/rando.id/issues/689)) ([d52d956](https://github.com/rando-id/rando.id/commit/d52d9566cba1dce6b3535be17bfbadf2402bfc44)), references [#688](https://github.com/rando-id/rando.id/issues/688) [#687](https://github.com/rando-id/rando.id/issues/687)
+
+### Documentation
+
+* **admin:** draft the spec for an API token route and script ([#688](https://github.com/rando-id/rando.id/issues/688)) ([017af96](https://github.com/rando-id/rando.id/commit/017af96592be5add5ba20cf30b075d77c141b906)), references [#687](https://github.com/rando-id/rando.id/issues/687)
+
 ## [0.9.0](https://github.com/rando-id/rando.id/compare/v0.8.2...v0.9.0) (2026-12-23)
 
 ### Features
