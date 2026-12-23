@@ -10,9 +10,9 @@ export default defineConfig({
 			provider: "v8",
 			reporter: ["text", "lcov", "cobertura"],
 			reportsDirectory: "coverage",
-			// Only the files that hold logic: the access gate and the response
+			// Only the files that hold logic: the access gate, the token route and the response
 			// headers. app/ is static markup around Clerk components.
-			include: ["proxy.ts", "next.config.ts"],
+			include: ["proxy.ts", "next.config.ts", "app/me/token/route.ts"],
 			exclude: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.d.ts"],
 			thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
 		},

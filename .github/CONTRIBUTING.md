@@ -187,6 +187,9 @@ BASE_URL=https://api.preview.rando-id.dev API_ENV="Rando (preview)" pnpm api:tes
 # Inject 1Password secrets (when authed tests land):
 op run --env-file=apps/api/requests/.op.env -- pnpm api:test
 
+# Signed-in requests need a Clerk session token in `authToken`. As an admin, sign in to the admin app and
+# open /me/token: it returns { token, expiresAt } for you (the token lasts about a minute).
+
 # After editing the request files, regenerate the workspace; after
 # editing in Bruno, the same command writes the change back to the
 # request files. A change on both sides is a conflict: it asks you to
