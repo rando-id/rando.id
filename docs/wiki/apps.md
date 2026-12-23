@@ -21,7 +21,7 @@ A contacts application organized by **location**, not by name. The friction of c
 | Admin app          | Next.js                                           | `apps/admin`, separate deploy                              |
 | Shared UI          | Tamagui                                           | `packages/ui`                                              |
 | API surface        | REST + OpenAPI, URL-versioned (`/v1`)             | `apps/api` (Next.js, serverless on Vercel)                 |
-| Auth               | Clerk                                             | Webhooks sync `users` table                                |
+| Auth               | Clerk                                             | Webhooks sync `users`; first request creates a missing row |
 | Database           | Postgres on Neon, PostGIS extension               | Distance-to-location queries                               |
 | ORM                | Drizzle + Drizzle Kit migrations                  |                                                            |
 | Sync engine        | PowerSync                                         | Local SQLite on every client, Postgres logical replication |
