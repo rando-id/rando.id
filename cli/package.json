@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@inquirer/prompts": "catalog:cli",
+    "@theholocron/astromech": "catalog:",
     "@theholocron/http-client": "catalog:",
     "@theholocron/misc-utils": "catalog:",
     "@theholocron/neon-client": "catalog:cli",
