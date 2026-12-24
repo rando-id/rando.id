@@ -14,7 +14,16 @@ open Rando.xcodeproj           # pick a simulator, press ⌘R
 
 With no configuration the app is **local-only**: no sign-in, data stays on the device.
 
-To turn on sign-in and sync, copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` (gitignored) and set:
+To turn on sign-in and sync, fill `Config/Local.xcconfig` (gitignored) from the vault, like the other apps do:
+
+```sh
+pnpm exec holocron dev -- apps/swift/scripts/render-config.sh   # reads the `dev` layer (1Password Environment)
+xcodegen generate
+```
+
+The script accepts the names in `.env.example` and, as a fallback, the ones the Expo and Next apps already use
+(`EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`, `EXPO_PUBLIC_RANDO_API_URL`), so the existing Environment needs no new entry. To
+do it by hand instead, copy `Config/Local.xcconfig.example` and set:
 
 | Key                     | Value                                                                             |
 | ----------------------- | --------------------------------------------------------------------------------- |
