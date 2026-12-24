@@ -35,7 +35,7 @@ struct AccountView: View {
 					try? ctx.save()
 				}
 			}
-			.sheet(isPresented: $showAuth) { if AppConfig.clerkEnabled { AuthView().environment(Clerk.shared) } }
+			.sheet(isPresented: $showAuth) { if AppConfig.clerkEnabled { SignInSheet().environment(Clerk.shared) } }
 		}
 	}
 

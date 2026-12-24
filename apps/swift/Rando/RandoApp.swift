@@ -52,12 +52,23 @@ struct CloudGate: View {
 	@Environment(Clerk.self) private var clerk
 	@Environment(\.modelContext) private var ctx
 	@AppStorage("rando.localMode") private var localMode = false
+	@State private var loader = ClerkLoader()
 	var body: some View {
 		Group {
-			if !clerk.isLoaded {
-				ZStack { RandoBackdrop(); ProgressView().tint(.white) }
-			} else if clerk.user != nil || localMode {
+			if clerk.user != nil || localMode {
 				MainTabs()
+			} else if !clerk.isLoaded {
+				// Clerk has not loaded (offline, wrong key, ...): say why, and never trap the person here.
+				ZStack {
+					RandoBackdrop()
+					VStack {
+						ClerkProblemView(loader: loader, onDark: true)
+						if loader.error != nil {
+							Button("Continue without an account") { localMode = true }
+								.foregroundStyle(.white).padding(.bottom, 32)
+						}
+					}
+				}
 			} else {
 				WelcomeView(cloudAvailable: true) { localMode = true }
 			}

@@ -64,6 +64,6 @@ struct WelcomeView: View {
 				.controlSize(.large).padding(.horizontal, 24).padding(.bottom, 24)
 			}
 		}
-		.sheet(isPresented: $showAuth) { if cloudAvailable { AuthView().environment(Clerk.shared) } }
+		.sheet(isPresented: $showAuth) { if cloudAvailable { SignInSheet().environment(Clerk.shared) } }
 	}
 }
