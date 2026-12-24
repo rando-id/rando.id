@@ -15,6 +15,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@theholocron/brand-kit": "catalog:packages"
+  },
   "devDependencies": {
     "@theholocron/tsconfig": "catalog:",
     "@theholocron/vitest-config": "catalog:",

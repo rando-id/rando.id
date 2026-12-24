@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("tamagui", async () => await import("../../test/tamagui-mock"));
+vi.mock("../../icons", async () => await import("../../test/icons-mock"));
 
 type Geo = { status: "pending" } | { status: "ready"; lat: number; lng: number } | { status: "denied"; error: string };
 let geo: Geo;
@@ -53,6 +54,7 @@ describe("ContactsScreen", () => {
 	it("renders names, favorite star, locations and formatted distances", () => {
 		render(<ContactsScreen />);
 		expect(screen.getByText(/Ann Lee/)).toBeTruthy();
+		expect(screen.getAllByLabelText("Favorite")).toHaveLength(1);
 		expect(screen.getByText("Bo")).toBeTruthy();
 		expect(screen.getByText("Cruz")).toBeTruthy();
 		expect(screen.getByText("Unnamed")).toBeTruthy();
@@ -71,11 +73,12 @@ describe("ContactsScreen", () => {
 	it("shows the header and New button only when onNew is given", () => {
 		const onNew = vi.fn();
 		render(<ContactsScreen onNew={onNew} />);
-		fireEvent.click(screen.getByText("+ New"));
+		expect(document.querySelector('[data-icon="plus"]')).toBeTruthy();
+		fireEvent.click(screen.getByText("New"));
 		expect(onNew).toHaveBeenCalled();
 		cleanup();
 		render(<ContactsScreen />);
-		expect(screen.queryByText("+ New")).toBeNull();
+		expect(screen.queryByText("New")).toBeNull();
 	});
 
 	it("opens a contact when a row is pressed (and is inert without onOpen)", () => {

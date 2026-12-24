@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { darkColors, lightColors } from "../colors";
+import { brand, darkColors, lightColors } from "../colors";
 
 describe("lightColors", () => {
 	it("exposes the surface palette", () => {
@@ -27,5 +27,13 @@ describe("darkColors", () => {
 		expect(darkColors.ink.silhouette).toBe("#F1EDE8");
 		expect(darkColors.accent.secondary).toBe("#D68F7E");
 		expect(darkColors.accent.highlight).toBe("#F7A590");
+	});
+});
+
+describe("brand", () => {
+	it("passes the kit's WCAG AA check in both modes and keeps the values", () => {
+		expect(brand.light.surface.base).toBe(lightColors.surface.base);
+		expect(brand.dark.ink.muted).toBe(darkColors.ink.silhouette);
+		expect(brand.dark.accent.primary).toBe(darkColors.accent.highlight);
 	});
 });

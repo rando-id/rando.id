@@ -14,7 +14,9 @@
 //      assets.v0.logo.svg === 'v0/logo/logo.svg'
 //      // join with your own base URL / require / asset pipeline
 
-export const assets = {
+import { defineAssets } from "@theholocron/brand-kit";
+
+export const assets = defineAssets({
 	v0: {
 		logo: {
 			svg: "v0/logo/logo.svg",
@@ -26,4 +28,4 @@ export const assets = {
 			dark: "v0/banner/banner-dark.png",
 		},
 	},
-} as const;
+});

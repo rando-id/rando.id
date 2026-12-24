@@ -20,7 +20,9 @@
     "@rando/maps": "workspace:*",
     "@rando/ui": "workspace:*",
     "@tanstack/react-query": "catalog:apps",
+    "@theholocron/icon-component": "catalog:apps",
     "@theholocron/misc-utils": "catalog:",
+    "@theholocron/symbolset-icons": "catalog:apps",
     "expo": "catalog:apps",
     "expo-crypto": "catalog:apps",
     "expo-location": "catalog:apps",
@@ -30,6 +32,7 @@
     "react-dom": "catalog:apps",
     "react-native": "catalog:apps",
     "react-native-safe-area-context": "catalog:apps",
+    "react-native-svg": "catalog:apps",
     "react-native-web": "catalog:apps",
     "tamagui": "catalog:"
   },

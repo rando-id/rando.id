@@ -4,8 +4,9 @@
 
 import { ApiError } from "@rando/api-client";
 import { useEffect, useState } from "react";
-import { Button, Input, Label, Paragraph, ScrollView, Text, XStack, YStack } from "tamagui";
+import { Button, Input, Label, Paragraph, ScrollView, Text, useTheme, XStack, YStack } from "tamagui";
 
+import { Left, Star } from "../icons";
 import { useContact, useUpdateContact } from "../lib/hooks";
 
 export interface ContactDetailScreenProps {
@@ -28,6 +29,7 @@ function validate(draft: EditDraft): string | null {
 }
 
 export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
+	const theme = useTheme();
 	const { data: contact, isLoading, error: loadError } = useContact(id);
 	const updateMutation = useUpdateContact(id);
 	const [notes, setNotes] = useState<string>("");
@@ -107,8 +109,8 @@ export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
 	if (loadError) {
 		return (
 			<YStack p="$4" gap="$3">
-				<Button size="$2" onPress={onDone}>
-					← Back
+				<Button size="$2" onPress={onDone} icon={<Left size={16} color={theme.color.val} />}>
+					Back
 				</Button>
 				<Text color="$red10">Couldn&apos;t load contact: {loadError.message}</Text>
 			</YStack>
@@ -129,13 +131,18 @@ export function ContactDetailScreen({ id, onDone }: ContactDetailScreenProps) {
 		<ScrollView flex={1}>
 			<YStack p="$4" gap="$4">
 				<XStack items="center" justify="space-between">
-					<Button size="$2" onPress={onDone}>
-						← Back
+					<Button size="$2" onPress={onDone} icon={<Left size={16} color={theme.color.val} />}>
+						Back
 					</Button>
 					{!editing ? (
 						<XStack gap="$2">
-							<Button size="$2" onPress={() => void toggleFavorite()} disabled={busy}>
-								{contact.favorite ? "★ Unfavorite" : "☆ Favorite"}
+							<Button
+								size="$2"
+								onPress={() => void toggleFavorite()}
+								disabled={busy}
+								icon={<Star size={16} color={theme.color.val} />}
+							>
+								{contact.favorite ? "Unfavorite" : "Favorite"}
 							</Button>
 							<Button size="$2" theme="accent" onPress={() => setEditing(true)} disabled={busy}>
 								Edit
