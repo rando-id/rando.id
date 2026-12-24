@@ -61,6 +61,13 @@ struct ContactListView: View {
 				}
 			}
 			.sheet(isPresented: $showNew) { ContactFormView() }
+			.onAppear {
+				if CommandLine.arguments.contains("-openFirst"), path.isEmpty {
+					DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+						if let c = ordered(filtered).first { path = [c] }
+					}
+				}
+			}
 		}
 	}
 

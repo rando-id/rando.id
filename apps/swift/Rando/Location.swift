@@ -15,10 +15,12 @@ final class LocationProvider: NSObject, ObservableObject, CLLocationManagerDeleg
 		super.init()
 		manager.delegate = self
 		manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
-		status = manager.authorizationStatus
+		// Don't read `manager.authorizationStatus` here: it's a synchronous call into locationd and can block the
+		// main thread at launch. The delegate reports the status right after `delegate` is set.
 	}
 
 	var isDenied: Bool { status == .denied || status == .restricted }
+	var isAuthorized: Bool { status == .authorizedWhenInUse || status == .authorizedAlways }
 
 	func start() {
 		if status == .notDetermined { manager.requestWhenInUseAuthorization() }
