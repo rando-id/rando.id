@@ -30,21 +30,34 @@ struct ContactDetailView: View {
 		.navigationBarTitleDisplayMode(.inline)
 		.toolbar {
 			ToolbarItem(placement: .topBarTrailing) {
-				Button { contact.favorite.toggle() } label: {
+				Button {
+					contact.favorite.toggle()
+					contact.updatedAt = Date()
+					SyncEngine.shared.requestSync()
+				} label: {
 					Image(systemName: contact.favorite ? "star.fill" : "star").foregroundStyle(.yellow)
 				}
 			}
 			ToolbarItem(placement: .topBarTrailing) { Button("Edit") { showEdit = true } }
 		}
 		.sensoryFeedback(.selection, trigger: contact.favorite)
-		.sheet(isPresented: $showEdit) { ContactFormView(contact: contact) }
+		.sheet(isPresented: $showEdit) {
+			ContactFormView(contact: contact) { removeContact() }
+		}
 		.sheet(isPresented: $addMeeting) { InteractionEditor(contact: contact, interaction: nil) }
 		.sheet(item: $editing) { InteractionEditor(contact: contact, interaction: $0) }
 		.confirmationDialog("Delete \(contact.displayName)?", isPresented: $confirmDelete, titleVisibility: .visible) {
-			Button("Delete contact", role: .destructive) {
-				dismiss()
-				ctx.delete(contact)
-			}
+			Button("Delete contact", role: .destructive) { removeContact() }
+		}
+	}
+
+	/// Pop first, delete once the screen is gone so nothing renders a deleted model.
+	private func removeContact() {
+		dismiss()
+		let target = contact
+		Task { @MainActor in
+			try? await Task.sleep(nanoseconds: 400_000_000)
+			deleteContact(target, in: ctx)
 		}
 	}
 
@@ -220,6 +233,7 @@ struct InteractionEditor: View {
 		if interaction == nil { ctx.insert(i); i.contact = contact }
 		i.apply(draft)
 		try? ctx.save()
+		SyncEngine.shared.requestSync()
 		dismiss()
 	}
 }

@@ -50,7 +50,9 @@ struct AccountView: View {
 
 private struct CloudAccountSection: View {
 	@Environment(Clerk.self) private var clerk
+	@Environment(\.modelContext) private var ctx
 	@Binding var showAuth: Bool
+	@State private var confirmSignOut = false
 
 	var body: some View {
 		Section {
@@ -63,11 +65,29 @@ private struct CloudAccountSection: View {
 						if let e = user.primaryEmailAddress?.emailAddress { Text(e).font(.subheadline).foregroundStyle(.secondary) }
 					}
 				}
-				Button("Sign out", role: .destructive) { Task { try? await clerk.auth.signOut() } }
+				SyncStatusRow()
+				Button("Sign out", role: .destructive) { confirmSignOut = true }
 			} else {
 				Button { showAuth = true } label: { Label("Sign in to sync", systemImage: "person.crop.circle.badge.checkmark") }
 			}
 		}
+		.confirmationDialog("Sign out of Rando?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+			Button("Sign out", role: .destructive) { Task { await signOut() } }
+		} message: {
+			Text("Your contacts are synced first, then removed from this device. Sign back in to get them back.")
+		}
+	}
+
+	private func signOut() async {
+		await SyncEngine.shared.sync()
+		// Don't wipe data that failed to upload.
+		if case .failed = SyncEngine.shared.state { return }
+		try? ctx.delete(model: Contact.self)
+		try? ctx.delete(model: ContactList.self)
+		try? ctx.save()
+		UserDefaults.standard.removeObject(forKey: "rando.sync.deletedContacts")
+		UserDefaults.standard.removeObject(forKey: "rando.sync.deletedLists")
+		try? await clerk.auth.signOut()
 	}
 }
 

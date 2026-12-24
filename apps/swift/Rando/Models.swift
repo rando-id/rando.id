@@ -48,8 +48,18 @@ final class Contact {
 	@Relationship(deleteRule: .cascade, inverse: \Interaction.contact)
 	var interactions: [Interaction] = []
 	var lists: [ContactList] = []
+	/// Server id once the contact exists on the account (nil = local only so far).
+	var remoteID: String?
+	/// When the server-owned fields were last pushed or pulled.
+	var syncedAt: Date?
 
 	init() {}
+
+	/// True when the contact exists on the server and was edited here after the last push or pull.
+	var needsPush: Bool {
+		guard remoteID != nil, let synced = syncedAt else { return false }
+		return updatedAt > synced
+	}
 
 	var avatarKind: AvatarKind {
 		get { AvatarKind(rawValue: avatarKindRaw) ?? .monogram }
@@ -98,6 +108,8 @@ final class Interaction {
 	var latitude: Double = 0
 	var longitude: Double = 0
 	var hasLocation: Bool = false
+	/// "loc:<location id>" for the place the server knows about for this contact.
+	var remoteID: String?
 
 	init() {}
 
@@ -136,6 +148,9 @@ final class ContactList {
 	var name: String = ""
 	var emoji: String = "📍"
 	var createdAt: Date = Date()
+	var remoteID: String?
+	/// Contact remote ids the server already has as members, so removals can be pushed.
+	var syncedMemberIDs: [String] = []
 	@Relationship(inverse: \Contact.lists) var contacts: [Contact] = []
 
 	init(name: String = "", emoji: String = "📍") {

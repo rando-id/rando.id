@@ -10,6 +10,7 @@ struct ContactFormView: View {
 	@Environment(\.modelContext) private var ctx
 	@Environment(\.dismiss) private var dismiss
 	@Query(sort: \ContactList.name) private var lists: [ContactList]
+	@ObservedObject private var sync = SyncEngine.shared
 
 	@State private var draft = ContactDraft()
 	@State private var meeting = InteractionDraft()
@@ -128,6 +129,10 @@ struct ContactFormView: View {
 			TextField("How did you meet?", text: $meeting.notes, axis: .vertical).lineLimit(1...4)
 		} header: {
 			Text("Where you met")
+		} footer: {
+			if sync.isActive, meeting.place == nil {
+				Text("Add a place to save this contact to your account. Without one it stays on this device.")
+			}
 		}
 	}
 
@@ -268,6 +273,7 @@ struct ContactFormView: View {
 		}
 		try? ctx.save()
 		saved.toggle()
+		SyncEngine.shared.requestSync()
 		dismiss()
 	}
 }

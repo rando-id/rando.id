@@ -33,7 +33,12 @@ struct ListsView: View {
 								}
 							}
 						}
-						.onDelete { for o in $0 { ctx.delete(lists[o]) } }
+						.onDelete { offsets in
+							for o in offsets {
+								SyncEngine.shared.listDeleted(lists[o])
+								ctx.delete(lists[o])
+							}
+						}
 					}
 				}
 			}
@@ -50,7 +55,10 @@ struct ListsView: View {
 				Button("Cancel", role: .cancel) { reset() }
 				Button("Create") {
 					let n = name.trimmingCharacters(in: .whitespaces)
-					if !n.isEmpty { ctx.insert(ContactList(name: n, emoji: emoji.isEmpty ? "📍" : String(emoji.prefix(2)))) }
+					if !n.isEmpty {
+						ctx.insert(ContactList(name: n, emoji: emoji.isEmpty ? "📍" : String(emoji.prefix(2))))
+						SyncEngine.shared.requestSync()
+					}
 					reset()
 				}
 			}
@@ -82,6 +90,7 @@ struct ListDetailView: View {
 			.onDelete { offsets in
 				let sorted = list.contacts.sorted { $0.sortName < $1.sortName }
 				for o in offsets { list.contacts.removeAll { $0.id == sorted[o].id } }
+				SyncEngine.shared.requestSync()
 			}
 		}
 		.navigationTitle("\(list.emoji) \(list.name)")
@@ -96,6 +105,7 @@ struct ListDetailView: View {
 					let isIn = list.contacts.contains { $0.id == c.id }
 					Button {
 						if isIn { list.contacts.removeAll { $0.id == c.id } } else { list.contacts.append(c) }
+						SyncEngine.shared.requestSync()
 					} label: {
 						HStack(spacing: 12) {
 							AvatarView(contact: c, size: 36)

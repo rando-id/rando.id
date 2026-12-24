@@ -49,14 +49,26 @@ struct LocalGate: View {
 /// Clerk key present: signed in -> app, otherwise welcome (sign in or continue locally).
 struct CloudGate: View {
 	@Environment(Clerk.self) private var clerk
+	@Environment(\.modelContext) private var ctx
 	@AppStorage("rando.localMode") private var localMode = false
 	var body: some View {
-		if !clerk.isLoaded {
-			ZStack { RandoBackdrop(); ProgressView().tint(.white) }
-		} else if clerk.user != nil || localMode {
-			MainTabs()
-		} else {
-			WelcomeView(cloudAvailable: true) { localMode = true }
+		Group {
+			if !clerk.isLoaded {
+				ZStack { RandoBackdrop(); ProgressView().tint(.white) }
+			} else if clerk.user != nil || localMode {
+				MainTabs()
+			} else {
+				WelcomeView(cloudAvailable: true) { localMode = true }
+			}
+		}
+		.task(id: clerk.user?.id) {
+			if clerk.user != nil {
+				SyncEngine.shared.activate(
+					context: ctx,
+					client: APIClient(baseURL: AppConfig.apiBaseURL, token: { try await Clerk.shared.auth.getToken() }))
+			} else {
+				SyncEngine.shared.deactivate()
+			}
 		}
 	}
 }

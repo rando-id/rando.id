@@ -9,6 +9,7 @@ struct ContactListView: View {
 	@State private var sort: ContactSort = .name
 	@State private var favoritesOnly = false
 	@State private var tagFilter: String?
+	@ObservedObject private var sync = SyncEngine.shared
 	@State private var showNew = CommandLine.arguments.contains("-showForm")
 	@State private var path: [Contact] = []
 
@@ -50,8 +51,10 @@ struct ContactListView: View {
 			.navigationTitle("Rando")
 			.searchable(text: $search, prompt: "Search people, places, tags")
 			.navigationDestination(for: Contact.self) { ContactDetailView(contact: $0) }
+			.refreshable { await sync.sync() }
 			.toolbar {
 				ToolbarItem(placement: .topBarLeading) { menu }
+				ToolbarItem(placement: .topBarLeading) { SyncBadge() }
 				ToolbarItem(placement: .topBarTrailing) {
 					Button { showNew = true } label: { Image(systemName: "plus") }
 						.accessibilityLabel("Add contact")
@@ -111,6 +114,10 @@ struct ContactListView: View {
 					HStack(spacing: 4) {
 						Text(c.displayName).font(.headline)
 						if c.favorite { Image(systemName: "star.fill").font(.caption).foregroundStyle(.yellow) }
+						if sync.isActive, c.remoteID == nil {
+							Image(systemName: "icloud.slash").font(.caption).foregroundStyle(.secondary)
+								.accessibilityLabel("Not synced yet")
+						}
 					}
 					if let i = c.lastInteraction {
 						HStack(spacing: 4) {
@@ -126,12 +133,16 @@ struct ContactListView: View {
 			}
 		}
 		.swipeActions(edge: .leading) {
-			Button { c.favorite.toggle() } label: {
+			Button {
+				c.favorite.toggle()
+				c.updatedAt = Date()
+				sync.requestSync()
+			} label: {
 				Label(c.favorite ? "Unfavorite" : "Favorite", systemImage: c.favorite ? "star.slash" : "star.fill")
 			}.tint(.yellow)
 		}
 		.swipeActions(edge: .trailing) {
-			Button(role: .destructive) { ctx.delete(c) } label: { Label("Delete", systemImage: "trash") }
+			Button(role: .destructive) { deleteContact(c, in: ctx) } label: { Label("Delete", systemImage: "trash") }
 		}
 	}
 
