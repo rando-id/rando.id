@@ -31,7 +31,8 @@ struct RandoApp: App {
 struct RootView: View {
 	var body: some View {
 		if AppConfig.clerkEnabled {
-			CloudGate().environment(Clerk.shared).prefetchClerkImages()
+			// `prefetchClerkImages` reads Clerk from the environment, so it has to sit inside `.environment(Clerk.shared)`.
+				CloudGate().prefetchClerkImages().environment(Clerk.shared)
 		} else {
 			LocalGate()
 		}
