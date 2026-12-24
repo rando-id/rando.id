@@ -57,16 +57,16 @@ struct ContactListView: View {
 			}
 		}
 		.navigationTitle(title)
-		.navigationBarTitleDisplayMode(.large)
-		.searchable(text: $search, prompt: "Search people, places, tags")
+		.navigationBarTitleDisplayMode(.inline)
+		.safeAreaInset(edge: .bottom) { bottomBar }
 		.navigationDestination(item: $opened) { ContactDetailView(contact: $0) }
 		.refreshable { await sync.sync() }
 		.toolbar {
 			ToolbarItem(placement: .topBarTrailing) { menu }
 			ToolbarItem(placement: .topBarTrailing) { SyncBadge() }
 			ToolbarItem(placement: .topBarTrailing) {
-				Button { showNew = true } label: { Image(systemName: "plus") }
-					.accessibilityLabel("Add contact")
+				Button { showAccount = true } label: { Image(systemName: "gearshape") }
+					.accessibilityLabel("Settings")
 			}
 		}
 		.sheet(isPresented: $showNew) { ContactFormView() }
@@ -78,6 +78,31 @@ struct ContactListView: View {
 				DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { opened = ordered(filtered).first }
 			}
 		}
+	}
+
+	/// Floating search field with the new-contact button beside it.
+	private var bottomBar: some View {
+		HStack(spacing: 10) {
+			HStack(spacing: 8) {
+				Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+				TextField("Search people, places, tags", text: $search)
+					.textInputAutocapitalization(.never).autocorrectionDisabled()
+				if !search.isEmpty {
+					Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+						.accessibilityLabel("Clear search")
+				}
+			}
+			.padding(.horizontal, 14).frame(height: 48)
+			.background(.regularMaterial, in: Capsule())
+			.shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+			Button { showNew = true } label: {
+				Image(systemName: "plus").font(.title3.weight(.semibold)).foregroundStyle(.white)
+					.frame(width: 48, height: 48).background(Color.rando, in: Circle())
+					.shadow(color: .black.opacity(0.15), radius: 8, y: 2)
+			}
+			.accessibilityLabel("Add contact")
+		}
+		.padding(.horizontal, 16).padding(.bottom, 6)
 	}
 
 	private var promoted: [Contact] { ordered(filtered.filter(\.promoted)) }
@@ -129,8 +154,12 @@ struct ContactListView: View {
 			}
 			.listStyle(.plain)
 			.overlay(alignment: .trailing) {
-				if showsIndex && groups.count > 1 {
-					AlphabetIndex(letters: groups.map(\.key)) { proxy.scrollTo($0, anchor: .top) }
+				if showsIndex && !groups.isEmpty {
+					AlphabetIndex(present: Set(groups.map(\.key))) { letter in
+						// A letter with nobody under it jumps to the next one that has people.
+						let keys = groups.map(\.key)
+						if let k = keys.first(where: { $0 != "#" && $0 >= letter && letter != "#" }) ?? keys.last { proxy.scrollTo(k, anchor: .top) }
+					}
 						.padding(.trailing, 2)
 				}
 			}

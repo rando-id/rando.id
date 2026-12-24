@@ -28,7 +28,7 @@ struct AccountView: View {
 					if AppConfig.clerkEnabled { LabeledContent("API", value: AppConfig.apiBaseURL.host() ?? "–") }
 				}
 			}
-			.navigationTitle("Account")
+			.navigationTitle("Settings")
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
 			.confirmationDialog("Delete all contacts on this device?", isPresented: $confirmWipe, titleVisibility: .visible) {

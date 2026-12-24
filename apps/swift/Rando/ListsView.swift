@@ -148,7 +148,7 @@ struct AccountCard: View {
 		if AppConfig.clerkEnabled {
 			CloudCard(showAccount: $showAccount)
 		} else {
-			CardRow(initials: nil, title: "Rando", subtitle: "Stored on this device") { showAccount = true }
+			CardRow(initials: nil, title: "Rando", subtitle: "My Card") { showAccount = true }
 		}
 	}
 }
@@ -163,8 +163,8 @@ private struct CloudCard: View {
 			let initials = [user.firstName, user.lastName].compactMap { $0?.first }.map(String.init).joined().uppercased()
 			CardRow(
 				initials: initials.isEmpty ? nil : initials,
-				title: name.nonEmpty ?? "My account",
-				subtitle: user.primaryEmailAddress?.emailAddress ?? "Signed in"
+				title: name.nonEmpty ?? user.primaryEmailAddress?.emailAddress ?? "Me",
+				subtitle: "My Account"
 			) { showAccount = true }
 		} else {
 			CardRow(initials: nil, title: "Rando", subtitle: "Sign in to sync your people") { showAccount = true }
@@ -200,17 +200,20 @@ private struct CardRow: View {
 	}
 }
 
-/// The A-Z strip on the right edge. Touch or drag on it to jump to a section.
+/// The A-Z strip on the right edge, every letter always shown as in iOS. Touch or drag on it to jump to a section;
+/// letters nobody is filed under are dimmed.
 struct AlphabetIndex: View {
-	var letters: [String]
+	var present: Set<String>
 	var onSelect: (String) -> Void
 	@State private var lastIndex = -1
-	private let step: CGFloat = 16
+	private let letters = (65...90).map { String(UnicodeScalar($0)!) } + ["#"]
+	private let step: CGFloat = 15
 
 	var body: some View {
 		VStack(spacing: 0) {
 			ForEach(letters, id: \.self) { l in
-				Text(l).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.rando)
+				Text(l).font(.system(size: 10, weight: .bold))
+					.foregroundStyle(Color.rando.opacity(present.contains(l) ? 1 : 0.4))
 					.frame(width: 22, height: step)
 			}
 		}
