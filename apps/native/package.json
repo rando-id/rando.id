@@ -20,6 +20,7 @@
     "@rando/maps": "workspace:*",
     "@rando/ui": "workspace:*",
     "@tanstack/react-query": "catalog:apps",
+    "@theholocron/misc-utils": "catalog:",
     "expo": "catalog:apps",
     "expo-crypto": "catalog:apps",
     "expo-location": "catalog:apps",

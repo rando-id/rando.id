@@ -12,8 +12,9 @@
 // Production) we operate on, so a single ClerkCliAdapter instance is
 // scoped to one environment. The command layer constructs a new
 // adapter per --env.
-
 import { spawnSync } from "node:child_process";
+
+import { errorMessage } from "@theholocron/misc-utils";
 
 import type { ClerkCreateUserInput, ClerkProvider, ClerkUser } from "../domain/clerk";
 import { NotFoundError, ProviderApiError } from "../domain/errors";
@@ -145,7 +146,7 @@ export class ClerkCliAdapter implements ClerkProvider {
 				"clerk",
 				500,
 				`couldn't parse clerk api response as JSON`,
-				`${err instanceof Error ? err.message : String(err)}\n--- stdout ---\n${result.stdout}`
+				`${errorMessage(err)}\n--- stdout ---\n${result.stdout}`
 			);
 		}
 	}

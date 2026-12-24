@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@inquirer/prompts": "catalog:cli",
+    "@theholocron/misc-utils": "catalog:",
     "chalk": "catalog:cli",
     "commander": "catalog:cli",
     "ora": "catalog:cli",

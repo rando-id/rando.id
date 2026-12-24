@@ -1,5 +1,6 @@
 import { clerkWebhookSchema, displayNameFromClerk } from "@rando/auth/webhooks";
 import { eq, users } from "@rando/db";
+import { errorMessage } from "@theholocron/misc-utils";
 import { NextResponse } from "next/server";
 import { Webhook } from "svix";
 
@@ -74,7 +75,7 @@ function describeError(error: unknown): string {
 	const messages: string[] = [];
 	let current: unknown = error;
 	for (let depth = 0; current !== undefined && depth < 4; depth++) {
-		messages.push(current instanceof Error ? current.message : String(current));
+		messages.push(errorMessage(current));
 		current = current instanceof Error ? current.cause : undefined;
 	}
 	return messages.join(" <- caused by: ");
