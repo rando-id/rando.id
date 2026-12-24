@@ -4,17 +4,36 @@ options:
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
+configFiles:
+  Debug: Config/Rando.xcconfig
+  Release: Config/Rando.xcconfig
 settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+packages:
+  Clerk:
+    url: https://github.com/clerk/clerk-ios
+    from: 1.8.2
 targets:
   Rando:
     type: application
     platform: iOS
     sources: [Rando]
+    dependencies:
+      - package: Clerk
+        product: ClerkKit
+      - package: Clerk
+        product: ClerkKitUI
+    info:
+      path: Rando/Info.plist
+      properties:
+        RandoAPIBaseURL: $(API_BASE_URL)
+        ClerkPublishableKey: $(CLERK_PUBLISHABLE_KEY)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: id.rando.ios

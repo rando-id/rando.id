@@ -1,0 +1,5 @@
+// Build-time configuration. Copy Local.xcconfig.example to Local.xcconfig (gitignored) and fill it in.
+// Without a publishable key the app runs in local-only mode (no sign-in, data stays on the device).
+API_BASE_URL = http:/$()/localhost:4000
+CLERK_PUBLISHABLE_KEY =
+#include? "Local.xcconfig"
