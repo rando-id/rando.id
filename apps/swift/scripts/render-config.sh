@@ -4,20 +4,20 @@
 #   pnpm exec holocron dev -- apps/swift/scripts/render-config.sh      # `dev` layer of 1Password
 #   pnpm exec holocron dev --environment local -- apps/swift/scripts/render-config.sh
 #
-# Names follow apps/swift/.env.example: `NATIVE_CLERK_PUBLISHABLE_KEY` is prefixed for native apps (apps/native could
+# Names follow apps/swift/.env.example: `RANDO_*` names are shared across Rando apps (apps/native could
 # move to it too). Only the publishable key and the API URL are written (neither is secret); nothing is printed.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
 out="$here/Config/Local.xcconfig"
 
-key="${NATIVE_CLERK_PUBLISHABLE_KEY:-}"
+key="${RANDO_CLERK_PUBLISHABLE_KEY:-}"
 api="${RANDO_API_URL:-http://localhost:4000}"
 
 case "$key" in
 pk_*) ;;
 *)
-	echo "render-config: no NATIVE_CLERK_PUBLISHABLE_KEY (pk_...) in the environment; run it through 'holocron dev --'." >&2
+	echo "render-config: no RANDO_CLERK_PUBLISHABLE_KEY (pk_...) in the environment; run it through 'holocron dev --'." >&2
 	exit 1
 	;;
 esac

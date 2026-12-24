@@ -2,7 +2,7 @@
 # Everything the iOS app needs to run against real data, in one command (`pnpm swift:dev`, which wraps this in
 # `holocron dev --` so the `dev` layer's values from 1Password are in the environment):
 #
-#   1. Config/Local.xcconfig from NATIVE_CLERK_PUBLISHABLE_KEY and RANDO_API_URL
+#   1. Config/Local.xcconfig from RANDO_CLERK_PUBLISHABLE_KEY and RANDO_API_URL
 #   2. the Xcode project, opened (press ⌘R there)
 #   3. the local Postgres + PostGIS container (`pnpm dev:db`)
 #   4. the `rando-dev` Cloudflare tunnel, when CLOUDFLARE_TUNNEL_TOKEN is in the layer: it publishes the local API at
