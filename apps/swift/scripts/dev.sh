@@ -24,5 +24,11 @@ if [ -n "$missing" ]; then
 fi
 
 sh apps/swift/scripts/xcode.sh open
-pnpm dev:db
+# Idempotent: a `rando-postgres` container that is already running (this checkout's or another one's, the name is fixed in
+# docker-compose.yml) is reused; starting a second one fails on the name.
+if [ -n "$(docker ps --filter name='^rando-postgres$' --filter status=running -q 2>/dev/null)" ]; then
+	echo "dev: rando-postgres is already running, reusing it."
+else
+	pnpm dev:db
+fi
 exec pnpm --filter @rando/api dev
