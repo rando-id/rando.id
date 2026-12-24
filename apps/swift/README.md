@@ -58,7 +58,7 @@ From the repo root (each soft-skips off macOS, so nothing breaks on a Linux runn
 ```sh
 pnpm swift:test     # xcodegen + xcodebuild test on the iPhone 17 simulator (SIMULATOR='iPhone 17 Pro' to change)
 pnpm swift:build    # the same build without the tests
-pnpm swift:dev      # render Config/Local.xcconfig from the vault, generate the project, open Xcode
+pnpm swift:dev      # one command: config from the vault, Xcode project opened, database and API started (Ctrl-C stops the API)
 ```
 
 `apps/swift` is deliberately not a pnpm workspace package: a package gets a Codecov flag and an lcov upload in the

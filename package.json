@@ -38,7 +38,7 @@
     "spec:lint:static": "cli/bin/rando.mjs render spec && spectral lint --ruleset .spectral.yaml --fail-severity error apps/api/.openapi-rendered.json",
     "swift:build": "sh apps/swift/scripts/xcode.sh build",
     "swift:config": "holocron dev -- sh apps/swift/scripts/render-config.sh",
-    "swift:dev": "holocron dev -- sh apps/swift/scripts/xcode.sh open",
+    "swift:dev": "holocron dev -- sh apps/swift/scripts/dev.sh",
     "swift:test": "sh apps/swift/scripts/xcode.sh test",
     "test": "turbo run test",
     "test:unit": "turbo run test:unit",
