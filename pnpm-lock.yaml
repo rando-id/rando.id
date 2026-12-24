@@ -45,6 +45,12 @@ catalogs:
     '@testing-library/user-event':
       specifier: ^14.6.15
       version: 14.6.15
+    '@theholocron/icon-component':
+      specifier: ^2.6.3
+      version: 2.6.3
+    '@theholocron/symbolset-icons':
+      specifier: ^2.1.0
+      version: 2.1.0
     '@ts-rest/open-api':
       specifier: ^3.52.1
       version: 3.52.1
@@ -844,6 +850,12 @@ importers:
       '@tanstack/react-query':
         specifier: catalog:apps
         version: 5.108.7(@types/react@19.2.16)(react@19.2.3)
+      '@theholocron/icon-component':
+        specifier: catalog:apps
+        version: 2.6.3(react@19.2.3)(tamagui@1.144.4(react-dom@19.2.3(react@19.2.3))(react-native@0.86.0(@babel/core@7.29.7)(@types/react@19.2.16)(bufferutil@4.2.0)(react@19.2.3)(utf-8-validate@6.1.0))(react@19.2.3))
+      '@theholocron/symbolset-icons':
+        specifier: catalog:apps
+        version: 2.1.0
       maplibre-gl:
         specifier: catalog:apps
         version: 6.22.0(@types/react@19.2.16)(immer@9.0.21)(react@19.2.3)(use-sync-external-store@1.6.0(react@19.2.3))
@@ -5700,6 +5712,16 @@ packages:
       vitest:
         optional: true
 
+  '@theholocron/icon-component@2.6.3':
+    resolution: {integrity: sha512-oyMk+qNEdSELdT7Z6QrMXkw5xz5eDpHZq6mNIm3+7Bup7jc2i1HD+22lc6zU33bK4E7vp7LEpfF3n4BrrqEXGA==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      react: 19.2.3
+      tamagui: ^3
+    peerDependenciesMeta:
+      tamagui:
+        optional: true
+
   '@theholocron/json-utils@2.0.2':
     resolution: {integrity: sha512-KUMcf3h8og3mC8PiJcUhT7FRwr+8k8DdTSz7P067ztDozyqg3GUDiU/p7qz8GqveBk7/OvRKK/xzzLS9kGtdpw==}
     engines: {node: '>=22'}
@@ -5827,6 +5849,10 @@ packages:
     peerDependenciesMeta:
       '@semantic-release/exec':
         optional: true
+
+  '@theholocron/symbolset-icons@2.1.0':
+    resolution: {integrity: sha512-di1+TZPcZCXWAUeuboWeGvyXfOZTiDBnaEO0BJEgCXRhqq9rlt7GeKHNLU2MBABeHQ5w54LApB+rKtjD4adVcw==}
+    engines: {node: '>=22.0.0'}
 
   '@theholocron/tsconfig@9.2.2':
     resolution: {integrity: sha512-wki/dimXdzOjED6WaOyjLu11m/Gs4rhTSwZxuBx08ZvIYvU9L9KcOB/7na9aDGBk15R00QicpcWnnwverbeEsg==}
@@ -18040,6 +18066,13 @@ snapshots:
       - posthog-node
       - posthog-react-native
 
+  '@theholocron/icon-component@2.6.3(react@19.2.3)(tamagui@1.144.4(react-dom@19.2.3(react@19.2.3))(react-native@0.86.0(@babel/core@7.29.7)(@types/react@19.2.16)(bufferutil@4.2.0)(react@19.2.3)(utf-8-validate@6.1.0))(react@19.2.3))':
+    dependencies:
+      '@theholocron/symbolset-icons': 2.1.0
+      react: 19.2.3
+    optionalDependencies:
+      tamagui: 1.144.4(react-dom@19.2.3(react@19.2.3))(react-native@0.86.0(@babel/core@7.29.7)(@types/react@19.2.16)(bufferutil@4.2.0)(react@19.2.3)(utf-8-validate@6.1.0))(react@19.2.3)
+
   '@theholocron/json-utils@2.0.2': {}
 
   '@theholocron/kyber@6.32.0(@inquirer/prompts@8.8.2(@types/node@22.20.8))(@inquirer/search@4.4.2(@types/node@22.20.8))(@napi-rs/keyring@2.1.2)(@theholocron/datapad@6.32.0)(@theholocron/observability@1.0.1(@axiomhq/pino@2.0.0)(@sentry/node@11.24.0(rollup@2.80.0)(webpack@5.107.2(esbuild@0.28.1)))(dotenv@18.0.10)(pino-pretty@13.2.0)(pino@10.4.0)(posthog-node@6.8.0(@opentelemetry/api@1.10.0))(vitest@5.1.2))(chalk@6.0.1)(clipboardy@5.3.2)(dotenv@18.0.10)(ora@10.0.0)(yargs@18.2.1)':
@@ -18116,6 +18149,8 @@ snapshots:
       semantic-release: 26.0.2
     optionalDependencies:
       '@semantic-release/exec': 7.1.0(semantic-release@26.0.2)
+
+  '@theholocron/symbolset-icons@2.1.0': {}
 
   '@theholocron/tsconfig@9.2.2(typescript@6.0.3)':
     dependencies:

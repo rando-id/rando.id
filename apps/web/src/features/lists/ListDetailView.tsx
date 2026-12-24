@@ -3,13 +3,13 @@
 // One list's detail page. Shows members, lets the user rename or delete
 // the list, and remove members from it. Adding members is done from the
 // contact detail page (the contact is the noun the user is acting on).
-
 import { ApiError } from "@rando/api-client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button, Input, Text, XStack, YStack } from "tamagui";
 
+import { Left, Star } from "../../icons";
 import { displayName } from "../contacts/helpers";
 import { useDeleteList, useList, useRemoveListMember, useUpdateList } from "../contacts/hooks";
 
@@ -82,7 +82,9 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 		return (
 			<YStack p="$4" gap="$3">
 				<Link href="/lists" style={{ textDecoration: "none" }}>
-					<Button size="$2">← Back</Button>
+					<Button size="$2" icon={<Left size={14} />}>
+						Back
+					</Button>
 				</Link>
 				<Text color="$red10">Couldn&apos;t load list: {loadError.message}</Text>
 			</YStack>
@@ -103,7 +105,9 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 		<YStack p="$4" gap="$4" maxW={640}>
 			<XStack items="center" justify="space-between">
 				<Link href="/lists" style={{ textDecoration: "none" }}>
-					<Button size="$2">← Back</Button>
+					<Button size="$2" icon={<Left size={14} />}>
+						Back
+					</Button>
 				</Link>
 				<Button size="$2" theme="red" onPress={() => void handleDelete()} disabled={busy}>
 					Delete list
@@ -163,7 +167,8 @@ export function ListDetailView({ id }: ListDetailViewProps) {
 							>
 								<YStack>
 									<Text fontSize="$5" fontWeight="600">
-										{m.favorite ? "★ " : ""}
+										{m.favorite ? <Star size={16} title="Favorite" /> : null}
+										{m.favorite ? " " : ""}
 										{displayName(m)}
 									</Text>
 									<Text fontSize="$2" color="$colorPress">

@@ -107,7 +107,7 @@ describe("ContactsList", () => {
 		renderWithTamagui(<ContactsList />);
 		expect(screen.getByText("Wilson Park")).toBeInTheDocument();
 		expect(screen.getByText("No location yet")).toBeInTheDocument();
-		expect(screen.getByText(/★/)).toBeInTheDocument();
+		expect(screen.getByRole("img", { name: "Favorite" })).toBeInTheDocument();
 		expect(screen.getAllByRole("link").some((a) => a.getAttribute("href") === "/contacts/c1")).toBe(true);
 	});
 
