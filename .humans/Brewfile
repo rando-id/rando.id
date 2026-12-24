@@ -20,3 +20,6 @@ cask "1password-cli" # bin: op
 # The local Postgres + PostGIS container (`docker compose up -d`) and the tunnel run in Docker, so `cloudflared` and
 # `postgresql` are not needed on the host. OrbStack is the lighter default; any runtime that provides `docker` works.
 cask "orbstack" # bin: docker
+
+# The iOS app (`apps/swift`): its Xcode project is generated from `project.yml`. Xcode itself comes from the App Store.
+brew "xcodegen"

@@ -1,5 +1,5 @@
 // cp Config/Local.xcconfig.example Config/Local.xcconfig
-// Same Clerk application the web/native apps use (pk_test_... in 1Password, apps/native EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY).
+// Same Clerk application the web/native apps use (pk_test_... in 1Password, NATIVE_CLERK_PUBLISHABLE_KEY; `pnpm swift:config` fills this file from the vault).
 CLERK_PUBLISHABLE_KEY = pk_test_REPLACE_ME
 // The simulator reaches the host's localhost directly. On a device use your Mac's LAN address or the deployed API.
 API_BASE_URL = http:/$()/localhost:4000

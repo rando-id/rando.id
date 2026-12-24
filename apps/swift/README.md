@@ -6,7 +6,7 @@ everyone you have met, lists, and optional sign-in with Clerk that syncs with `a
 ## Running it
 
 ```sh
-brew install xcodegen          # once
+brew bundle --file .humans/Brewfile   # once (installs xcodegen; Xcode comes from the App Store)
 cd apps/swift
 xcodegen generate              # the .xcodeproj is generated and gitignored; project.yml is the source
 open Rando.xcodeproj           # pick a simulator, press ⌘R
@@ -17,12 +17,12 @@ With no configuration the app is **local-only**: no sign-in, data stays on the d
 To turn on sign-in and sync, fill `Config/Local.xcconfig` (gitignored) from the vault, like the other apps do:
 
 ```sh
-pnpm exec holocron dev -- apps/swift/scripts/render-config.sh   # reads the `dev` layer (1Password Environment)
+pnpm swift:config      # holocron dev -- render-config.sh: reads the `dev` layer (1Password Environment)
 xcodegen generate
 ```
 
-The script accepts the names in `.env.example` and, as a fallback, the ones the Expo and Next apps already use
-(`EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`, `EXPO_PUBLIC_RANDO_API_URL`), so the existing Environment needs no new entry. To
+The names are in `.env.example`: `NATIVE_CLERK_PUBLISHABLE_KEY` and `NATIVE_RANDO_API_URL`, a prefix for values every
+native app reads (add them to the `dev` Environment in 1Password; `apps/native` can move to them later). To
 do it by hand instead, copy `Config/Local.xcconfig.example` and set:
 
 | Key                     | Value                                                                             |
@@ -53,9 +53,16 @@ The API carries only part of what the app stores. These stay on the device:
 
 ## Tests
 
+From the repo root (each soft-skips off macOS, so nothing breaks on a Linux runner):
+
 ```sh
-xcodebuild test -project Rando.xcodeproj -scheme Rando -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+pnpm swift:test     # xcodegen + xcodebuild test on the iPhone 17 simulator (SIMULATOR='iPhone 17 Pro' to change)
+pnpm swift:build    # the same build without the tests
+pnpm swift:dev      # render Config/Local.xcconfig from the vault, generate the project, open Xcode
 ```
+
+`apps/swift` is deliberately not a pnpm workspace package: a package gets a Codecov flag and an lcov upload in the
+generated workflows, and Xcode has neither. The scripts live in the root `package.json` instead.
 
 Debug launch arguments: `-seed` (sample contacts, skips the welcome), `-inMemory` (throwaway store),
 `-tab N` (start on a tab), `-openFirst` (open the first contact), `-showForm` (open the new-contact form).

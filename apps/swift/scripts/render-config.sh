@@ -4,21 +4,20 @@
 #   pnpm exec holocron dev -- apps/swift/scripts/render-config.sh      # `dev` layer of 1Password
 #   pnpm exec holocron dev --environment local -- apps/swift/scripts/render-config.sh
 #
-# Names follow apps/swift/.env.example. The Expo/Next names the other apps already use are accepted too, so the
-# existing Environment works without a new entry. Only the publishable key and the API URL are written (neither is
-# secret); nothing is printed.
+# Names follow apps/swift/.env.example: `NATIVE_*` is the prefix for values every native app reads (apps/native could
+# move to it too). Only the publishable key and the API URL are written (neither is secret); nothing is printed.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
 out="$here/Config/Local.xcconfig"
 
-key="${CLERK_PUBLISHABLE_KEY:-${EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY:-${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}}}"
-api="${API_BASE_URL:-${EXPO_PUBLIC_RANDO_API_URL:-${NEXT_PUBLIC_RANDO_API_URL:-http://localhost:4000}}}"
+key="${NATIVE_CLERK_PUBLISHABLE_KEY:-}"
+api="${NATIVE_RANDO_API_URL:-http://localhost:4000}"
 
 case "$key" in
 pk_*) ;;
 *)
-	echo "render-config: no Clerk publishable key (pk_...) in the environment; run it through 'holocron dev --'." >&2
+	echo "render-config: no NATIVE_CLERK_PUBLISHABLE_KEY (pk_...) in the environment; run it through 'holocron dev --'." >&2
 	exit 1
 	;;
 esac
