@@ -27,6 +27,8 @@ export async function reverseGeocode(lat: number, lng: number, signal?: AbortSig
 	url.searchParams.set("addressdetails", "1");
 
 	try {
+		// Holocron's REST client takes no AbortSignal, and this lookup is cancelled when the user moves the pin again.
+		// eslint-disable-next-line no-restricted-globals
 		const res = await fetch(url.toString(), {
 			headers: { "User-Agent": USER_AGENT_HEADER_VALUE },
 			signal,

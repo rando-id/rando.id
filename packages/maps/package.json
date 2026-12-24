@@ -13,6 +13,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@theholocron/http-client": "catalog:"
+  },
   "devDependencies": {
     "@theholocron/tsconfig": "catalog:",
     "@theholocron/vitest-config": "catalog:",

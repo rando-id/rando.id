@@ -5,12 +5,15 @@ import { react } from "@theholocron/eslint-config/react";
 import { vitest } from "@theholocron/eslint-config/vitest";
 import type { Linter } from "eslint";
 
+import clients from "../../eslint.clients";
+
 const config: Linter.Config[] = [
 	...base(),
 	...typescript(),
 	...react(),
 	...vitest(),
 	...packageJson(),
+	...clients,
 	// Resolve each package's `tsconfig.json` from this folder, not from the folder `eslint` was started in: the
 	// pre-commit hook lints from the repository root, where several configs apply and the parser cannot choose.
 	{

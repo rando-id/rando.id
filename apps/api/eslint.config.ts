@@ -6,6 +6,8 @@ import { react } from "@theholocron/eslint-config/react";
 import { vitest } from "@theholocron/eslint-config/vitest";
 import type { Linter } from "eslint";
 
+import clients from "../../eslint.clients";
+
 // Holocron's `nextApp()` bundle without its Storybook and Cypress parts: this app has neither.
 const config: Linter.Config[] = [
 	...base(),
@@ -14,6 +16,7 @@ const config: Linter.Config[] = [
 	...next(),
 	...vitest(),
 	...packageJson(),
+	...clients,
 	// Resolve each package's `tsconfig.json` from this folder, not from the folder `eslint` was started in: the
 	// pre-commit hook lints from the repository root, where several configs apply and the parser cannot choose.
 	{

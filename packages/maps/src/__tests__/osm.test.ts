@@ -54,9 +54,37 @@ describe("osmAdapter.reverseGeocode", () => {
 		expect(headers["user-agent"]).toContain("rando.id");
 	});
 
+	it("sends no Authorization header to the public service", async () => {
+		const { calls } = stubFetch({ ok: true, body: { display_name: "x" } });
+		await osmAdapter.reverseGeocode({ lat: 0, lng: 0 });
+		const headers = calls[0]?.init?.headers as Record<string, string>;
+		expect(Object.keys(headers).map((h) => h.toLowerCase())).not.toContain("authorization");
+	});
+
 	it("throws GeocodingError when the API returns a non-ok response", async () => {
 		stubFetch({ ok: false, body: {} });
 		await expect(osmAdapter.reverseGeocode({ lat: 0, lng: 0 })).rejects.toBeInstanceOf(GeocodingError);
+	});
+
+	it("reports a request that got no answer as a GeocodingError with status 0", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => {
+				throw new TypeError("network down");
+			})
+		);
+		await expect(osmAdapter.reverseGeocode({ lat: 0, lng: 0 })).rejects.toMatchObject({
+			name: "GeocodingError",
+			status: 0,
+		});
+	});
+
+	it("passes on an error that is not an API failure", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => new Response("<html>not json</html>", { status: 200 }))
+		);
+		await expect(osmAdapter.reverseGeocode({ lat: 0, lng: 0 })).rejects.not.toBeInstanceOf(GeocodingError);
 	});
 
 	it("returns null when display_name is missing", async () => {
@@ -107,7 +135,7 @@ describe("osmAdapter.search", () => {
 	it("URL-encodes the search query", async () => {
 		const { calls } = stubFetch({ ok: true, body: [] });
 		await osmAdapter.search("café & bar");
-		expect(calls[0]?.url).toContain(encodeURIComponent("café & bar"));
+		expect(new URL(calls[0]?.url ?? "").searchParams.get("q")).toBe("café & bar");
 	});
 
 	it("throws GeocodingError on non-ok response", async () => {

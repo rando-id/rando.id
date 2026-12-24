@@ -84,6 +84,26 @@ describe("NeonDbProvider", () => {
 		await expect(provider.listProjects()).rejects.toBeInstanceOf(ProviderApiError);
 	});
 
+	it("reports the status and body of a failed call", async () => {
+		const stub = stubFetch([{ status: 403, text: "forbidden" }]);
+		await expect(adapter(stub).listProjects()).rejects.toMatchObject({
+			provider: "neon",
+			status: 403,
+			body: "forbidden",
+		});
+	});
+
+	it("reports a request that never got an answer as a ProviderApiError", async () => {
+		const provider = new NeonDbProvider({
+			apiKey: "token-abc",
+			baseUrl: "https://neon.test/api/v2",
+			fetch: async () => {
+				throw new TypeError("network down");
+			},
+		});
+		await expect(provider.listProjects()).rejects.toMatchObject({ provider: "neon", status: 0 });
+	});
+
 	it("resetBranch POSTs to /restore with source_branch_id", async () => {
 		const stub = stubFetch([{ status: 200, body: {} }]);
 		await adapter(stub).resetBranch({
