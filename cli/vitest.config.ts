@@ -1,23 +1,25 @@
+import { coverage } from "@theholocron/vitest-config/coverage";
+import { node } from "@theholocron/vitest-config/node";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
-	test: {
-		environment: "node",
+// `src/**/types.ts` are type-only modules: nothing executes.
+export default defineConfig(
+	node({
 		globals: false,
 		include: ["src/**/*.test.ts"],
 		coverage: {
-			provider: "v8",
+			...coverage,
 			reporter: ["text", "lcov", "cobertura", "json-summary"],
 			reportsDirectory: "coverage",
 			include: ["src/**/*.ts"],
 			exclude: [
+				...coverage.exclude,
 				"src/**/__tests__/**",
 				"src/**/*.test.ts",
 				"src/**/*.d.ts",
-				// Type-only modules: nothing executes.
 				"src/**/types.ts",
 			],
 			thresholds: { lines: 94, functions: 95, branches: 87, statements: 94 },
 		},
-	},
-});
+	})
+);

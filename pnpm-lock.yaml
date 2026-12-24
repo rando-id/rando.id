@@ -131,6 +131,9 @@ catalogs:
     '@theholocron/tsconfig':
       specifier: ^9.2.2
       version: 9.2.2
+    '@theholocron/vitest-config':
+      specifier: ^9.2.2
+      version: 9.2.2
     '@types/node':
       specifier: ^22.20.8
       version: 22.20.8
@@ -527,6 +530,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -627,6 +633,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -742,6 +751,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@types/react':
         specifier: 'catalog:'
         version: 19.2.16
@@ -860,6 +872,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.1)(vitest@5.1.2))(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -939,6 +954,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -988,6 +1006,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -1013,6 +1034,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -1031,6 +1055,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -1056,6 +1083,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -1087,6 +1117,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.8
@@ -1114,6 +1147,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -1132,6 +1168,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -1150,6 +1189,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -1172,6 +1214,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -1200,6 +1245,9 @@ importers:
       '@theholocron/tsconfig':
         specifier: 'catalog:'
         version: 9.2.2(typescript@6.0.3)
+      '@theholocron/vitest-config':
+        specifier: 'catalog:'
+        version: 9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)
       '@types/react':
         specifier: 'catalog:'
         version: 19.2.16
@@ -5764,6 +5812,43 @@ packages:
   '@theholocron/vercel-client@2.19.0':
     resolution: {integrity: sha512-zdEKv+E2B4XVb43egXQQDVL7QGVMO2D9W3jvNjaKj8M2xphOrKIcI6p8PkoQnl/874OGb3cmAZMg3mhYDc0B2Q==}
     engines: {node: '>=22.0.0'}
+
+  '@theholocron/vitest-config@9.2.2':
+    resolution: {integrity: sha512-909BdezQGWZN9WgEH3p1xtSIWeedejHHg+WcRDH9IseHelv/9oDHFoNPU/XB+Te85zEzaMzVsxW51jRnQwIIow==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@storybook/addon-vitest': ^10 || ^11
+      '@testing-library/jest-dom': ^6
+      '@testing-library/react': ^16
+      '@testing-library/user-event': ^14
+      '@vitest/browser': ^4 || ^5
+      '@vitest/browser-playwright': ^4 || ^5
+      '@vitest/coverage-v8': ^4 || ^5
+      jsdom: ^26
+      playwright: ^1
+      storybook: ^10 || ^11
+      vitest: ^4 || ^5
+    peerDependenciesMeta:
+      '@storybook/addon-vitest':
+        optional: true
+      '@testing-library/jest-dom':
+        optional: true
+      '@testing-library/react':
+        optional: true
+      '@testing-library/user-event':
+        optional: true
+      '@vitest/browser':
+        optional: true
+      '@vitest/browser-playwright':
+        optional: true
+      '@vitest/coverage-v8':
+        optional: true
+      jsdom:
+        optional: true
+      playwright:
+        optional: true
+      storybook:
+        optional: true
 
   '@ts-rest/core@3.52.1':
     resolution: {integrity: sha512-tAjz7Kxq/grJodcTA1Anop4AVRDlD40fkksEV5Mmal88VoZeRKAG8oMHsDwdwPZz+B/zgnz0q2sF+cm5M7Bc7g==}
@@ -18028,6 +18113,27 @@ snapshots:
       - posthog-node
       - posthog-react-native
       - vitest
+
+  '@theholocron/vitest-config@9.2.2(@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.1)(vitest@5.1.2))(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)':
+    dependencies:
+      vitest: 5.1.2(@edge-runtime/vm@3.2.0)(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(msw@3.0.11(@types/node@22.20.8)(graphql@16.14.1)(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.3(@types/node@22.20.8)(esbuild@0.25.12)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.16)(yaml@2.9.1))
+    optionalDependencies:
+      '@testing-library/jest-dom': 8.0.0(@testing-library/dom@10.4.1)(vitest@5.1.2)
+      '@testing-library/react': 16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@testing-library/user-event': 14.6.15(@testing-library/dom@10.4.1)
+      '@vitest/coverage-v8': 5.1.2(vitest@5.1.2)
+      jsdom: 31.3.0(@noble/hashes@1.8.2)
+      playwright: 1.66.1
+
+  '@theholocron/vitest-config@9.2.2(@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(@testing-library/user-event@14.6.15(@testing-library/dom@10.4.1))(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(playwright@1.66.1)(vitest@5.1.2)':
+    dependencies:
+      vitest: 5.1.2(@edge-runtime/vm@3.2.0)(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(msw@3.0.11(@types/node@22.20.8)(graphql@16.14.1)(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.51.3)(tsx@4.23.16)(yaml@2.9.1))
+    optionalDependencies:
+      '@testing-library/react': 16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.16))(@types/react@19.2.16)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      '@testing-library/user-event': 14.6.15(@testing-library/dom@10.4.1)
+      '@vitest/coverage-v8': 5.1.2(vitest@5.1.2)
+      jsdom: 31.3.0(@noble/hashes@1.8.2)
+      playwright: 1.66.1
 
   '@ts-rest/core@3.52.1(@types/node@22.20.8)(zod@3.25.76)':
     optionalDependencies:

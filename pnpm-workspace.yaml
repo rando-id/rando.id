@@ -28,6 +28,7 @@ catalog:
   "@tamagui/config": ^1.144.0
   "@theholocron/eslint-config": ^9.2.2
   "@theholocron/tsconfig": ^9.2.2
+  "@theholocron/vitest-config": ^9.2.2
   # Held on the 22 line: .node-version and every engines field say Node 22, and
   # @types/node must match the runtime's API surface (26 is the latest).
   "@types/node": ^22.20.8

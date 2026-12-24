@@ -1,21 +1,23 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { coverage } from "@theholocron/vitest-config/coverage";
+import { node } from "@theholocron/vitest-config/node";
 import { defineConfig } from "vitest/config";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-	test: {
-		environment: "node",
+	...node({
 		globals: true,
 		exclude: ["node_modules", ".next", "dist"],
 		coverage: {
-			provider: "v8",
+			...coverage,
 			reporter: ["text", "lcov", "html", "json-summary", "cobertura"],
 			// App Router routes live in `app/`, helpers in `src/`. Include both.
 			include: ["app/**/*.ts", "src/**/*.ts"],
 			exclude: [
+				...coverage.exclude,
 				"**/__tests__/**",
 				"**/*.test.ts",
 				"**/*.d.ts",
@@ -30,7 +32,7 @@ export default defineConfig({
 			// sits just under that so coverage cannot regress.
 			thresholds: { lines: 97, functions: 100, branches: 90, statements: 97 },
 		},
-	},
+	}),
 	resolve: {
 		// Next.js's `@/...` alias points at apps/api/src — mirror it here so
 		// route handlers can import `@/lib/...` in tests too.

@@ -1,18 +1,19 @@
+import { coverage } from "@theholocron/vitest-config/coverage";
+import { node } from "@theholocron/vitest-config/node";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
-	test: {
-		environment: "node",
+// The package is a const taxonomy; measured 100% across the board.
+export default defineConfig(
+	node({
 		globals: false,
 		include: ["src/**/*.test.ts"],
 		coverage: {
-			provider: "v8",
+			...coverage,
 			reporter: ["text", "lcov", "cobertura"],
 			reportsDirectory: "coverage",
 			include: ["src/**/*.ts"],
-			exclude: ["src/**/__tests__/**", "src/**/*.test.ts", "src/**/*.d.ts"],
-			// The package is a const taxonomy; measured 100% across the board.
+			exclude: [...coverage.exclude, "src/**/__tests__/**", "src/**/*.test.ts", "src/**/*.d.ts"],
 			thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
 		},
-	},
-});
+	})
+);
