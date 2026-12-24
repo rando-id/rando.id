@@ -7,6 +7,9 @@ export default defineConfig({
 	plugins: [react()],
 	...reactPreset({
 		setupFiles: ["./vitest.setup.ts"],
+		// The pre-push hook runs every package's tests at once; a jsdom render of the picker took 5.5 s under that
+		// load and passes alone in under one.
+		testTimeout: 30_000,
 		include: ["src/**/*.test.{ts,tsx}", "__tests__/**/*.test.{ts,tsx}"],
 		exclude: ["node_modules", ".next", "dist"],
 		coverage: {
