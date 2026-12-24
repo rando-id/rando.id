@@ -39,6 +39,7 @@
     "@testing-library/react": "catalog:apps",
     "@theholocron/eslint-config": "catalog:",
     "@theholocron/tsconfig": "catalog:",
+    "@theholocron/vitest-config": "catalog:",
     "@types/react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@vitest/eslint-plugin": "catalog:",

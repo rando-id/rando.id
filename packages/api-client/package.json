@@ -20,6 +20,7 @@
   },
   "devDependencies": {
     "@theholocron/tsconfig": "catalog:",
+    "@theholocron/vitest-config": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "openapi-typescript": "catalog:packages",
     "typescript": "catalog:",

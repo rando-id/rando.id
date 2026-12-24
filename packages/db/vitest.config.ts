@@ -1,8 +1,9 @@
+import { coverage } from "@theholocron/vitest-config/coverage";
+import { node } from "@theholocron/vitest-config/node";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
-	test: {
-		environment: "node",
+export default defineConfig(
+	node({
 		globals: false,
 		// PostGIS-dependent tests are slow (real Postgres + migrations) so
 		// we keep them serialized and give them a generous timeout.
@@ -11,10 +12,11 @@ export default defineConfig({
 		testTimeout: 30_000,
 		hookTimeout: 60_000,
 		coverage: {
-			provider: "v8",
+			...coverage,
 			reporter: ["text", "lcov", "html", "json-summary", "cobertura"],
 			include: ["src/**/*.ts"],
 			exclude: [
+				...coverage.exclude,
 				"src/**/__tests__/**",
 				"src/**/*.test.ts",
 				"src/**/*.d.ts",
@@ -45,5 +47,5 @@ export default defineConfig({
 				? { lines: 98, functions: 40, branches: 90, statements: 98 }
 				: { lines: 40, functions: 5, branches: 95, statements: 40 },
 		},
-	},
-});
+	})
+);

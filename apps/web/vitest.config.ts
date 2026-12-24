@@ -1,24 +1,24 @@
+import { coverage } from "@theholocron/vitest-config/coverage";
+import { react as reactPreset } from "@theholocron/vitest-config/react";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	plugins: [react()],
-	test: {
-		environment: "jsdom",
-		globals: true,
+	...reactPreset({
 		setupFiles: ["./vitest.setup.ts"],
 		include: ["src/**/*.test.{ts,tsx}", "__tests__/**/*.test.{ts,tsx}"],
 		exclude: ["node_modules", ".next", "dist"],
 		coverage: {
-			provider: "v8",
+			...coverage,
 			reporter: ["text", "lcov", "cobertura"],
 			reportsDirectory: "coverage",
 			include: ["src/**/*.{ts,tsx}", "proxy.ts"],
 			exclude: [
+				...coverage.exclude,
 				"src/**/__tests__/**",
 				"src/**/*.test.{ts,tsx}",
 				"src/**/*.d.ts",
-				"src/test/**",
 				// Test helpers, not product code.
 				"src/test/**",
 				// MapPicker needs WebGL/canvas — not testable in jsdom.
@@ -28,5 +28,5 @@ export default defineConfig({
 			],
 			thresholds: { lines: 99, functions: 97, branches: 95, statements: 99 },
 		},
-	},
+	}),
 });

@@ -54,6 +54,8 @@ pnpm-debug.log*
 
 # testing
 coverage/
+# The vitest-config presets write a JUnit report next to each package's tests.
+test-report.junit.xml
 playwright-report/
 test-results/
 
