@@ -4,7 +4,7 @@
 #   pnpm exec holocron dev -- apps/swift/scripts/render-config.sh      # `dev` layer of 1Password
 #   pnpm exec holocron dev --environment local -- apps/swift/scripts/render-config.sh
 #
-# Names follow apps/swift/.env.example: `NATIVE_*` is the prefix for values every native app reads (apps/native could
+# Names follow apps/swift/.env.example: `NATIVE_CLERK_PUBLISHABLE_KEY` is prefixed for native apps (apps/native could
 # move to it too). Only the publishable key and the API URL are written (neither is secret); nothing is printed.
 set -eu
 
@@ -12,7 +12,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 out="$here/Config/Local.xcconfig"
 
 key="${NATIVE_CLERK_PUBLISHABLE_KEY:-}"
-api="${NATIVE_RANDO_API_URL:-http://localhost:4000}"
+api="${RANDO_API_URL:-http://localhost:4000}"
 
 case "$key" in
 pk_*) ;;

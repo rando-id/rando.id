@@ -21,8 +21,10 @@ pnpm swift:config      # holocron dev -- render-config.sh: reads the `dev` layer
 xcodegen generate
 ```
 
-The names are in `.env.example`: `NATIVE_CLERK_PUBLISHABLE_KEY` and `NATIVE_RANDO_API_URL`, a prefix for values every
-native app reads (add them to the `dev` Environment in 1Password; `apps/native` can move to them later). To
+The names are in `.env.example`: `NATIVE_CLERK_PUBLISHABLE_KEY` and `RANDO_API_URL` (add both to the
+`dev` Environment in 1Password). `RANDO_API_URL` is `http://localhost:4000` for the simulator, or
+`https://dev-api.rando-id.dev` to go through the `rando-dev` Cloudflare tunnel, which a real device can reach (`swift:dev`
+starts the tunnel when `CLOUDFLARE_TUNNEL_TOKEN` is in the layer). To
 do it by hand instead, copy `Config/Local.xcconfig.example` and set:
 
 | Key                     | Value                                                                             |
