@@ -69,7 +69,8 @@ export class NeonDbProvider implements DbProvider {
 			return await run();
 		} catch (e) {
 			if (e instanceof HolocronApiError) {
-				throw new ProviderApiError("neon", e.status ?? 0, String(e.details ?? ""), e.message);
+				// The client sets `status` to 0 when no response came back, and `details` is the raw body text.
+				throw new ProviderApiError("neon", e.status as number, e.details as string, e.message);
 			}
 			throw e;
 		}
