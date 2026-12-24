@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { type FetchedSpec, fetchSpecToFile } from "./spec-fetch";
+import { type FetchedSpec, fetchSpecToFile } from "@theholocron/astromech/lint";
 
 export interface SpecDeps {
 	/** The repository root: `render` writes under it and Spectral runs from it. */

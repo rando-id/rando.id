@@ -1,10 +1,10 @@
 // `rando lint spec` — lint the live OpenAPI spec (CI runs it against the deployed preview) or a file, with Spectral and
 // `.spectral.yaml`.
 
+import type { FetchedSpec } from "@theholocron/astromech/lint";
 import { Command } from "commander";
 
 import { DEFAULT_URL, defaultSpecDeps, type SpecDeps } from "../domain/spec";
-import type { FetchedSpec } from "../domain/spec-fetch";
 import type { Io } from "../output";
 
 export function lintCommand(_io: Io, deps: SpecDeps = defaultSpecDeps()): Command {
