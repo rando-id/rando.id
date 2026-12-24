@@ -142,24 +142,26 @@ catalogs:
     "@testing-library/jest-dom": ^8.0.0
     "@testing-library/react": ^16.3.3
     "@testing-library/user-event": ^14.6.15
+    "@theholocron/icon-component": ^2.6.3
+    "@theholocron/symbolset-icons": ^2.1.0
     "@ts-rest/open-api": ^3.52.1
     "@ts-rest/serverless": ^3.52.1
     "@types/react-dom": ^19.0.2
     "@vitejs/plugin-react": ^6.3.1
     "@vitest/ui": ^5.1.2
     babel-preset-expo: ~56.0.21
-    expo: ~56.0.24
     expo-crypto: ~56.0.5
     expo-location: ~56.0.26
     expo-secure-store: ~56.0.4
     expo-status-bar: ~56.0.4
+    expo: ~56.0.24
     jsdom: ^31.3.0
     maplibre-gl: ^6.22.0
     next: ^16.5.1
     react-dom: ^19.2.7
-    react-native: 0.86.0
     react-native-safe-area-context: ^5.11.1
     react-native-web: ~0.21.0
+    react-native: 0.86.0
     svix: ^2.11.2
   cli:
     "@inquirer/prompts": ^10.0.0

@@ -73,7 +73,8 @@ describe("ListDetailView", () => {
 			error: null,
 		};
 		renderWithTamagui(<ListDetailView id="l1" />);
-		expect(screen.getByText("★ Jane")).toBeInTheDocument();
+		expect(screen.getByRole("img", { name: "Favorite" })).toBeInTheDocument();
+		expect(screen.getAllByText("Jane").length).toBeGreaterThan(0);
 		expect(screen.getByText("No location yet")).toBeInTheDocument();
 	});
 

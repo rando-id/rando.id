@@ -3,12 +3,12 @@
 // Contact detail page. View mode shows the fields + a favorite toggle;
 // Edit mode swaps to inputs for name + notes. Read/write both go through
 // the TanStack Query hooks layer so list and detail views stay in sync.
-
 import { ApiError } from "@rando/api-client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Input, Label, Paragraph, Text, XStack, YStack } from "tamagui";
 
+import { Left, Star } from "../../icons";
 import { buildContactPatch, displayName, type EditContactDraft, validateEditContactDraft } from "./helpers";
 import { useAddListMember, useContact, useLists, useUpdateContact } from "./hooks";
 
@@ -106,7 +106,9 @@ export function ContactDetailView({ id }: ContactDetailViewProps) {
 		return (
 			<YStack p="$4" gap="$3">
 				<Link href="/contacts" style={{ textDecoration: "none" }}>
-					<Button size="$2">← Back</Button>
+					<Button size="$2" icon={<Left size={14} />}>
+						Back
+					</Button>
 				</Link>
 				<Text color="$red10">Couldn&apos;t load contact: {loadError.message}</Text>
 			</YStack>
@@ -125,12 +127,19 @@ export function ContactDetailView({ id }: ContactDetailViewProps) {
 		<YStack p="$4" gap="$4" maxW={640}>
 			<XStack items="center" justify="space-between">
 				<Link href="/contacts" style={{ textDecoration: "none" }}>
-					<Button size="$2">← Back</Button>
+					<Button size="$2" icon={<Left size={14} />}>
+						Back
+					</Button>
 				</Link>
 				{!editing ? (
 					<XStack gap="$2">
-						<Button size="$2" onPress={() => void toggleFavorite()} disabled={busy}>
-							{contact.favorite ? "★ Unfavorite" : "☆ Favorite"}
+						<Button
+							size="$2"
+							icon={<Star size={14} style={{ opacity: contact.favorite ? 1 : 0.4 }} />}
+							onPress={() => void toggleFavorite()}
+							disabled={busy}
+						>
+							{contact.favorite ? "Unfavorite" : "Favorite"}
 						</Button>
 						<Button size="$2" theme="accent" onPress={() => setEditing(true)} disabled={busy}>
 							Edit

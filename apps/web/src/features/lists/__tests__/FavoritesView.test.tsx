@@ -66,7 +66,7 @@ describe("FavoritesView", () => {
 		expect(useFavorites).toHaveBeenCalledWith({ lat: 1, lng: 2 });
 		expect(screen.getByText("2.5 km")).toBeInTheDocument();
 		expect(screen.getByText("No location yet")).toBeInTheDocument();
-		expect(screen.getByText("★ Unnamed")).toBeInTheDocument();
+		expect(screen.getByText("Unnamed")).toBeInTheDocument();
 	});
 
 	it("marks each favorite's name, location and distance as redacted, for the screenshot to cover", () => {
@@ -76,7 +76,7 @@ describe("FavoritesView", () => {
 			error: null,
 		};
 		renderWithTamagui(<FavoritesView />);
-		for (const text of ["★ Jane Doe", "Park", "2.5 km"]) {
+		for (const text of ["Jane Doe", "Park", "2.5 km"]) {
 			expect(screen.getByText(text)).toHaveAttribute("data-redacted", "true");
 		}
 	});

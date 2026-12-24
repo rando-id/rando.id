@@ -3,12 +3,12 @@
 // Lists index page. Shows a fixed "Favorites" tile (favorite=true filter
 // on contacts — not a row in the lists table) at the top, then the
 // user's custom lists, then a "+ New" button.
-
 import { ApiError } from "@rando/api-client";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Input, Text, XStack, YStack } from "tamagui";
 
+import { Star } from "../../icons";
 import { useCreateList, useFavorites, useLists } from "../contacts/hooks";
 
 export function ListsIndex() {
@@ -53,7 +53,7 @@ export function ListsIndex() {
 					hoverStyle={{ bg: "$backgroundHover" }}
 					cursor="pointer"
 				>
-					<Text fontSize="$5">★</Text>
+					<Star size={20} />
 					<YStack flex={1}>
 						<Text fontSize="$5" fontWeight="600">
 							Favorites

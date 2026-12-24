@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Input, Select, Text, XStack, YStack } from "tamagui";
 
+import { Plus, Star } from "../../icons";
 import { displayName, formatDistance } from "./helpers";
 import { type ContactsFilter, useContacts } from "./hooks";
 import { useGeolocation } from "./use-geolocation";
@@ -32,7 +33,8 @@ function ContactRow({ contact }: { contact: ContactListItem }) {
 			>
 				<YStack flex={1}>
 					<Text fontSize="$5" fontWeight="600" data-redacted="true">
-						{contact.favorite ? "★ " : ""}
+						{contact.favorite ? <Star size={16} title="Favorite" /> : null}
+						{contact.favorite ? " " : ""}
 						{displayName(contact)}
 					</Text>
 					<Text fontSize="$2" color="$colorPress" data-redacted="true">
@@ -110,8 +112,8 @@ export function ContactsList() {
 						<Button size="$3">Lists</Button>
 					</Link>
 					<Link href="/contacts/new" style={{ textDecoration: "none" }}>
-						<Button theme="accent" size="$3">
-							+ New
+						<Button theme="accent" size="$3" icon={<Plus size={14} />}>
+							New
 						</Button>
 					</Link>
 				</XStack>

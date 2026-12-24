@@ -77,13 +77,13 @@ describe("ContactDetailView", () => {
 		const user = userEvent.setup();
 		update.mockResolvedValueOnce({});
 		renderWithTamagui(<ContactDetailView id="c1" />);
-		await user.click(screen.getByRole("button", { name: "☆ Favorite" }));
+		await user.click(screen.getByRole("button", { name: "Favorite" }));
 		expect(update).toHaveBeenCalledWith({ favorite: true });
 		update.mockRejectedValueOnce(new ApiError(503, "/p", "down"));
-		await user.click(screen.getByRole("button", { name: "☆ Favorite" }));
+		await user.click(screen.getByRole("button", { name: "Favorite" }));
 		expect(await screen.findByText(/^API 503:/)).toBeInTheDocument();
 		update.mockRejectedValueOnce("odd");
-		await user.click(screen.getByRole("button", { name: "☆ Favorite" }));
+		await user.click(screen.getByRole("button", { name: "Favorite" }));
 		expect(await screen.findByText("odd")).toBeInTheDocument();
 	});
 
@@ -91,7 +91,7 @@ describe("ContactDetailView", () => {
 		contactQ = { data: contact({ favorite: true }), isLoading: false, error: null };
 		updatePending = true;
 		renderWithTamagui(<ContactDetailView id="c1" />);
-		expect(screen.getByRole("button", { name: "★ Unfavorite" })).toBeDisabled();
+		expect(screen.getByRole("button", { name: "Unfavorite" })).toBeDisabled();
 		expect(screen.getByRole("button", { name: "Edit" })).toBeDisabled();
 	});
 

@@ -2,11 +2,11 @@
 
 // /favorites — virtual "list" of contacts where favorite=true.
 // Mirrors the shape of ContactsList but goes through useFavorites().
-
 import { type ContactListItem } from "@rando/api-client";
 import Link from "next/link";
 import { Button, Text, XStack, YStack } from "tamagui";
 
+import { Left, Star } from "../../icons";
 import { displayName, formatDistance } from "../contacts/helpers";
 import { useFavorites } from "../contacts/hooks";
 import { useGeolocation } from "../contacts/use-geolocation";
@@ -26,7 +26,7 @@ function ContactRow({ contact }: { contact: ContactListItem }) {
 			>
 				<YStack flex={1}>
 					<Text fontSize="$5" fontWeight="600" data-redacted="true">
-						★ {displayName(contact)}
+						<Star size={16} /> {displayName(contact)}
 					</Text>
 					<Text fontSize="$2" color="$colorPress" data-redacted="true">
 						{contact.location ? contact.location.name : "No location yet"}
@@ -66,15 +66,17 @@ export function FavoritesView() {
 		<YStack flex={1}>
 			<XStack p="$3" justify="space-between" items="center">
 				<Text fontSize="$6" fontWeight="700">
-					★ Favorites
+					<Star size={20} /> Favorites
 				</Text>
 				<Link href="/lists" style={{ textDecoration: "none" }}>
-					<Button size="$2">← Back to lists</Button>
+					<Button size="$2" icon={<Left size={14} />}>
+						Back to lists
+					</Button>
 				</Link>
 			</XStack>
 			{contacts.length === 0 ? (
 				<YStack p="$4">
-					<Text>No favorites yet. Tap the ☆ on a contact&apos;s page to add them.</Text>
+					<Text>No favorites yet. Tap Favorite on a contact&apos;s page to add them.</Text>
 				</YStack>
 			) : (
 				contacts.map((c) => <ContactRow key={c.id} contact={c} />)
