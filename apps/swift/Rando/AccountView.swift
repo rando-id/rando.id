@@ -6,6 +6,7 @@ import SwiftUI
 /// Account + data tools. Shows sign-in when Clerk is configured, and local-only info otherwise.
 struct AccountView: View {
 	@Environment(\.modelContext) private var ctx
+	@Environment(\.dismiss) private var dismiss
 	@Query private var contacts: [Contact]
 	@State private var confirmWipe = false
 	@State private var showAuth = false
@@ -28,6 +29,8 @@ struct AccountView: View {
 				}
 			}
 			.navigationTitle("Account")
+			.navigationBarTitleDisplayMode(.inline)
+			.toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
 			.confirmationDialog("Delete all contacts on this device?", isPresented: $confirmWipe, titleVisibility: .visible) {
 				Button("Delete everything", role: .destructive) {
 					try? ctx.delete(model: Contact.self)

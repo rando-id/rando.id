@@ -95,10 +95,8 @@ struct MainTabs: View {
 
 	var body: some View {
 		TabView(selection: $tab) {
-			ContactListView().tabItem { Label("People", systemImage: "person.2.fill") }.tag(0)
+			PeopleRoot().tabItem { Label("People", systemImage: "person.2.fill") }.tag(0)
 			MapTabView().tabItem { Label("Map", systemImage: "map.fill") }.tag(1)
-			ListsView().tabItem { Label("Lists", systemImage: "list.bullet") }.tag(2)
-			AccountView().tabItem { Label("Account", systemImage: "person.crop.circle") }.tag(3)
 		}
 	}
 }

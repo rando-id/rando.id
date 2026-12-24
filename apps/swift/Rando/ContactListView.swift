@@ -1,9 +1,16 @@
 import SwiftData
 import SwiftUI
 
+/// One list of people, styled after iOS Contacts: the account card on top, plain rows, and an A-Z index on the right.
+/// `list == nil` is "All Randos". The last list opened is remembered so the app returns to it.
 struct ContactListView: View {
+	var list: ContactList?
 	@Environment(\.modelContext) private var ctx
-	@Query private var contacts: [Contact]
+	@Query private var everyone: [Contact]
+	@AppStorage("rando.lastList") private var lastList = "all"
+	@State private var showAccount = false
+	@State private var picking = false
+	@State private var opened: Contact?
 
 	@State private var search = ""
 	@State private var sort: ContactSort = .name
@@ -11,7 +18,9 @@ struct ContactListView: View {
 	@State private var tagFilter: String?
 	@ObservedObject private var sync = SyncEngine.shared
 	@State private var showNew = CommandLine.arguments.contains("-showForm")
-	@State private var path: [Contact] = []
+
+	private var contacts: [Contact] { list?.contacts ?? everyone }
+	private var title: String { list.map { "\($0.emoji) \($0.name)" } ?? "All Randos" }
 
 	private var allTags: [String] { Array(Set(contacts.flatMap(\.tags))).sorted() }
 
@@ -38,107 +47,122 @@ struct ContactListView: View {
 	}
 
 	var body: some View {
-		NavigationStack(path: $path) {
-			Group {
-				if contacts.isEmpty {
-					emptyState
-				} else if filtered.isEmpty {
-					ContentUnavailableView.search(text: search)
-				} else {
-					list
-				}
+		Group {
+			if contacts.isEmpty {
+				emptyState
+			} else if filtered.isEmpty {
+				ContentUnavailableView.search(text: search)
+			} else {
+				content
 			}
-			.navigationTitle("Rando")
-			.searchable(text: $search, prompt: "Search people, places, tags")
-			.navigationDestination(for: Contact.self) { ContactDetailView(contact: $0) }
-			.refreshable { await sync.sync() }
-			.toolbar {
-				ToolbarItem(placement: .topBarLeading) { menu }
-				ToolbarItem(placement: .topBarLeading) { SyncBadge() }
-				ToolbarItem(placement: .topBarTrailing) {
-					Button { showNew = true } label: { Image(systemName: "plus") }
-						.accessibilityLabel("Add contact")
-				}
+		}
+		.navigationTitle(title)
+		.navigationBarTitleDisplayMode(.large)
+		.searchable(text: $search, prompt: "Search people, places, tags")
+		.navigationDestination(item: $opened) { ContactDetailView(contact: $0) }
+		.refreshable { await sync.sync() }
+		.toolbar {
+			ToolbarItem(placement: .topBarTrailing) { menu }
+			ToolbarItem(placement: .topBarTrailing) { SyncBadge() }
+			ToolbarItem(placement: .topBarTrailing) {
+				Button { showNew = true } label: { Image(systemName: "plus") }
+					.accessibilityLabel("Add contact")
 			}
-			.sheet(isPresented: $showNew) { ContactFormView() }
-			.onAppear {
-				if CommandLine.arguments.contains("-openFirst"), path.isEmpty {
-					DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-						if let c = ordered(filtered).first { path = [c] }
-					}
-				}
+		}
+		.sheet(isPresented: $showNew) { ContactFormView() }
+		.sheet(isPresented: $showAccount) { AccountView() }
+		.sheet(isPresented: $picking) { if let list { MembersPicker(list: list) } }
+		.onAppear {
+			lastList = list?.id.uuidString ?? "all"
+			if CommandLine.arguments.contains("-openFirst"), opened == nil {
+				DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { opened = ordered(filtered).first }
 			}
 		}
 	}
 
-	private var list: some View {
-		List {
-			if !allTags.isEmpty {
-				ScrollView(.horizontal, showsIndicators: false) {
-					HStack {
-						ForEach(allTags, id: \.self) { t in
-							Button { tagFilter = tagFilter == t ? nil : t } label: {
-								Text(t).font(.subheadline)
-									.padding(.horizontal, 10).padding(.vertical, 5)
-									.background(tagFilter == t ? Color.rando : Color.randoSoft.opacity(0.18), in: Capsule())
-									.foregroundStyle(tagFilter == t ? .white : .primary)
-							}.buttonStyle(.plain)
+	private var promoted: [Contact] { ordered(filtered.filter(\.promoted)) }
+	private var groups: [(key: String, people: [Contact])] {
+		let rest = ordered(filtered.filter { !$0.promoted })
+		let g = Dictionary(grouping: rest, by: \.sectionLetter)
+		return g.keys.sorted { $0 == "#" ? false : ($1 == "#" ? true : $0 < $1) }.map { ($0, g[$0] ?? []) }
+	}
+	private var showsIndex: Bool { sort == .name && search.isEmpty }
+	private var rowInsets: EdgeInsets { EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: showsIndex ? 30 : 16) }
+
+	private var content: some View {
+		ScrollViewReader { proxy in
+			List {
+				if list == nil && search.isEmpty { AccountCard(showAccount: $showAccount).listRowInsets(rowInsets) }
+				if !allTags.isEmpty {
+					ScrollView(.horizontal, showsIndicators: false) {
+						HStack {
+							ForEach(allTags, id: \.self) { t in
+								Button { tagFilter = tagFilter == t ? nil : t } label: {
+									Text(t).font(.subheadline)
+										.padding(.horizontal, 10).padding(.vertical, 5)
+										.background(tagFilter == t ? Color.rando : Color.randoSoft.opacity(0.18), in: Capsule())
+										.foregroundStyle(tagFilter == t ? .white : .primary)
+								}.buttonStyle(.plain)
+							}
 						}
 					}
+					.listRowSeparator(.hidden)
+					.listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
 				}
-				.listRowSeparator(.hidden).listRowBackground(Color.clear)
-				.listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-			}
 
-			let promoted = ordered(filtered.filter(\.promoted))
-			if !promoted.isEmpty {
-				Section("Promoted") { ForEach(promoted) { row($0) } }
-			}
-			let rest = ordered(filtered.filter { !$0.promoted })
-			if sort == .name {
-				let groups = Dictionary(grouping: rest, by: \.sectionLetter)
-				ForEach(groups.keys.sorted { $0 == "#" ? false : ($1 == "#" ? true : $0 < $1) }, id: \.self) { k in
-					Section(k) { ForEach(groups[k] ?? []) { row($0) } }
+				if !promoted.isEmpty {
+					Section("Promoted") { ForEach(promoted) { row($0) } }
 				}
-			} else {
-				Section(promoted.isEmpty ? "" : "Everyone") { ForEach(rest) { row($0) } }
-			}
+				if sort == .name {
+					ForEach(groups, id: \.key) { g in
+						Section(g.key) { ForEach(g.people) { row($0) } }.id(g.key)
+					}
+				} else {
+					Section(promoted.isEmpty ? "" : "Everyone") { ForEach(ordered(filtered.filter { !$0.promoted })) { row($0) } }
+				}
 
-			Section {
-			} footer: {
-				Text("\(filtered.count) \(filtered.count == 1 ? "person" : "people")")
-					.frame(maxWidth: .infinity)
+				Section {
+				} footer: {
+					Text("\(filtered.count) \(filtered.count == 1 ? "person" : "people")")
+						.frame(maxWidth: .infinity)
+				}
+			}
+			.listStyle(.plain)
+			.overlay(alignment: .trailing) {
+				if showsIndex && groups.count > 1 {
+					AlphabetIndex(letters: groups.map(\.key)) { proxy.scrollTo($0, anchor: .top) }
+						.padding(.trailing, 2)
+				}
 			}
 		}
-		.listStyle(.insetGrouped)
 	}
 
 	private func row(_ c: Contact) -> some View {
-		NavigationLink(value: c) {
-			HStack(spacing: 12) {
-				AvatarView(contact: c, size: 46)
-				VStack(alignment: .leading, spacing: 2) {
+		HStack(spacing: 12) {
+			AvatarView(contact: c, size: 46)
+			VStack(alignment: .leading, spacing: 2) {
+				HStack(spacing: 4) {
+					Text(c.displayName).font(.headline)
+					if c.favorite { Image(systemName: "star.fill").font(.caption).foregroundStyle(.yellow) }
+					if sync.isActive, c.remoteID == nil {
+						Image(systemName: "icloud.slash").font(.caption).foregroundStyle(.secondary)
+							.accessibilityLabel("Not synced yet")
+					}
+				}
+				if let i = c.lastInteraction {
 					HStack(spacing: 4) {
-						Text(c.displayName).font(.headline)
-						if c.favorite { Image(systemName: "star.fill").font(.caption).foregroundStyle(.yellow) }
-						if sync.isActive, c.remoteID == nil {
-							Image(systemName: "icloud.slash").font(.caption).foregroundStyle(.secondary)
-								.accessibilityLabel("Not synced yet")
-						}
+						Image(systemName: "mappin.circle.fill").foregroundStyle(Color.rando)
+						Text([i.placeTitle, i.metAt.relative].filter { !$0.isEmpty }.joined(separator: " · "))
+							.lineLimit(1)
 					}
-					if let i = c.lastInteraction {
-						HStack(spacing: 4) {
-							Image(systemName: "mappin.circle.fill").foregroundStyle(Color.rando)
-							Text([i.placeTitle, i.metAt.relative].filter { !$0.isEmpty }.joined(separator: " · "))
-								.lineLimit(1)
-						}
-						.font(.subheadline).foregroundStyle(.secondary)
-					} else if !c.subtitle.isEmpty {
-						Text(c.subtitle).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-					}
+					.font(.subheadline).foregroundStyle(.secondary)
+				} else if !c.subtitle.isEmpty {
+					Text(c.subtitle).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
 				}
 			}
 		}
+		.overlay { NavigationLink(value: c) { EmptyView() }.opacity(0) }
+		.listRowInsets(rowInsets)
 		.swipeActions(edge: .leading) {
 			Button {
 				c.favorite.toggle()
@@ -149,7 +173,14 @@ struct ContactListView: View {
 			}.tint(.yellow)
 		}
 		.swipeActions(edge: .trailing) {
-			Button(role: .destructive) { deleteContact(c, in: ctx) } label: { Label("Delete", systemImage: "trash") }
+			if let list {
+				Button {
+					list.contacts.removeAll { $0.id == c.id }
+					sync.requestSync()
+				} label: { Label("Remove", systemImage: "minus.circle") }.tint(.orange)
+			} else {
+				Button(role: .destructive) { deleteContact(c, in: ctx) } label: { Label("Delete", systemImage: "trash") }
+			}
 		}
 	}
 
@@ -161,6 +192,8 @@ struct ContactListView: View {
 			Toggle(isOn: $favoritesOnly) { Label("Favorites only", systemImage: "star") }
 			if tagFilter != nil { Button("Clear tag filter") { tagFilter = nil } }
 			Divider()
+			if list != nil { Button { picking = true } label: { Label("Add people to list", systemImage: "person.badge.plus") } }
+			Button { showAccount = true } label: { Label("Account", systemImage: "person.crop.circle") }
 			Button { SampleData.insert(into: ctx) } label: { Label("Add sample contacts", systemImage: "wand.and.stars") }
 		} label: {
 			Image(systemName: favoritesOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
@@ -169,12 +202,16 @@ struct ContactListView: View {
 
 	private var emptyState: some View {
 		ContentUnavailableView {
-			Label("No one yet", systemImage: "person.crop.circle.badge.plus")
+			Label(list == nil ? "No one yet" : "Empty list", systemImage: "person.crop.circle.badge.plus")
 		} description: {
-			Text("Add the people you meet and pin where you met them.")
+			Text(list == nil ? "Add the people you meet and pin where you met them." : "Add people you have already met.")
 		} actions: {
-			Button("Add a contact") { showNew = true }.buttonStyle(.borderedProminent).tint(.rando)
-			Button("Load sample contacts") { SampleData.insert(into: ctx) }
+			if list != nil {
+				Button("Add people") { picking = true }.buttonStyle(.borderedProminent).tint(.rando)
+			} else {
+				Button("Add a contact") { showNew = true }.buttonStyle(.borderedProminent).tint(.rando)
+				Button("Load sample contacts") { SampleData.insert(into: ctx) }
+			}
 		}
 	}
 }

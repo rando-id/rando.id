@@ -1,6 +1,6 @@
 # Rando for iOS
 
-Native SwiftUI + SwiftData app. People list, a contact form with a MapKit place picker, contact detail, a map of
+Native SwiftUI + SwiftData app, laid out like iOS Contacts: the People tab opens on the last list you viewed ("All Randos" at first), with your account card on top and an A-Z index; the back arrow goes to Lists. People list, a contact form with a MapKit place picker, contact detail, a map of
 everyone you have met, lists, and optional sign-in with Clerk that syncs with `apps/api`.
 
 ## Running it
