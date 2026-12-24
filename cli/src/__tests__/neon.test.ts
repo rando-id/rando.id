@@ -84,6 +84,41 @@ describe("NeonDbProvider", () => {
 		await expect(provider.listProjects()).rejects.toBeInstanceOf(ProviderApiError);
 	});
 
+	it("reports the status and body of a failed call", async () => {
+		const stub = stubFetch([{ status: 403, text: "forbidden" }]);
+		await expect(adapter(stub).listProjects()).rejects.toMatchObject({
+			provider: "neon",
+			status: 403,
+			body: "forbidden",
+		});
+	});
+
+	it("reports a request that never got an answer as a ProviderApiError", async () => {
+		const provider = new NeonDbProvider({
+			apiKey: "token-abc",
+			baseUrl: "https://neon.test/api/v2",
+			fetch: async () => {
+				throw new TypeError("network down");
+			},
+		});
+		await expect(provider.listProjects()).rejects.toMatchObject({ provider: "neon", status: 0 });
+	});
+
+	it("falls back to the id when a project has no name", async () => {
+		const stub = stubFetch([{ body: { projects: [{ id: "p1" }] } }]);
+		expect(await adapter(stub).listProjects()).toEqual([{ id: "p1", name: "p1" }]);
+	});
+
+	it("reports a failed call that carries no body", async () => {
+		const stub = stubFetch([{ status: 500, text: "" }]);
+		await expect(adapter(stub).listProjects()).rejects.toMatchObject({ provider: "neon", status: 500, body: "" });
+	});
+
+	it("passes on an error that is not an API failure", async () => {
+		const stub = stubFetch([{ status: 200, text: "<html>not json</html>" }]);
+		await expect(adapter(stub).listProjects()).rejects.not.toBeInstanceOf(ProviderApiError);
+	});
+
 	it("resetBranch POSTs to /restore with source_branch_id", async () => {
 		const stub = stubFetch([{ status: 200, body: {} }]);
 		await adapter(stub).resetBranch({

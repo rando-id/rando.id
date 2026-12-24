@@ -27,6 +27,7 @@ catalog:
   "@stoplight/spectral-cli": ^6.17.1
   "@tamagui/config": ^1.144.0
   "@theholocron/eslint-config": ^9.2.2
+  "@theholocron/http-client": ^2.10.1
   "@theholocron/misc-utils": ^2.0.2
   "@theholocron/tsconfig": ^9.2.2
   "@theholocron/vitest-config": ^9.2.2
@@ -162,6 +163,7 @@ catalogs:
     svix: ^2.11.2
   cli:
     "@inquirer/prompts": ^10.0.0
+    "@theholocron/neon-client": ^2.19.0
     chalk: ^6.0.1
     commander: ^15.1.0
     eslint-plugin-n: ^18.6.0

@@ -10,6 +10,10 @@ end, which `holocron sync agents` keeps current. Where the two differ, the organ
 - **Adapter pattern inside `cli/`.** Each command is one file in `cli/src/commands/` over an interface in `cli/src/domain/X.ts` and its implementation in `cli/src/adapters/X.ts`, registered in the `Adapters` factory in `cli/src/config.ts`. Skip it for pure utility libraries (zod, lodash) where the swap risk is essentially zero.
 - **Soft-skip over hard-fail when a dependency is missing or optional, and make every step idempotent** (check, then create; treat "already exists" / 409 as success). Holocron's commands already work this way; a `cli/` command follows the same rule.
 - **`.env.example` is the per-context contract.** The keys an app declares in its `.env.example` are the names it reads. Which of them reach Vercel is the allow-list `repo.secrets.deploy` in the app's `holocron.config.ts`; the values live in 1Password (`.github/MAINTAINING.md`, "1Password Environments"). No hardcoded variable lists.
+- **No call to a vendor except through Holocron's clients.** `@theholocron/*-client` (over `@theholocron/http-client`) is
+  how Rando reaches Neon, Clerk, Vercel and any other service; a raw `fetch`, an HTTP library or a vendor SDK is an ESLint
+  error (`eslint.clients.ts`, spread into every ESLint config). A missing client or option goes to `theholocron/holocron`,
+  not into a local wrapper. The two exceptions carry an `eslint-disable` that says why.
 - **Rando's own API client is `packages/api-client`.** Every route, the typed client and the OpenAPI spec come from one contract there, so a new fetch call against the Rando API goes through it.
 
 ## Working in this repository

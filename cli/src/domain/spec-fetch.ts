@@ -33,6 +33,9 @@ const BYPASS_SPEC = "docs/wiki/specifications/ci-vercel-protection-bypass.spec.m
  * preview URL answers with the SSO page, not JSON.
  */
 export async function fetchSpecToFile(url: string, deps: FetchSpecDeps = {}): Promise<FetchedSpec> {
+	// The one raw fetch in the CLI: it reads Rando's own OpenAPI spec (not a vendor) and needs `redirect: "error"` and the
+	// content checks below, which Holocron's REST client does not offer.
+	// eslint-disable-next-line no-restricted-globals
 	const doFetch = deps.fetch ?? fetch;
 	const env = deps.env ?? process.env;
 
