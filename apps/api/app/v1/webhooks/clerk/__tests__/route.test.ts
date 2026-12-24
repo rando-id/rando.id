@@ -1,17 +1,10 @@
-// Clerk webhook handler tests. svix's signature verifier is mocked
-// directly (and, like svix 2's, returns nothing: the handler reads the payload from the body); @rando/db's `users` + `insert`/`delete` chain is mocked to
-// capture what the handler tries to write.
+// Clerk webhook handler tests. Requests are signed for real (Svix scheme: HMAC-SHA256 over `id.timestamp.body`, keyed with
+// the base64 part of the `whsec_` secret); @rando/db's `users` + `insert`/`delete` chain is mocked to capture what the
+// handler tries to write.
+
+import { createHmac } from "node:crypto";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-const verify = vi.fn();
-vi.mock("svix", () => ({
-	// Vitest 4+: a mock called with `new` needs a function (or class)
-	// implementation, not an arrow function.
-	Webhook: vi.fn(function () {
-		return { verify };
-	}),
-}));
 
 const onConflictDoUpdate = vi.fn(async () => {});
 const insertValues = vi.fn(() => ({ onConflictDoUpdate }));
@@ -31,28 +24,36 @@ vi.mock("@rando/db", () => ({
 
 import { POST } from "../route";
 
-const HEADERS = {
-	"svix-id": "msg_1",
-	"svix-timestamp": "1700000000",
-	"svix-signature": "v1,sig",
-};
+const SECRET = `whsec_${Buffer.from("rando-test-signing-key").toString("base64")}`;
+
+/** Signs `body` the way Clerk (Svix) does; `timestamp` is in seconds. */
+function signedHeaders(
+	body: string,
+	secret = SECRET,
+	timestamp = Math.floor(Date.now() / 1000)
+): Record<string, string> {
+	const id = "msg_1";
+	const key = Buffer.from(secret.slice("whsec_".length), "base64");
+	const signature = createHmac("sha256", key).update(`${id}.${timestamp}.${body}`).digest("base64");
+	return { "svix-id": id, "svix-timestamp": String(timestamp), "svix-signature": `v1,${signature}` };
+}
 
 beforeEach(() => {
 	vi.clearAllMocks();
-	// `clearAllMocks` keeps an implementation (the "verify throws" test's); svix 2's verify() returns nothing.
-	verify.mockReset();
-	process.env.CLERK_WEBHOOK_SECRET = "whsec_test";
+	process.env.CLERK_WEBHOOK_SECRET = SECRET;
 });
 
 afterEach(() => {
 	delete process.env.CLERK_WEBHOOK_SECRET;
 });
 
-function req(body: unknown, headers: Record<string, string> = HEADERS): Request {
+/** A request whose body is signed with the configured secret, unless `headers` says otherwise. */
+function req(body: unknown, headers?: Record<string, string>): Request {
+	const raw = typeof body === "string" ? body : JSON.stringify(body);
 	return new Request("http://localhost/v1/webhooks/clerk", {
 		method: "POST",
-		body: typeof body === "string" ? body : JSON.stringify(body),
-		headers,
+		body: raw,
+		headers: headers ?? signedHeaders(raw),
 	});
 }
 
@@ -68,11 +69,23 @@ describe("POST /v1/webhooks/clerk", () => {
 		expect(res.status).toBe(400);
 	});
 
-	it("401s when svix.verify throws", async () => {
-		verify.mockImplementation(() => {
-			throw new Error("bad signature");
-		});
-		const res = await POST(req({ type: "user.created", data: { id: "u_1" } }));
+	it("401s when the signature does not match the body", async () => {
+		const body = JSON.stringify({ type: "user.created", data: { id: "u_1" } });
+		const res = await POST(req(body, signedHeaders(body.replace("u_1", "u_2"))));
+		expect(res.status).toBe(401);
+		expect(insertValues).not.toHaveBeenCalled();
+	});
+
+	it("401s when it is signed with another secret", async () => {
+		const body = JSON.stringify({ type: "user.created", data: { id: "u_1" } });
+		const other = `whsec_${Buffer.from("another-key").toString("base64")}`;
+		const res = await POST(req(body, signedHeaders(body, other)));
+		expect(res.status).toBe(401);
+	});
+
+	it("401s when the timestamp is outside the tolerance", async () => {
+		const body = JSON.stringify({ type: "user.created", data: { id: "u_1" } });
+		const res = await POST(req(body, signedHeaders(body, SECRET, Math.floor(Date.now() / 1000) - 3600)));
 		expect(res.status).toBe(401);
 	});
 

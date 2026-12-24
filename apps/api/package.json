@@ -21,13 +21,14 @@
     "@rando/config": "workspace:*",
     "@rando/db": "workspace:*",
     "@rando/observability": "workspace:*",
+    "@theholocron/clerk-client": "catalog:",
     "@theholocron/misc-utils": "catalog:",
+    "@theholocron/uri-utils": "catalog:apps",
     "@ts-rest/open-api": "catalog:apps",
     "@ts-rest/serverless": "catalog:apps",
     "next": "catalog:apps",
     "react": "catalog:",
     "react-dom": "catalog:apps",
-    "svix": "catalog:apps",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -46,6 +47,7 @@
     "eslint-plugin-react-hooks": "catalog:",
     "eslint-plugin-simple-import-sort": "catalog:",
     "globals": "catalog:",
+    "svix": "catalog:apps",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
     "vite": "catalog:",

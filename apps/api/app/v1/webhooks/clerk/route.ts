@@ -1,8 +1,8 @@
 import { clerkWebhookSchema, displayNameFromClerk } from "@rando/auth/webhooks";
 import { eq, users } from "@rando/db";
+import { ClerkWebhookVerificationError, verifyWebhook } from "@theholocron/clerk-client";
 import { errorMessage } from "@theholocron/misc-utils";
 import { NextResponse } from "next/server";
-import { Webhook } from "svix";
 
 import { getDb } from "@/lib/db";
 
@@ -10,31 +10,15 @@ export async function POST(req: Request) {
 	const secret = process.env.CLERK_WEBHOOK_SECRET;
 	if (!secret) return new Response("webhook secret not configured", { status: 500 });
 
-	const svixId = req.headers.get("svix-id");
-	const svixTimestamp = req.headers.get("svix-timestamp");
-	const svixSignature = req.headers.get("svix-signature");
-	if (!svixId || !svixTimestamp || !svixSignature) {
-		return new Response("missing svix headers", { status: 400 });
-	}
-
 	const body = await req.text();
-	try {
-		// svix 2's `verify()` returns nothing (1.x returned the parsed payload), so the payload is read from the body it
-		// has just verified.
-		new Webhook(secret).verify(body, {
-			"svix-id": svixId,
-			"svix-timestamp": svixTimestamp,
-			"svix-signature": svixSignature,
-		});
-	} catch {
-		return new Response("invalid signature", { status: 401 });
-	}
-
 	let payload: unknown;
 	try {
-		payload = JSON.parse(body);
-	} catch {
-		return new Response("invalid payload: not JSON", { status: 400 });
+		payload = verifyWebhook(body, req.headers, secret);
+	} catch (e) {
+		if (!(e instanceof ClerkWebhookVerificationError)) throw e;
+		if (e.code === "missing_headers") return new Response("missing svix headers", { status: 400 });
+		if (e.code === "invalid_payload") return new Response("invalid payload: not JSON", { status: 400 });
+		return new Response("invalid signature", { status: 401 });
 	}
 
 	const parsed = clerkWebhookSchema.safeParse(payload);
