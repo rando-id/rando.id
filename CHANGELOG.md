@@ -1,3 +1,19 @@
+## [0.15.0](https://github.com/rando-id/rando.id/compare/v0.14.0...v0.15.0) (2026-12-24)
+
+### Features
+
+* **config:** call vendors only through Holocron's clients ([#725](https://github.com/rando-id/rando.id/issues/725)) ([ffe7a8b](https://github.com/rando-id/rando.id/commit/ffe7a8b99dbf8c787373beff7860bb349755fe5a)), references [#721](https://github.com/rando-id/rando.id/issues/721) [#714](https://github.com/rando-id/rando.id/issues/714) [#724](https://github.com/rando-id/rando.id/issues/724)
+* **web:** draw the star, back arrow and plus with Holocron's icons ([#726](https://github.com/rando-id/rando.id/issues/726)) ([349b622](https://github.com/rando-id/rando.id/commit/349b6227dac4a0295ff2482bb049fed6f550066c)), references [#719](https://github.com/rando-id/rando.id/issues/719) [#714](https://github.com/rando-id/rando.id/issues/714) [#725](https://github.com/rando-id/rando.id/issues/725)
+
+### Refactoring
+
+* **config:** build every vitest config on @theholocron/vitest-config ([#723](https://github.com/rando-id/rando.id/issues/723)) ([2f733df](https://github.com/rando-id/rando.id/commit/2f733df6a6df92f837e31adb8fdeaf2bc42c9f46)), references [#717](https://github.com/rando-id/rando.id/issues/717) [#714](https://github.com/rando-id/rando.id/issues/714) [#717](https://github.com/rando-id/rando.id/issues/717) [#720](https://github.com/rando-id/rando.id/issues/720) [#721](https://github.com/rando-id/rando.id/issues/721) [#719](https://github.com/rando-id/rando.id/issues/719)
+* **config:** use errorMessage from @theholocron/misc-utils ([#724](https://github.com/rando-id/rando.id/issues/724)) ([561a3b2](https://github.com/rando-id/rando.id/commit/561a3b2e926a1c0be7f093f0494844c0fd643aa9)), references [#720](https://github.com/rando-id/rando.id/issues/720) [#714](https://github.com/rando-id/rando.id/issues/714) [#723](https://github.com/rando-id/rando.id/issues/723)
+
+### Documentation
+
+* **config:** spec for moving the themes into Holocron packages ([#722](https://github.com/rando-id/rando.id/issues/722)) ([96743eb](https://github.com/rando-id/rando.id/commit/96743ebf91c5b39afd1517783d4e6a255add3b82))
+
 ## [0.14.0](https://github.com/rando-id/rando.id/compare/v0.13.0...v0.14.0) (2026-12-23)
 
 ### Features
