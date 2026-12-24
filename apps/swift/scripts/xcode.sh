@@ -4,7 +4,7 @@
 #
 #   build   generate the project and build for the simulator
 #   test    generate the project and run RandoTests
-#   open    generate the project, render Config/Local.xcconfig (needs the vault; run through `holocron dev --`) and open Xcode
+#   open    generate the project, render Config/Local.xcconfig (needs the vault; run under `holocron dev`, i.e. `pnpm swift:dev`) and open Xcode
 set -eu
 
 cd "$(dirname "$0")/.."

@@ -1,8 +1,7 @@
 #!/bin/sh
 # Writes Config/Local.xcconfig from the environment, so the values come from the vault instead of a hand-edited file:
 #
-#   pnpm exec holocron dev -- apps/swift/scripts/render-config.sh      # `dev` layer of 1Password
-#   pnpm exec holocron dev --environment local -- apps/swift/scripts/render-config.sh
+#   pnpm swift:dev   (holocron dev runs xcode.sh open, which calls this)
 #
 # Names follow apps/swift/.env.example: `RANDO_*` names are shared across Rando apps (apps/native could
 # move to it too). Only the publishable key and the API URL are written (neither is secret); nothing is printed.
@@ -17,7 +16,7 @@ api="${RANDO_API_URL:-http://localhost:4000}"
 case "$key" in
 pk_*) ;;
 *)
-	echo "render-config: no RANDO_CLERK_PUBLISHABLE_KEY (pk_...) in the environment; run it through 'holocron dev --'." >&2
+	echo "render-config: no RANDO_CLERK_PUBLISHABLE_KEY (pk_...) in the environment; run it through 'pnpm swift:dev'." >&2
 	exit 1
 	;;
 esac

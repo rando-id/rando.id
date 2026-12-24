@@ -17,14 +17,13 @@ With no configuration the app is **local-only**: no sign-in, data stays on the d
 To turn on sign-in and sync, fill `Config/Local.xcconfig` (gitignored) from the vault, like the other apps do:
 
 ```sh
-pnpm swift:config      # holocron dev -- render-config.sh: reads the `dev` layer (1Password Environment)
-xcodegen generate
+pnpm swift:dev      # holocron dev: vault values, the rando-dev tunnel, database, API, and Xcode opened
 ```
 
 The names are in `.env.example`: `RANDO_CLERK_PUBLISHABLE_KEY` and `RANDO_API_URL` (add both to the
 `dev` Environment in 1Password). `RANDO_API_URL` is `http://localhost:4000` for the simulator, or
-`https://dev-api.rando-id.dev` to go through the `rando-dev` Cloudflare tunnel, which a real device can reach (`swift:dev`
-starts the tunnel when `CLOUDFLARE_TUNNEL_TOKEN` is in the layer). To
+`https://dev-api.rando-id.dev`, the `rando-dev` Cloudflare tunnel that `swift:dev` opens (`dev` in
+`apps/api/holocron.config.ts`) and a real device can reach. To
 do it by hand instead, copy `Config/Local.xcconfig.example` and set:
 
 | Key                     | Value                                                                             |

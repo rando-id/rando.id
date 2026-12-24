@@ -17,6 +17,15 @@ const keys = ["CLERK_WEBHOOK_SECRET", "SENTRY_DSN"];
 const previewKeys = [...keys, "CORS_ALLOWED_ORIGINS", "CORS_ALLOWED_ORIGIN_PATTERNS"];
 
 export default defineConfig({
+	// `holocron dev` (run from this folder, `pnpm swift:dev`): the API on :4000 behind the `rando-dev` Cloudflare tunnel at
+	// `dev-api.rando-id.dev` (`.github/MAINTAINING.md`, "Tunnel"), with the `dev` layer's values from 1Password
+	// (`rando-id/rando.id - dev`). With a command after `--` it runs that instead, so the iOS app's setup can start it.
+	dev: {
+		layer: "dev",
+		tunnel: { name: "rando-dev", hostname: "dev-api.rando-id.dev" },
+		port: 4000,
+		command: ["pnpm", "dev"],
+	},
 	repo: {
 		secrets: {
 			deploy: [
@@ -56,5 +65,6 @@ export default defineConfig({
 		// `holocron doctor dns` checks it). The zones `rando.id` and `rando-id.dev` are on Cloudflare; the token is
 		// `HOLOCRON_CLOUDFLARE_TOKEN`: the `prod` layer's sees both zones (Zone:DNS:Edit), the `preview` layer's only `rando-id.dev`.
 		dns: "cloudflare",
+		tunnels: "cloudflare",
 	},
 });
