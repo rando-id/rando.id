@@ -21,6 +21,7 @@
     "@rando/config": "workspace:*",
     "@rando/db": "workspace:*",
     "@rando/observability": "workspace:*",
+    "@theholocron/misc-utils": "catalog:",
     "@ts-rest/open-api": "catalog:apps",
     "@ts-rest/serverless": "catalog:apps",
     "next": "catalog:apps",

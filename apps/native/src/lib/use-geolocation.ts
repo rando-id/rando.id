@@ -1,3 +1,4 @@
+import { errorMessage } from "@theholocron/misc-utils";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 
@@ -30,7 +31,7 @@ export function useGeolocation(): GeolocationState {
 				if (cancelled) return;
 				setState({
 					status: "denied",
-					error: e instanceof Error ? e.message : String(e),
+					error: errorMessage(e),
 				});
 			}
 		})();

@@ -7,10 +7,11 @@
 // `JSON.stringify`'d from the parsed object, not the raw response text. CodeQL does not model that round trip as a
 // sanitizer, so `.github/codeql/codeql-config.yml` ignores this one file (the config can only ignore a file, not a
 // rule in a file); keep the write here and nothing else in it.
-
 import { mkdtempSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+import { errorMessage } from "@theholocron/misc-utils";
 
 export interface FetchedSpec {
 	/** The file Spectral reads. */
@@ -43,7 +44,7 @@ export async function fetchSpecToFile(url: string, deps: FetchSpecDeps = {}): Pr
 	try {
 		res = await doFetch(url, { headers, redirect: "error" });
 	} catch (e) {
-		const detail = e instanceof Error ? e.message : String(e);
+		const detail = errorMessage(e);
 		throw new Error(
 			`Failed to fetch ${url}: ${detail}. If this is a Vercel preview URL, set VERCEL_AUTOMATION_BYPASS_SECRET to bypass Deployment Protection (see ${BYPASS_SPEC}).`,
 			{ cause: e }

@@ -128,6 +128,9 @@ catalogs:
     '@theholocron/eslint-config':
       specifier: ^9.2.2
       version: 9.2.2
+    '@theholocron/misc-utils':
+      specifier: ^2.0.2
+      version: 2.0.2
     '@theholocron/tsconfig':
       specifier: ^9.2.2
       version: 9.2.2
@@ -599,6 +602,9 @@ importers:
       '@rando/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@theholocron/misc-utils':
+        specifier: 'catalog:'
+        version: 2.0.2
       '@ts-rest/open-api':
         specifier: catalog:apps
         version: 3.52.1(@ts-rest/core@3.52.1(@types/node@22.20.8)(zod@3.25.76))(zod@3.25.76)
@@ -699,6 +705,9 @@ importers:
       '@tanstack/react-query':
         specifier: catalog:apps
         version: 5.108.7(@types/react@19.2.16)(react@19.2.3)
+      '@theholocron/misc-utils':
+        specifier: 'catalog:'
+        version: 2.0.2
       expo:
         specifier: catalog:apps
         version: 56.0.24(@babel/core@7.29.7)(@expo/dom-webview@56.0.5)(@expo/metro-runtime@56.0.21)(bufferutil@4.2.0)(react-dom@19.2.3(react@19.2.3))(react-native-web@0.21.2(react-dom@19.2.3(react@19.2.3))(react@19.2.3))(react-native@0.86.0(@babel/core@7.29.7)(@types/react@19.2.16)(bufferutil@4.2.0)(react@19.2.3)(utf-8-validate@6.1.0))(react@19.2.3)(typescript@6.0.3)(utf-8-validate@6.1.0)
@@ -932,6 +941,9 @@ importers:
       '@inquirer/prompts':
         specifier: catalog:cli
         version: 10.0.0(@types/node@22.20.8)
+      '@theholocron/misc-utils':
+        specifier: 'catalog:'
+        version: 2.0.2
       chalk:
         specifier: catalog:cli
         version: 6.0.1

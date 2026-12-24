@@ -3,9 +3,9 @@
 // that the Expo Go workflow doesn't ship. v1 captures GPS via
 // expo-location and lets the user override the name. Map picker is a
 // follow-up.
-
 import { ApiError } from "@rando/api-client";
 import { osmAdapter } from "@rando/maps";
+import { errorMessage } from "@theholocron/misc-utils";
 import * as Location from "expo-location";
 import { useEffect, useRef, useState } from "react";
 import { Button, Input, Label, Paragraph, Text, XStack, YStack } from "tamagui";
@@ -93,7 +93,7 @@ export function AddContactScreen({ onDone }: AddContactScreenProps) {
 				if (result) setLocationName(result.name);
 			}
 		} catch (e) {
-			setError(e instanceof Error ? e.message : String(e));
+			setError(errorMessage(e));
 		} finally {
 			setLocating(false);
 		}

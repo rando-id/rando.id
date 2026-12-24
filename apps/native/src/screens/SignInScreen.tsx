@@ -1,4 +1,5 @@
 import { useSignIn } from "@clerk/clerk-expo";
+import { errorMessage } from "@theholocron/misc-utils";
 import { useState } from "react";
 import { Button, Input, Text, YStack } from "tamagui";
 
@@ -20,7 +21,7 @@ export function SignInScreen() {
 				setError(`Status: ${attempt.status}`);
 			}
 		} catch (e) {
-			const message = e instanceof Error ? e.message : String(e);
+			const message = errorMessage(e);
 			setError(message);
 		}
 	};
