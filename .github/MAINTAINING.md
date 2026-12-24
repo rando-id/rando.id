@@ -175,9 +175,11 @@ not.
 | `sync-preview.yml`                                   | Hand-maintained: keeps the git branch `preview` level with `main` (see "Deploys")                                                                                               |
 | `dependency-review.yml`, `scorecard.yml`             | Hand-maintained: GitHub's dependency review on pull requests to `main`; OpenSSF Scorecard                                                                                       |
 
-Composite actions under `.github/actions/`: `setup` (checkout, pnpm, Node, frozen-lockfile install), `changes` (which
-workspaces a pull request touches, from Turbo's dependency graph) and `op-env` (loads a 1Password Environment into
-`$GITHUB_ENV`, with every value masked first; it takes an Environment id and has no default).
+Composite actions under `.github/actions/`: `setup` (checkout, pnpm, Node, frozen-lockfile install) and `changes` (which
+workspaces a pull request touches, from Turbo's dependency graph). The 1Password Environment is loaded with Holocron's
+`theholocron/holocron/ci/actions/op-env@ci-v1` (into `$GITHUB_ENV`, with every value masked first; it takes an
+Environment id and has no default), no longer a copy here. Its `op` pin (the beta that has `op environment read`) is
+still open: #73.
 
 `integration-tests.yml` runs against the preview of `main`, not against a pull request's own preview. A green
 `Bruno collection + spec lint` check therefore says the preview of `main` still serves a valid contract, and nothing

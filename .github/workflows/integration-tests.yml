@@ -94,7 +94,7 @@ jobs:
       # (HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN) that is attached to that Environment.
       - name: Load 1Password preview Environment
         if: steps.gate.outputs.skip != 'true'
-        uses: ./.github/actions/op-env
+        uses: theholocron/holocron/ci/actions/op-env@ci-v1
         with:
           service-account-token: ${{ secrets.HOLOCRON_OP_SERVICE_ACCOUNT_TOKEN }}
           environment-id: 2gazy2ogdouzyo67dfsibzxr6i
