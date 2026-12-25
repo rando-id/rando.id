@@ -1,3 +1,9 @@
+## [0.17.0](https://github.com/rando-id/rando.id/compare/v0.16.0...v0.17.0) (2026-12-25)
+
+### Features
+
+* **maps:** adopt maps-client and http-client's abort signal ([#734](https://github.com/rando-id/rando.id/issues/734)) ([e1abb9a](https://github.com/rando-id/rando.id/commit/e1abb9ad135c7dce87726f131509d1e8fa1c0fbc)), closes [#730](https://github.com/rando-id/rando.id/issues/730)
+
 ## [0.16.0](https://github.com/rando-id/rando.id/compare/v0.15.0...v0.16.0) (2026-12-25)
 
 ### Features
