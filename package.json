@@ -51,7 +51,7 @@
     "@semantic-release/github": "catalog:release",
     "@semantic-release/release-notes-generator": "catalog:release",
     "@stoplight/spectral-cli": "catalog:",
-    "@theholocron/astromech": "catalog:holocron",
+    "@theholocron/astromech": "catalog:",
     "@theholocron/clerk-client": "catalog:holocron",
     "@theholocron/cli": "catalog:holocron",
     "@theholocron/eslint-config": "catalog:",

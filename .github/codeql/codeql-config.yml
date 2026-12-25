@@ -3,36 +3,5 @@ name: "Rando CodeQL config"
 # Custom CodeQL configuration. Wired into the `scan:code` task (`.github/workflows/ci.scan-code.yml`)
 # via its `config-file` input, which the reusable workflow passes to `github/codeql-action/init`.
 #
-# Why a config file at all: CodeQL's `js/network-data-written-to-file`
-# rule flagged the spec fetch (alerts 8 and 14 — same finding, different
-# lines as the file evolved; it was `scripts/spec-lint.mjs`, now
-# `cli/src/domain/spec-fetch.ts`). The rule fires on any flow from
-# `RemoteFlowSource` to `FileSystemWriteAccess`, regardless of whether
-# the file path is user-controlled. In spec-fetch.ts:
-#
-#   • The destination path is hardcoded: `mkdtempSync(...) + 'openapi.json'`
-#     — no user-controlled path component, so the rule's stated concern
-#     (arbitrary file upload to attacker-chosen paths) doesn't apply.
-#   • The content is treated as DATA by Spectral, never executed,
-#     and the file is deleted by `rando lint spec` immediately after.
-#   • We additionally validate Content-Type + JSON.parse + round-trip
-#     re-serialize before writing (see the file's header SECURITY block).
-#
-# `paths-ignore` is file-scoped, NOT rule-scoped — CodeQL config doesn't
-# support per-(file, rule) suppression. We accepted the file-scoped
-# trade-off over a repo-wide `query-filters: exclude` because:
-#
-#   1. spec-fetch.ts is small (~80 lines) and single-purpose (fetch one
-#      document into one temporary file). The set of future
-#      vulnerabilities that could land here is narrow and obvious-at-review.
-#   2. Excluding `js/network-data-written-to-file` repo-wide would silence
-#      the rule on `apps/` and `packages/` too, where untrusted-data-to-FS
-#      flows would be a real concern (file upload endpoints, asset
-#      caching, etc.) if we ever add them.
-#
-# The write lives in its own file for that reason: the command that uses it
-# (`cli/src/commands/lint.ts`) is scanned. If spec-fetch.ts grows beyond
-# its current scope, split the trusted file write out again.
-
-paths-ignore:
-  - cli/src/domain/spec-fetch.ts
+# Nothing is excluded. The one file that was (`cli/src/domain/spec-fetch.ts`, for `js/network-data-written-to-file`)
+# is gone: `rando lint spec` fetches the live spec with `fetchSpecToFile` from `@theholocron/astromech/lint`.
