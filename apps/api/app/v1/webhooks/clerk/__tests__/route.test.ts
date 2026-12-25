@@ -89,6 +89,15 @@ describe("POST /v1/webhooks/clerk", () => {
 		expect(res.status).toBe(401);
 	});
 
+	it("does not turn a failure that is not a verification error into a 401", async () => {
+		// A body that cannot be turned into text makes the signature check itself throw a TypeError.
+		const request = {
+			text: async () => Symbol("not text"),
+			headers: new Headers(signedHeaders("{}")),
+		} as unknown as Request;
+		await expect(POST(request)).rejects.toThrow(TypeError);
+	});
+
 	it("400s when the payload does not match clerkWebhookSchema", async () => {
 		const res = await POST(req({ type: "something.unknown", data: {} }));
 		expect(res.status).toBe(400);
