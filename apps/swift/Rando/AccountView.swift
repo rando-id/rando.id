@@ -11,6 +11,7 @@ struct AccountView: View {
 	@State private var confirmWipe = false
 	@State private var showAuth = false
 	@AppStorage(AppConfig.iCloudKey) private var iCloudOn = true
+	@ObservedObject private var icloud = ICloudMonitor.shared
 	/// What the running store was opened with; the switch only takes effect on the next launch.
 	private let iCloudAtLaunch = AppConfig.iCloudWanted
 
@@ -21,6 +22,7 @@ struct AccountView: View {
 
 				Section {
 					Toggle("Sync with iCloud", isOn: $iCloudOn)
+					LabeledContent("Status", value: iCloudStatus)
 				} header: {
 					Text("iCloud")
 				} footer: {
@@ -56,9 +58,21 @@ struct AccountView: View {
 		}
 	}
 
+	private var iCloudStatus: String {
+		switch icloud.phase {
+		case .off: return "Off"
+		case .unavailable: return "Not available in this build"
+		case .waiting: return AppConfig.iCloudSignedIn ? "Starting…" : "Sign in to iCloud"
+		case .syncing: return "Syncing…"
+		case .synced(let d): return "Synced \(d.formatted(.relative(presentation: .named)))"
+		case .failed(let m): return m
+		}
+	}
+
 	private var iCloudFooter: String {
 		var lines = ["Keeps your contacts in your private iCloud and in step across your Apple devices, with no Rando account needed."]
 		if !AppConfig.iCloudSignedIn { lines.append("This device is not signed in to iCloud, so nothing syncs yet.") }
+		if case .unavailable(let why) = icloud.phase { lines.append(why) }
 		if iCloudOn != iCloudAtLaunch { lines.append("Quit and reopen Rando to apply this change.") }
 		return lines.joined(separator: " ")
 	}

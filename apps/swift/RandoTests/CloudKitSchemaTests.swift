@@ -18,3 +18,20 @@ final class CloudKitSchemaTests: XCTestCase {
 		XCTAssertFalse(container.configurations.isEmpty)
 	}
 }
+
+final class ICloudStatusTests: XCTestCase {
+	func testAnEventWithoutAnEndDateIsStillSyncing() {
+		XCTAssertEqual(ICloudMonitor.phase(for: (end: nil, ok: false, error: nil)), .syncing)
+	}
+
+	func testASuccessfulEventIsSyncedAtItsEndTime() {
+		let end = Date(timeIntervalSince1970: 1_000)
+		XCTAssertEqual(ICloudMonitor.phase(for: (end: end, ok: true, error: nil)), .synced(end))
+	}
+
+	func testAFailedEventCarriesTheErrorText() {
+		let err = NSError(domain: "t", code: 1, userInfo: [NSLocalizedDescriptionKey: "No iCloud account"])
+		XCTAssertEqual(ICloudMonitor.phase(for: (end: Date(), ok: false, error: err)), .failed("No iCloud account"))
+		XCTAssertEqual(ICloudMonitor.phase(for: (end: Date(), ok: false, error: nil)), .failed("iCloud sync failed"))
+	}
+}

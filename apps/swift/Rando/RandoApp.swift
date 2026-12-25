@@ -13,12 +13,17 @@ struct RandoApp: App {
 	static func makeContainer() -> ModelContainer {
 		let schema = Schema([Contact.self, Interaction.self, ContactList.self, Tombstone.self])
 		let inMemory = CommandLine.arguments.contains("-inMemory")
-		if !inMemory, AppConfig.iCloudWanted,
-			let cloud = try? ModelContainer(
-				for: schema,
-				configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .private(AppConfig.cloudContainer)))
-		{
-			return cloud
+		if !inMemory, AppConfig.iCloudWanted {
+			ICloudMonitor.shared.attach()
+			do {
+				return try ModelContainer(
+					for: schema,
+					configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .private(AppConfig.cloudContainer)))
+			} catch {
+				ICloudMonitor.shared.markUnavailable("iCloud could not be set up for this build (\(error.localizedDescription)).")
+			}
+		} else {
+			ICloudMonitor.shared.markOff()
 		}
 		let local = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
 		do { return try ModelContainer(for: schema, configurations: local) } catch { fatalError("\(error)") }
