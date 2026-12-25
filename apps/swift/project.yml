@@ -17,7 +17,27 @@ packages:
   Clerk:
     url: https://github.com/clerk/clerk-ios
     from: 1.8.2
+schemes:
+  Rando:
+    build:
+      targets:
+        Rando: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [RandoTests]
 targets:
+  RandoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [RandoTests]
+    dependencies:
+      - target: Rando
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: id.rando.ios.tests
   Rando:
     type: application
     platform: iOS
