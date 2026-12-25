@@ -128,6 +128,7 @@ catalogs:
   apps:
     "@anatine/zod-openapi": ^1.14.2
     "@babel/core": ^7.26.0
+    "@babel/types": ^7.26.0
     "@clerk/clerk-expo": ^2.19.0
     "@clerk/nextjs": ^7.15.0
     "@expo/metro-runtime": ~56.0.21
