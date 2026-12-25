@@ -113,6 +113,7 @@ struct ContactListView: View {
 		}
 		.textCase(nil)
 		.padding(.trailing, showsIndex ? 14 : 0)
+		.padding(.top, -14)
 	}
 
 	private var promoted: [Contact] { ordered(filtered.filter(\.promoted)) }
@@ -124,8 +125,8 @@ struct ContactListView: View {
 	private var showsIndex: Bool { sort == .name && search.isEmpty }
 	/// Equal space above and below a person. The first row after a letter's rule sits close to it, since the header
 	/// already leaves a gap under the rule.
-	private func rowInsets(first: Bool = false) -> EdgeInsets {
-		EdgeInsets(top: first ? 0 : 9, leading: 16, bottom: 9, trailing: showsIndex ? 30 : 16)
+	private func rowInsets(first: Bool = false, last: Bool = false) -> EdgeInsets {
+		EdgeInsets(top: first ? 8 : 9, leading: 16, bottom: last ? 0 : 9, trailing: showsIndex ? 30 : 16)
 	}
 
 	private var content: some View {
@@ -171,6 +172,7 @@ struct ContactListView: View {
 				}
 			}
 			.listStyle(.plain)
+			.listSectionSpacing(.compact)
 			.overlay(alignment: .trailing) {
 				if showsIndex && !groups.isEmpty {
 					AlphabetIndex(present: Set(groups.map(\.key))) { letter in
@@ -210,7 +212,7 @@ struct ContactListView: View {
 			}
 		}
 		.overlay { NavigationLink(value: c) { EmptyView() }.opacity(0) }
-		.listRowInsets(rowInsets(first: first))
+		.listRowInsets(rowInsets(first: first, last: last))
 		.alignmentGuide(.listRowSeparatorLeading) { _ in 58 }
 		.listRowSeparator(last ? .hidden : .automatic, edges: .bottom)
 		.swipeActions(edge: .leading) {
@@ -245,6 +247,11 @@ struct ContactListView: View {
 			if list != nil { Button { picking = true } label: { Label("Add people to list", systemImage: "person.badge.plus") } }
 			Button { showAccount = true } label: { Label("Account", systemImage: "person.crop.circle") }
 			Button { SampleData.insert(into: ctx) } label: { Label("Add sample contacts", systemImage: "wand.and.stars") }
+			#if DEBUG
+			Button { SampleData.insertRandom(50, into: ctx); sync.requestSync() } label: {
+				Label("Debug: add 50 random people", systemImage: "ladybug")
+			}
+			#endif
 		} label: {
 			Image(systemName: favoritesOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
 		}
