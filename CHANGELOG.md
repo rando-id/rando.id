@@ -1,3 +1,9 @@
+## [0.19.0](https://github.com/rando-id/rando.id/compare/v0.18.0...v0.19.0) (2026-12-25)
+
+### Features
+
+* **api:** adopt clerk-client verifyWebhook and uri-utils origin helpers ([#732](https://github.com/rando-id/rando.id/issues/732)) ([f5a0d18](https://github.com/rando-id/rando.id/commit/f5a0d1858c66f8251984885c088006b9c1b1b41e)), closes [#728](https://github.com/rando-id/rando.id/issues/728)
+
 ## [0.18.0](https://github.com/rando-id/rando.id/compare/v0.17.0...v0.18.0) (2026-12-25)
 
 ### Features
