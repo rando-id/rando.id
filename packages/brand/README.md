@@ -3,6 +3,8 @@
 Brand assets for Rando — logos, banners, marks. Versioned (`v0/` today)
 so the brand can iterate without breaking consumers.
 
+Built on `@theholocron/brand-kit`: `assets` comes from `defineAssets`, and `brand` (the colours mapped onto the kit's roles: `ink.silhouette` as `ink.muted`, `accent.highlight` as `accent.primary`) from `defineBrand`, which throws on import if any ink is below WCAG AA on a surface. `lightColors`, `darkColors` and `assets` keep Rando's names and values.
+
 ## What's here
 
 ```

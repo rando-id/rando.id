@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("tamagui", async () => await import("../../test/tamagui-mock"));
+vi.mock("../../icons", async () => await import("../../test/icons-mock"));
 
 interface TestContact {
 	firstName: string | null;
@@ -55,7 +56,7 @@ describe("ContactDetailScreen", () => {
 		query = { isLoading: false, error: new Error("nope") };
 		const onDone = renderScreen();
 		expect(screen.getByText(/Couldn't load contact: nope/)).toBeTruthy();
-		fireEvent.click(screen.getByText("← Back"));
+		fireEvent.click(screen.getByText("Back"));
 		expect(onDone).toHaveBeenCalled();
 	});
 
@@ -73,7 +74,7 @@ describe("ContactDetailScreen", () => {
 		const onDone = renderScreen();
 		expect(screen.getByText("Jane Doe")).toBeTruthy();
 		expect(screen.getByText("Wilson Park")).toBeTruthy();
-		fireEvent.click(screen.getByText("← Back"));
+		fireEvent.click(screen.getByText("Back"));
 		expect(onDone).toHaveBeenCalled();
 	});
 
@@ -90,29 +91,31 @@ describe("ContactDetailScreen", () => {
 
 	it("toggles favorite on and off", async () => {
 		renderScreen();
-		fireEvent.click(screen.getByText("☆ Favorite"));
+		expect(document.querySelector('[data-icon="star"]')).toBeTruthy();
+		expect(document.querySelector('[data-icon="left"]')).toBeTruthy();
+		fireEvent.click(screen.getByText("Favorite"));
 		await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ favorite: true }));
 		cleanup();
 		query = { data: { ...JANE, favorite: true }, isLoading: false, error: null };
 		renderScreen();
-		fireEvent.click(screen.getByText("★ Unfavorite"));
+		fireEvent.click(screen.getByText("Unfavorite"));
 		await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ favorite: false }));
 	});
 
 	it("shows an API error when toggling favorite fails, and stringifies other errors", async () => {
 		renderScreen();
 		mutateAsync.mockRejectedValueOnce(new ApiError(403, "/c", "denied"));
-		fireEvent.click(screen.getByText("☆ Favorite"));
+		fireEvent.click(screen.getByText("Favorite"));
 		expect(await screen.findByText("API 403: API 403 /c: denied")).toBeTruthy();
 		mutateAsync.mockRejectedValueOnce("plain");
-		fireEvent.click(screen.getByText("☆ Favorite"));
+		fireEvent.click(screen.getByText("Favorite"));
 		expect(await screen.findByText("plain")).toBeTruthy();
 	});
 
 	it("does not toggle favorite while a mutation is pending", () => {
 		isPending = true;
 		renderScreen();
-		fireEvent.click(screen.getByText("☆ Favorite"));
+		fireEvent.click(screen.getByText("Favorite"));
 		expect(mutateAsync).not.toHaveBeenCalled();
 	});
 

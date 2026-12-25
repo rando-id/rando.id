@@ -1,7 +1,8 @@
 import { type ContactListItem } from "@rando/api-client";
 import { useEffect, useMemo, useState } from "react";
-import { Button, Input, ScrollView, Select, Separator, Text, XStack, YStack } from "tamagui";
+import { Button, Input, ScrollView, Select, Separator, Text, useTheme, XStack, YStack } from "tamagui";
 
+import { Plus, Star } from "../icons";
 import { type ContactsFilter, useContacts } from "../lib/hooks";
 import { useGeolocation } from "../lib/use-geolocation";
 
@@ -34,6 +35,7 @@ function formatDistance(meters: number): string {
 }
 
 function ContactRow({ contact, onPress }: { contact: ContactListItem; onPress?: () => void }) {
+	const theme = useTheme();
 	return (
 		<XStack
 			py="$3"
@@ -46,7 +48,7 @@ function ContactRow({ contact, onPress }: { contact: ContactListItem; onPress?: 
 		>
 			<YStack flex={1}>
 				<Text fontSize="$5" fontWeight="600">
-					{contact.favorite ? "★ " : ""}
+					{contact.favorite ? <Star size={16} color={theme.color.val} title="Favorite" /> : null}{" "}
 					{displayName(contact)}
 				</Text>
 				<Text fontSize="$2" color="$colorPress">
@@ -86,6 +88,8 @@ export function ContactsScreen({ onNew, onOpen }: ContactsScreenProps = {}) {
 
 	const { data: contacts, isLoading, error } = useContacts(geo.status === "pending" ? undefined : near, filter);
 
+	const theme = useTheme();
+
 	const effectiveSort = sort ?? (near ? "distance" : "last_name");
 
 	return (
@@ -96,8 +100,13 @@ export function ContactsScreen({ onNew, onOpen }: ContactsScreenProps = {}) {
 						<Text fontSize="$6" fontWeight="700">
 							Contacts
 						</Text>
-						<Button theme="accent" size="$3" onPress={onNew}>
-							+ New
+						<Button
+							theme="accent"
+							size="$3"
+							onPress={onNew}
+							icon={<Plus size={16} color={theme.color.val} />}
+						>
+							New
 						</Button>
 					</XStack>
 				) : null}
@@ -139,7 +148,7 @@ export function ContactsScreen({ onNew, onOpen }: ContactsScreenProps = {}) {
 						<Text>
 							{appliedQ.trim()
 								? `No contacts match "${appliedQ.trim()}".`
-								: 'No contacts yet — tap "+ New" to add your first.'}
+								: 'No contacts yet — tap "New" to add your first.'}
 						</Text>
 					</YStack>
 				) : (

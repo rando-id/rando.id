@@ -30,17 +30,22 @@ export const Label = ({ children, htmlFor }: { children?: ReactNode; htmlFor?: s
 	<label htmlFor={htmlFor}>{children}</label>
 );
 
+export const useTheme = () => ({ color: { val: "#000000" } });
+
 export function Button({
 	children,
+	icon,
 	onPress,
 	disabled,
 }: {
 	children?: ReactNode;
+	icon?: ReactNode;
 	onPress?: () => void;
 	disabled?: boolean;
 }) {
 	return (
 		<button type="button" onClick={onPress} disabled={disabled}>
+			{icon}
 			{children}
 		</button>
 	);

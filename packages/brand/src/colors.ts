@@ -8,7 +8,10 @@
 // without a standard slot (silhouette in particular) stay reachable
 // via this module directly.
 
-export type BrandColors = {
+import type { BrandColors } from "@theholocron/brand-kit";
+import { defineBrand } from "@theholocron/brand-kit";
+
+export type RandoColors = {
 	surface: {
 		base: string;
 		subtle: string;
@@ -23,7 +26,7 @@ export type BrandColors = {
 	};
 };
 
-export const lightColors: BrandColors = {
+export const lightColors: RandoColors = {
 	surface: {
 		base: "#F7F5F0", // Light Cream — main background
 		subtle: "#F1EDE8", // Off-White — secondary surfaces (avatar circles, cards)
@@ -38,7 +41,7 @@ export const lightColors: BrandColors = {
 	},
 };
 
-export const darkColors: BrandColors = {
+export const darkColors: RandoColors = {
 	surface: {
 		base: "#1A1D1C", // Night Sky Gray — main background
 		subtle: "#383D3B", // Mid-Tone Gray — secondary surfaces
@@ -52,3 +55,15 @@ export const darkColors: BrandColors = {
 		highlight: "#F7A590", // Luminous Coral — active selection rings (unchanged from light)
 	},
 };
+
+// Rando's roles map onto the kit's neutral ones (`ink.silhouette` is the
+// quieter ink, `accent.highlight` the main accent). The public names stay
+// Rando's; the kit only validates that every ink reaches WCAG AA on every
+// surface in both modes, and `defineBrand` throws on import if one does not.
+const toKit = (c: RandoColors): BrandColors => ({
+	surface: c.surface,
+	ink: { primary: c.ink.primary, muted: c.ink.silhouette },
+	accent: { primary: c.accent.highlight, secondary: c.accent.secondary },
+});
+
+export const brand = defineBrand({ light: toKit(lightColors), dark: toKit(darkColors) });
