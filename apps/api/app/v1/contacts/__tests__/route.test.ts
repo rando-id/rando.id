@@ -15,9 +15,10 @@ vi.mock("@/lib/current-user", () => ({
 vi.mock("@rando/db", () => ({
 	getContactsNearby: vi.fn(),
 	createContactWithLocation: vi.fn(),
+	ContactIdTakenError: class ContactIdTakenError extends Error {},
 }));
 
-import { createContactWithLocation, getContactsNearby } from "@rando/db";
+import { ContactIdTakenError, createContactWithLocation, getContactsNearby } from "@rando/db";
 
 import { requireCurrentUser } from "@/lib/current-user";
 
@@ -208,6 +209,46 @@ describe("POST /v1/contacts", () => {
 				location: { lat: 33.94, lng: -118.41, name: "Wilson Park" },
 			})
 		);
+	});
+
+	it("passes a client-chosen id through and answers 200, not 201, when the contact already existed", async () => {
+		const id = "00000000-0000-4000-8000-0000000000aa";
+		createMock.mockResolvedValue({ contactId: id, locationId: "l_1", locationReused: true, alreadyExisted: true });
+		listMock.mockResolvedValue([{ ...NEARBY_ROW, id }]);
+		const res = await POST(
+			postReq({ id, firstName: "Jane", location: { lat: 33.94, lng: -118.41, name: "Wilson Park" } })
+		);
+		expect(res.status).toBe(200);
+		expect(createMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id }));
+	});
+
+	it("201s when a client-chosen id is new", async () => {
+		const id = "00000000-0000-4000-8000-0000000000ab";
+		createMock.mockResolvedValue({ contactId: id, locationId: "l_1", locationReused: false });
+		listMock.mockResolvedValue([{ ...NEARBY_ROW, id }]);
+		const res = await POST(
+			postReq({ id, firstName: "Jane", location: { lat: 33.94, lng: -118.41, name: "Wilson Park" } })
+		);
+		expect(res.status).toBe(201);
+	});
+
+	it("409s when the client-chosen id belongs to another user's contact", async () => {
+		createMock.mockRejectedValue(new ContactIdTakenError());
+		const res = await POST(
+			postReq({
+				id: "00000000-0000-4000-8000-0000000000ac",
+				firstName: "Jane",
+				location: { lat: 33.94, lng: -118.41, name: "Wilson Park" },
+			})
+		);
+		expect(res.status).toBe(409);
+	});
+
+	it("400s when the client-chosen id is not a UUID", async () => {
+		const res = await POST(
+			postReq({ id: "nope", firstName: "Jane", location: { lat: 33.94, lng: -118.41, name: "Wilson Park" } })
+		);
+		expect(res.status).toBe(400);
 	});
 
 	it("passes the first interaction through, defaulting a missing date and note", async () => {

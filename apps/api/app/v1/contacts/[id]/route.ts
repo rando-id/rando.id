@@ -3,7 +3,7 @@
 // from the contract via `params.id`.
 
 import { contract } from "@rando/api-client";
-import { getContactById, updateContact } from "@rando/db";
+import { deleteContact, getContactById, updateContact } from "@rando/db";
 import { createNextHandler } from "@ts-rest/serverless/next";
 
 import { requireCurrentUser } from "@/lib/current-user";
@@ -44,7 +44,7 @@ function mapRow(r: NonNullable<Awaited<ReturnType<typeof getContactById>>>) {
 }
 
 const handler = createNextHandler(
-	{ getContact: contract.getContact, updateContact: contract.updateContact },
+	{ getContact: contract.getContact, updateContact: contract.updateContact, deleteContact: contract.deleteContact },
 	{
 		getContact: async ({ params, query }) => {
 			try {
@@ -86,8 +86,23 @@ const handler = createNextHandler(
 				throw e;
 			}
 		},
+
+		deleteContact: async ({ params }) => {
+			try {
+				if (!isUuid(params.id)) return { status: 404 as const, body: { error: "not found" } };
+				const user = await requireCurrentUser();
+				const affected = await deleteContact(getDb(), user.id, params.id);
+				if (affected === 0) return { status: 404 as const, body: { error: "not found" } };
+				return { status: 200 as const, body: { ok: true as const } };
+			} catch (e) {
+				if (e instanceof Response) {
+					return { status: 404 as const, body: { error: "unauthorized" } };
+				}
+				throw e;
+			}
+		},
 	},
 	{ handlerType: "app-router" }
 );
 
-export { handler as GET, handler as PATCH };
+export { handler as DELETE, handler as GET, handler as PATCH };

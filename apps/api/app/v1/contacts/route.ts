@@ -3,7 +3,7 @@
 // drift between this file and the spec is impossible at the type level.
 
 import { contract } from "@rando/api-client";
-import { createContactWithLocation, getContactsNearby } from "@rando/db";
+import { ContactIdTakenError, createContactWithLocation, getContactsNearby } from "@rando/db";
 import { createNextHandler } from "@ts-rest/serverless/next";
 
 import { requireCurrentUser } from "@/lib/current-user";
@@ -75,21 +75,30 @@ const handler = createNextHandler(
 				}
 
 				const db = getDb();
-				const created = await createContactWithLocation(db, {
-					ownerUserId: user.id,
-					firstName: body.firstName ?? null,
-					lastName: body.lastName ?? null,
-					company: body.company ?? null,
-					notes: body.notes ?? null,
-					favorite: body.favorite,
-					location: body.location,
-					interaction: body.interaction
-						? {
-								metAt: body.interaction.metAt ? new Date(body.interaction.metAt) : undefined,
-								notes: body.interaction.notes ?? null,
-							}
-						: undefined,
-				});
+				let created: Awaited<ReturnType<typeof createContactWithLocation>>;
+				try {
+					created = await createContactWithLocation(db, {
+						id: body.id,
+						ownerUserId: user.id,
+						firstName: body.firstName ?? null,
+						lastName: body.lastName ?? null,
+						company: body.company ?? null,
+						notes: body.notes ?? null,
+						favorite: body.favorite,
+						location: body.location,
+						interaction: body.interaction
+							? {
+									metAt: body.interaction.metAt ? new Date(body.interaction.metAt) : undefined,
+									notes: body.interaction.notes ?? null,
+								}
+							: undefined,
+					});
+				} catch (e) {
+					if (e instanceof ContactIdTakenError) {
+						return { status: 409 as const, body: { error: "contact id is already in use" } };
+					}
+					throw e;
+				}
 
 				// Pull the fresh row back through the same shape the list endpoint
 				// returns so the client can stitch it into its local list.
@@ -103,7 +112,7 @@ const handler = createNextHandler(
 				}
 
 				return {
-					status: 201 as const,
+					status: created.alreadyExisted ? (200 as const) : (201 as const),
 					body: {
 						contact: {
 							id: fresh.id,
