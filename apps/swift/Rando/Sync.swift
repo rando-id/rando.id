@@ -29,6 +29,7 @@ final class SyncEngine: ObservableObject {
 	private enum Key {
 		static let deletedContacts = "rando.sync.deletedContacts"
 		static let deletedLists = "rando.sync.deletedLists"
+		static let account = "rando.sync.account"
 	}
 
 	init(defaults: UserDefaults = .standard) { self.defaults = defaults }
@@ -61,26 +62,52 @@ final class SyncEngine: ObservableObject {
 		}
 	}
 
-	// MARK: Deletions (the API has no contact delete yet, so those are remembered locally)
+	// MARK: Deletions (remembered as tombstones in the store until the server has them)
 
-	func contactDeleted(_ c: Contact) {
+	/// Call before deleting `c`. A contact the server has never seen needs no tombstone.
+	func contactDeleted(_ c: Contact, in ctx: ModelContext) {
 		guard let id = c.remoteID else { return }
-		append(id, to: Key.deletedContacts)
+		ctx.insert(Tombstone(kind: "contact", remoteID: id))
 	}
 
-	func listDeleted(_ l: ContactList) {
+	func listDeleted(_ l: ContactList, in ctx: ModelContext) {
 		guard let id = l.remoteID else { return }
-		append(id, to: Key.deletedLists)
+		ctx.insert(Tombstone(kind: "list", remoteID: id))
 		requestSync()
 	}
 
-	private func append(_ id: String, to key: String) {
-		var a = defaults.stringArray(forKey: key) ?? []
-		if !a.contains(id) { a.append(id) }
-		defaults.set(a, forKey: key)
+	private func pending(_ kind: String, _ ctx: ModelContext) -> [Tombstone] {
+		((try? ctx.fetch(FetchDescriptor<Tombstone>())) ?? []).filter { $0.kind == kind }
 	}
 
-	private func ids(_ key: String) -> Set<String> { Set(defaults.stringArray(forKey: key) ?? []) }
+	/// Deletes queued before tombstones lived in the store (UserDefaults) become tombstones once.
+	private func adoptLegacyDeletions(_ ctx: ModelContext) {
+		for (key, kind) in [(Key.deletedContacts, "contact"), (Key.deletedLists, "list")] {
+			for id in defaults.stringArray(forKey: key) ?? [] { ctx.insert(Tombstone(kind: kind, remoteID: id)) }
+			defaults.removeObject(forKey: key)
+		}
+	}
+
+	/// The Rando account this store was last synced with. Signing in as a different account re-adopts the local data
+	/// (server ids are forgotten, so everything is created fresh under the new account) instead of treating the old
+	/// account's contacts as deleted. The first sign-in on a device just records the account.
+	func bindAccount(_ userID: String, in ctx: ModelContext) {
+		let key = Key.account
+		if let previous = defaults.string(forKey: key), previous != userID {
+			for c in (try? ctx.fetch(FetchDescriptor<Contact>())) ?? [] {
+				c.remoteID = nil
+				c.syncedAt = nil
+				for i in c.interactions { i.remoteID = nil }
+			}
+			for l in (try? ctx.fetch(FetchDescriptor<ContactList>())) ?? [] {
+				l.remoteID = nil
+				l.syncedMemberIDs = []
+			}
+			for t in (try? ctx.fetch(FetchDescriptor<Tombstone>())) ?? [] { ctx.delete(t) }
+			try? ctx.save()
+		}
+		defaults.set(userID, forKey: key)
+	}
 
 	// MARK: Sync
 
@@ -102,17 +129,21 @@ final class SyncEngine: ObservableObject {
 	// MARK: Push
 
 	private func push(_ client: APIClient, _ ctx: ModelContext) async throws {
-		for id in ids(Key.deletedLists) {
-			do { try await client.deleteList(id) } catch APIError.notFound {}
-			var a = defaults.stringArray(forKey: Key.deletedLists) ?? []
-			a.removeAll { $0 == id }
-			defaults.set(a, forKey: Key.deletedLists)
+		adoptLegacyDeletions(ctx)
+		for t in pending("list", ctx) {
+			do { try await client.deleteList(t.remoteID) } catch APIError.notFound {}
+			ctx.delete(t)
+		}
+		for t in pending("contact", ctx) {
+			do { try await client.deleteContact(t.remoteID) } catch APIError.notFound {}
+			ctx.delete(t)
 		}
 
 		let contacts = try ctx.fetch(FetchDescriptor<Contact>())
 		for c in contacts where c.remoteID == nil {
 			guard c.hasSyncableName, let i = c.sortedInteractions.first(where: { $0.hasLocation }) else { continue }
 			let res = try await client.createContact(Self.createBody(for: c, interaction: i))
+			// With a client id the server keeps it, so the id doubles as the remote id on every device.
 			let now = Date()
 			c.remoteID = res.contact.id
 			c.syncedAt = now
@@ -150,7 +181,7 @@ final class SyncEngine: ObservableObject {
 	// MARK: Pull
 
 	private func pull(_ client: APIClient, _ ctx: ModelContext) async throws {
-		let deleted = ids(Key.deletedContacts)
+		let deleted = Set(pending("contact", ctx).map(\.remoteID))
 		let remote = try await client.listContacts().filter { !deleted.contains($0.id) }
 		let remoteIDs = Set(remote.map(\.id))
 		let details = await fetchDetails(remote.map(\.id), client)
@@ -178,7 +209,7 @@ final class SyncEngine: ObservableObject {
 		}
 
 		// Lists: only the user's own (custom) lists; the server's smart lists are derived views.
-		let pendingDeletes = ids(Key.deletedLists)
+		let pendingDeletes = Set(pending("list", ctx).map(\.remoteID))
 		let remoteLists = try await client.listLists().filter { $0.kind == "custom" && !pendingDeletes.contains($0.id) }
 		let remoteListIDs = Set(remoteLists.map(\.id))
 		let localLists = try ctx.fetch(FetchDescriptor<ContactList>())
@@ -234,6 +265,7 @@ final class SyncEngine: ObservableObject {
 
 	static func createBody(for c: Contact, interaction i: Interaction) -> API.CreateContact {
 		API.CreateContact(
+			id: c.id.uuidString.lowercased(),
 			firstName: trimmed(c.firstName, max: 120),
 			lastName: trimmed(c.lastName, max: 120),
 			company: trimmed(c.company, max: 160),
@@ -304,7 +336,7 @@ extension Contact {
 /// One place to delete a contact so the sync layer can remember it.
 @MainActor
 func deleteContact(_ c: Contact, in ctx: ModelContext) {
-	SyncEngine.shared.contactDeleted(c)
+	SyncEngine.shared.contactDeleted(c, in: ctx)
 	ctx.delete(c)
 	try? ctx.save()
 	SyncEngine.shared.requestSync()

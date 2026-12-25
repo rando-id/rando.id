@@ -159,6 +159,23 @@ final class ContactList {
 	}
 }
 
+/// A delete that still has to reach the server. It lives in the store, not in UserDefaults, so it travels with iCloud:
+/// a contact deleted on a device that is not signed in is still deleted on the server by one that is.
+@Model
+final class Tombstone {
+	var id: UUID = UUID()
+	/// "contact" or "list".
+	var kind: String = "contact"
+	var remoteID: String = ""
+	var deletedAt: Date = Date()
+
+	init() {}
+	init(kind: String, remoteID: String) {
+		self.kind = kind
+		self.remoteID = remoteID
+	}
+}
+
 // MARK: - Drafts (value types so Cancel never touches the store)
 
 struct PlaceDraft: Equatable {

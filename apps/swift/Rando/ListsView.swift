@@ -78,7 +78,7 @@ struct ListsIndex: View {
 					}
 					.onDelete { offsets in
 						for o in offsets {
-							SyncEngine.shared.listDeleted(lists[o])
+							SyncEngine.shared.listDeleted(lists[o], in: ctx)
 							ctx.delete(lists[o])
 						}
 					}

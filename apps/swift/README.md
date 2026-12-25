@@ -36,9 +36,9 @@ _Native applications_ (bundle id `id.rando.ios`). Associated Domains (passkeys) 
 
 ## How data flows
 
-SwiftData is the source of truth for the UI. When signed in, `SyncEngine` pushes local edits and then pulls the
+SwiftData is the source of truth for the UI, and the account is only a bridge to the web: signing out keeps every contact on the device. When signed in, `SyncEngine` pushes local edits and then pulls the
 server state (pull-to-refresh on People, and after every save). `Sync.swift` documents the rules; they are tested in
-`RandoTests/SyncEngineTests.swift` against a stubbed `URLSession`.
+`RandoTests/SyncEngineTests.swift` against a stubbed `URLSession`. A new contact goes up with its own id, so a retry (or a second device) cannot create a duplicate, and deletes are kept as tombstones in the store until `DELETE /v1/contacts/:id` has succeeded.
 
 The API carries only part of what the app stores. These stay on the device:
 
@@ -47,7 +47,6 @@ The API carries only part of what the app stores. These stay on the device:
 
 ## Known API gaps (follow-ups)
 
-- no `DELETE /v1/contacts/:id`, so deletes are remembered on the device and never reach the server
 - creating a contact requires a location, so a contact without a place stays local until it gets one
 - the contact payload has no `company`, no meeting time and no multi-value fields
 - `PATCH /v1/contacts/:id` cannot change `promoted`

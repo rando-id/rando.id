@@ -53,7 +53,6 @@ struct AccountView: View {
 
 private struct CloudAccountSection: View {
 	@Environment(Clerk.self) private var clerk
-	@Environment(\.modelContext) private var ctx
 	@Binding var showAuth: Bool
 	@State private var confirmSignOut = false
 
@@ -77,19 +76,13 @@ private struct CloudAccountSection: View {
 		.confirmationDialog("Sign out of Rando?", isPresented: $confirmSignOut, titleVisibility: .visible) {
 			Button("Sign out", role: .destructive) { Task { await signOut() } }
 		} message: {
-			Text("Your contacts are synced first, then removed from this device. Sign back in to get them back.")
+			Text("Your contacts are synced first, and they stay on this device. Signing out only stops syncing with your Rando account.")
 		}
 	}
 
+	/// The contacts live on the device (and in iCloud); the account is only the bridge to the web, so signing out keeps them.
 	private func signOut() async {
 		await SyncEngine.shared.sync()
-		// Don't wipe data that failed to upload.
-		if case .failed = SyncEngine.shared.state { return }
-		try? ctx.delete(model: Contact.self)
-		try? ctx.delete(model: ContactList.self)
-		try? ctx.save()
-		UserDefaults.standard.removeObject(forKey: "rando.sync.deletedContacts")
-		UserDefaults.standard.removeObject(forKey: "rando.sync.deletedLists")
 		try? await clerk.auth.signOut()
 	}
 }

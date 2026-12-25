@@ -99,10 +99,74 @@ final class SyncEngineTests: XCTestCase {
 		serve(contacts: [Fixture.contact("c1", first: "A", last: nil)])
 		await engine.sync()
 		let c = try XCTUnwrap(try contacts().first)
-		engine.contactDeleted(c)
+		engine.contactDeleted(c, in: ctx)
 		ctx.delete(c)
+		// The server accepts the delete, so it stops listing the contact.
+		serve(contacts: [], extra: { r in r.method == "DELETE" ? (200, #"{"ok":true}"#) : nil })
 		await engine.sync()
 		XCTAssertTrue(try contacts().isEmpty)
+	}
+
+	func testAContactWhoseDeleteHasNotReachedTheServerYetDoesNotComeBack() async throws {
+		serve(contacts: [Fixture.contact("c1", first: "A", last: nil)])
+		await engine.sync()
+		let c = try XCTUnwrap(try contacts().first)
+		engine.contactDeleted(c, in: ctx)
+		ctx.delete(c)
+		// The delete fails (server error), so the tombstone stays and hides the contact from the pull.
+		serve(contacts: [Fixture.contact("c1", first: "A", last: nil)], extra: { r in
+			r.method == "DELETE" ? (500, #"{"error":"boom"}"#) : nil
+		})
+		await engine.sync()
+		XCTAssertTrue(try contacts().isEmpty)
+		XCTAssertEqual(try ctx.fetch(FetchDescriptor<Tombstone>()).count, 1)
+	}
+
+	func testDeletedContactsAreDeletedOnTheServerOnce() async throws {
+		serve(contacts: [Fixture.contact("c1", first: "A", last: nil)], extra: { r in
+			r.method == "DELETE" && r.path == "/v1/contacts/c1" ? (200, #"{"ok":true}"#) : nil
+		})
+		await engine.sync()
+		let c = try XCTUnwrap(try contacts().first)
+		engine.contactDeleted(c, in: ctx)
+		ctx.delete(c)
+		await engine.sync()
+		await engine.sync()
+		XCTAssertEqual(StubProtocol.requests.filter { $0.method == "DELETE" }.map(\.path), ["/v1/contacts/c1"])
+		XCTAssertTrue(try ctx.fetch(FetchDescriptor<Tombstone>()).isEmpty)
+	}
+
+	func testATombstoneForAContactTheServerAlreadyLostIsCleared() async throws {
+		serve()
+		ctx.insert(Tombstone(kind: "contact", remoteID: "gone"))
+		await engine.sync()
+		XCTAssertEqual(engine.state, .idle)
+		XCTAssertTrue(try ctx.fetch(FetchDescriptor<Tombstone>()).isEmpty)
+	}
+
+	func testAContactNeverSentToTheServerLeavesNoTombstone() throws {
+		let c = Contact()
+		c.firstName = "Local"
+		ctx.insert(c)
+		engine.contactDeleted(c, in: ctx)
+		XCTAssertTrue(try ctx.fetch(FetchDescriptor<Tombstone>()).isEmpty)
+	}
+
+	func testSigningInAsAnotherAccountReAdoptsLocalDataInsteadOfDroppingIt() async throws {
+		serve(contacts: [Fixture.contact("c1", first: "A", last: nil)])
+		engine.bindAccount("user_a", in: ctx)
+		await engine.sync()
+		let c = try XCTUnwrap(try contacts().first)
+		XCTAssertEqual(c.remoteID, "c1")
+
+		engine.bindAccount("user_b", in: ctx)
+		XCTAssertNil(c.remoteID)
+		XCTAssertNil(c.syncedAt)
+
+		// Same account again: nothing is reset.
+		c.remoteID = "c9"
+		engine.bindAccount("user_b", in: ctx)
+		XCTAssertEqual(c.remoteID, "c9")
 	}
 
 	func testPushCreatesLocalContactsThatHaveAPlace() async throws {
@@ -124,6 +188,8 @@ final class SyncEngineTests: XCTestCase {
 		let posts = StubProtocol.requests.filter { $0.method == "POST" && $0.path == "/v1/contacts" }
 		XCTAssertEqual(posts.count, 1)
 		XCTAssertEqual(bodyJSON(posts[0])["firstName"] as? String, "Ana")
+		XCTAssertEqual(bodyJSON(posts[0])["id"] as? String, withPlace.id.uuidString.lowercased(),
+			"the contact's own id goes up so a retry or a second device cannot create a duplicate")
 	}
 
 	func testPushPatchesEditedContactsOnce() async throws {
