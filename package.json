@@ -52,7 +52,7 @@
     "@semantic-release/release-notes-generator": "catalog:release",
     "@stoplight/spectral-cli": "catalog:",
     "@theholocron/astromech": "catalog:",
-    "@theholocron/clerk-client": "catalog:holocron",
+    "@theholocron/clerk-client": "catalog:",
     "@theholocron/cli": "catalog:holocron",
     "@theholocron/eslint-config": "catalog:",
     "@theholocron/holocron-plugin-1password": "catalog:holocron",

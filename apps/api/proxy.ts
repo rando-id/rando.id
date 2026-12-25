@@ -1,12 +1,11 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { isAllowedOrigin, parseList, patternToRegExp } from "@theholocron/uri-utils";
 import { NextResponse } from "next/server";
-
-import { isAllowedOrigin, parseList, patternToRegExp } from "./src/lib/cors";
 
 const isPublic = createRouteMatcher(["/", "/v1/health", "/v1/openapi.json", "/v1/webhooks/(.*)"]);
 
 const ALLOWED_ORIGINS = parseList(process.env.CORS_ALLOWED_ORIGINS, "http://localhost:3000,http://localhost:3100");
-// Preview layer only: the hosts of every pull request preview (`https://*-web.rando-id.dev`), see `src/lib/cors.ts`.
+// Preview layer only: the hosts of every pull request preview (`https://*-web.rando-id.dev`); the matching is `@theholocron/uri-utils`.
 const ALLOWED_ORIGIN_PATTERNS = parseList(process.env.CORS_ALLOWED_ORIGIN_PATTERNS).map(patternToRegExp);
 
 function corsHeadersFor(origin: string | null): Record<string, string> {

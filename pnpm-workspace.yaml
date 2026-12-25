@@ -27,6 +27,8 @@ catalog:
   "@stoplight/spectral-cli": ^6.17.1
   "@tamagui/config": ^1.144.0
   "@theholocron/astromech": ^6.34.0
+  # `verifyWebhook` (apps/api) is in 2.21.0; `signInTokens`, which `holocron screenshot` signs in with, is in 2.18.0. The Clerk plugin peers on an older client.
+  "@theholocron/clerk-client": ^2.21.0
   "@theholocron/eslint-config": ^9.2.2
   "@theholocron/http-client": ^2.21.0
   "@theholocron/misc-utils": ^2.0.2
@@ -97,8 +99,6 @@ catalogs:
   # Holocron — the CLI and the plugins `holocron.config.ts` names. They publish
   # in lockstep, so bump them together. 6.5.0 adds the `deployment` option `project`.
   holocron:
-    # The Clerk plugin peers on an older client, so a lockfile can keep one without `signInTokens`: the sign-in ticket `holocron screenshot` signs in with is in 2.18.0.
-    "@theholocron/clerk-client": ^2.18.0
     "@theholocron/cli": ^6.34.0
     "@theholocron/holocron-plugin-1password": ^6.34.0
     "@theholocron/holocron-plugin-bruno": ^6.34.0
@@ -144,6 +144,7 @@ catalogs:
     "@testing-library/user-event": ^14.6.15
     "@theholocron/icon-component": ^2.7.0
     "@theholocron/symbolset-icons": ^2.1.0
+    "@theholocron/uri-utils": ^2.1.0
     "@ts-rest/open-api": ^3.52.1
     "@ts-rest/serverless": ^3.52.1
     "@types/react-dom": ^19.0.2
