@@ -4,16 +4,41 @@ import SwiftUI
 
 struct MapTabView: View {
 	@Query private var interactions: [Interaction]
+	@ObservedObject private var loc = LocationProvider.shared
 	@State private var selected: Interaction?
 	@State private var camera: MapCameraPosition = .automatic
 	@State private var path: [Contact] = []
 
 	private var located: [Interaction] { interactions.filter { $0.hasLocation && $0.contact != nil } }
 
+	/// Frames every pin with some breathing room (MapKit's `.automatic` ignores annotations added via ForEach).
+	private func fitAll() {
+		let pts = located.compactMap(\.coordinate)
+		guard let first = pts.first else { return }
+		var minLat = first.latitude, maxLat = first.latitude, minLng = first.longitude, maxLng = first.longitude
+		for p in pts {
+			minLat = min(minLat, p.latitude); maxLat = max(maxLat, p.latitude)
+			minLng = min(minLng, p.longitude); maxLng = max(maxLng, p.longitude)
+		}
+		// Pins scattered across continents can't be framed usefully; open on the most recent one instead.
+		if maxLat - minLat > 40 || maxLng - minLng > 60,
+			let recent = located.max(by: { $0.metAt < $1.metAt })?.coordinate
+		{
+			camera = .region(MKCoordinateRegion(center: recent, span: MKCoordinateSpan(latitudeDelta: 0.4, longitudeDelta: 0.4)))
+			return
+		}
+		let center = CLLocationCoordinate2D(latitude: (minLat + maxLat) / 2, longitude: (minLng + maxLng) / 2)
+		let span = MKCoordinateSpan(
+			latitudeDelta: min(170, max(0.02, (maxLat - minLat) * 1.4)),
+			longitudeDelta: min(350, max(0.02, (maxLng - minLng) * 1.4)))
+		camera = .region(MKCoordinateRegion(center: center, span: span))
+	}
+
 	var body: some View {
 		NavigationStack(path: $path) {
 			Map(position: $camera, selection: $selected) {
-				UserAnnotation()
+				// Only touch user location once permission was granted, so opening the tab never raises a system popup.
+				if loc.isAuthorized { UserAnnotation() }
 				ForEach(located) { i in
 					if let c = i.coordinate, let contact = i.contact {
 						Annotation(i.placeTitle, coordinate: c, anchor: .bottom) {
@@ -25,9 +50,28 @@ struct MapTabView: View {
 					}
 				}
 			}
-			.mapControls { MapUserLocationButton(); MapCompass(); MapScaleView() }
+			.mapControls { MapCompass(); MapScaleView() }
+			.overlay(alignment: .topTrailing) {
+				if !loc.isDenied {
+					Button {
+						if loc.isAuthorized, let l = loc.location {
+							withAnimation {
+								camera = .region(MKCoordinateRegion(center: l.coordinate, latitudinalMeters: 2000, longitudinalMeters: 2000))
+							}
+						} else {
+							loc.start()
+						}
+					} label: {
+						Image(systemName: loc.isAuthorized ? "location.fill" : "location")
+							.padding(12).background(.regularMaterial, in: Circle())
+					}
+					.padding(12)
+					.accessibilityLabel("Show my location")
+				}
+			}
 			.navigationTitle("Map")
 			.navigationBarTitleDisplayMode(.inline)
+			.task(id: located.count) { fitAll() }
 			.navigationDestination(for: Contact.self) { ContactDetailView(contact: $0) }
 			.overlay {
 				if located.isEmpty {

@@ -13,6 +13,14 @@ struct ContactDetailView: View {
 
 	private var located: [Interaction] { contact.sortedInteractions.filter(\.hasLocation) }
 
+	/// One place: a neighbourhood-sized view. Several: let MapKit fit them all.
+	private var initialCamera: MapCameraPosition {
+		if located.count == 1, let c = located[0].coordinate {
+			return .region(MKCoordinateRegion(center: c, latitudinalMeters: 1200, longitudinalMeters: 1200))
+		}
+		return .automatic
+	}
+
 	var body: some View {
 		List {
 			header
@@ -67,6 +75,11 @@ struct ContactDetailView: View {
 				AvatarView(contact: contact, size: 96)
 				Text(contact.displayName).font(.title.bold()).multilineTextAlignment(.center)
 				if !contact.subtitle.isEmpty { Text(contact.subtitle).foregroundStyle(.secondary) }
+				if let last = contact.lastInteraction {
+					let n = contact.interactions.count
+					Text("Met \(n) \(n == 1 ? "time" : "times") · last \(last.metAt.relative)")
+						.font(.footnote).foregroundStyle(.secondary)
+				}
 				if !contact.tags.isEmpty {
 					FlowLayout { ForEach(contact.tags, id: \.self) { Chip(text: $0) } }
 						.frame(maxWidth: .infinity)
@@ -88,7 +101,14 @@ struct ContactDetailView: View {
 				.padding(.top, 4)
 			}
 			.frame(maxWidth: .infinity)
+			.padding(.vertical, 20)
+			.background(
+				LinearGradient(
+					colors: [avatarColor(for: contact.displayName).opacity(0.28), avatarColor(for: contact.displayName).opacity(0.04)],
+					startPoint: .top, endPoint: .bottom),
+				in: RoundedRectangle(cornerRadius: 24))
 			.listRowBackground(Color.clear)
+			.listRowInsets(EdgeInsets())
 		}
 	}
 
@@ -107,7 +127,7 @@ struct ContactDetailView: View {
 
 	private var mapSection: some View {
 		Section("Where you met") {
-			Map(initialPosition: .automatic, interactionModes: [.pan, .zoom]) {
+			Map(initialPosition: initialCamera, interactionModes: [.pan, .zoom]) {
 				ForEach(located) { i in
 					if let c = i.coordinate {
 						Marker(i.placeTitle, systemImage: "person.2.fill", coordinate: c).tint(.rando)

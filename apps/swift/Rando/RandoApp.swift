@@ -74,12 +74,19 @@ struct CloudGate: View {
 }
 
 struct MainTabs: View {
+	/// `-tab N` launches straight onto a tab (handy for screenshots and previews).
+	@State private var tab: Int = {
+		let a = CommandLine.arguments
+		if let i = a.firstIndex(of: "-tab"), i + 1 < a.count, let n = Int(a[i + 1]) { return n }
+		return 0
+	}()
+
 	var body: some View {
-		TabView {
-			ContactListView().tabItem { Label("People", systemImage: "person.2.fill") }
-			MapTabView().tabItem { Label("Map", systemImage: "map.fill") }
-			ListsView().tabItem { Label("Lists", systemImage: "list.bullet") }
-			AccountView().tabItem { Label("Account", systemImage: "person.crop.circle") }
+		TabView(selection: $tab) {
+			ContactListView().tabItem { Label("People", systemImage: "person.2.fill") }.tag(0)
+			MapTabView().tabItem { Label("Map", systemImage: "map.fill") }.tag(1)
+			ListsView().tabItem { Label("Lists", systemImage: "list.bullet") }.tag(2)
+			AccountView().tabItem { Label("Account", systemImage: "person.crop.circle") }.tag(3)
 		}
 	}
 }
