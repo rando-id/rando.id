@@ -45,9 +45,10 @@ final class Contact {
 	var createdAt: Date = Date()
 	var updatedAt: Date = Date()
 
+	// CloudKit needs every relationship optional; the non-optional views below are what the app reads.
 	@Relationship(deleteRule: .cascade, inverse: \Interaction.contact)
-	var interactions: [Interaction] = []
-	var lists: [ContactList] = []
+	var interactions: [Interaction]?
+	var lists: [ContactList]?
 	/// Server id once the contact exists on the account (nil = local only so far).
 	var remoteID: String?
 	/// When the server-owned fields were last pushed or pulled.
@@ -89,7 +90,9 @@ final class Contact {
 		return String(displayName.prefix(1)).uppercased()
 	}
 
-	var sortedInteractions: [Interaction] { interactions.sorted { $0.metAt > $1.metAt } }
+	var allInteractions: [Interaction] { interactions ?? [] }
+	var memberLists: [ContactList] { lists ?? [] }
+	var sortedInteractions: [Interaction] { allInteractions.sorted { $0.metAt > $1.metAt } }
 	var lastInteraction: Interaction? { sortedInteractions.first }
 	var subtitle: String {
 		[jobTitle, company].filter { !$0.isEmpty }.joined(separator: " · ")
@@ -151,7 +154,8 @@ final class ContactList {
 	var remoteID: String?
 	/// Contact remote ids the server already has as members, so removals can be pushed.
 	var syncedMemberIDs: [String] = []
-	@Relationship(inverse: \Contact.lists) var contacts: [Contact] = []
+	@Relationship(inverse: \Contact.lists) var contacts: [Contact]?
+	var members: [Contact] { contacts ?? [] }
 
 	init(name: String = "", emoji: String = "📍") {
 		self.name = name
@@ -262,7 +266,7 @@ struct ContactDraft: Equatable {
 		addresses = c.addresses
 		pets = c.pets
 		tags = c.tags
-		listIDs = Set(c.lists.map(\.id))
+		listIDs = Set(c.memberLists.map(\.id))
 	}
 
 	var isValid: Bool {

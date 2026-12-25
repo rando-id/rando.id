@@ -72,7 +72,7 @@ struct ListsIndex: View {
 								Text(l.emoji).font(.title3)
 								Text(l.name)
 								Spacer()
-								Text("\(l.contacts.count)").foregroundStyle(.secondary)
+								Text("\(l.members.count)").foregroundStyle(.secondary)
 							}
 						}
 					}
@@ -119,9 +119,9 @@ struct MembersPicker: View {
 	var body: some View {
 		NavigationStack {
 			List(all.sorted { $0.sortName < $1.sortName }) { c in
-				let isIn = list.contacts.contains { $0.id == c.id }
+				let isIn = list.members.contains { $0.id == c.id }
 				Button {
-					if isIn { list.contacts.removeAll { $0.id == c.id } } else { list.contacts.append(c) }
+					if isIn { list.contacts?.removeAll { $0.id == c.id } } else { list.contacts = list.members + [c] }
 					SyncEngine.shared.requestSync()
 				} label: {
 					HStack(spacing: 12) {

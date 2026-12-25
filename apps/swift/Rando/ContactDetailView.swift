@@ -28,7 +28,7 @@ struct ContactDetailView: View {
 			meetings
 			info
 			if !contact.pets.isEmpty { petsSection }
-			if !contact.lists.isEmpty { listsSection }
+			if !contact.memberLists.isEmpty { listsSection }
 			if !contact.notes.isEmpty { Section("Notes") { Text(contact.notes) } }
 			Section {
 				Button("Delete contact", role: .destructive) { confirmDelete = true }.frame(maxWidth: .infinity)
@@ -76,7 +76,7 @@ struct ContactDetailView: View {
 				Text(contact.displayName).font(.title.bold()).multilineTextAlignment(.center)
 				if !contact.subtitle.isEmpty { Text(contact.subtitle).foregroundStyle(.secondary) }
 				if let last = contact.lastInteraction {
-					let n = contact.interactions.count
+					let n = contact.allInteractions.count
 					Text("Met \(n) \(n == 1 ? "time" : "times") · last \(last.metAt.relative)")
 						.font(.footnote).foregroundStyle(.secondary)
 				}
@@ -216,7 +216,7 @@ struct ContactDetailView: View {
 
 	private var listsSection: some View {
 		Section("Lists") {
-			ForEach(contact.lists) { Text("\($0.emoji) \($0.name)") }
+			ForEach(contact.memberLists) { Text("\($0.emoji) \($0.name)") }
 		}
 	}
 }

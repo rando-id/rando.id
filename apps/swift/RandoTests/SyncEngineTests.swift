@@ -49,7 +49,7 @@ final class SyncEngineTests: XCTestCase {
 		XCTAssertEqual(c.displayName, "Maya Chen")
 		XCTAssertTrue(c.favorite)
 		XCTAssertEqual(c.notes, "Loves ramen")
-		let i = try XCTUnwrap(c.interactions.first)
+		let i = try XCTUnwrap(c.allInteractions.first)
 		XCTAssertEqual(i.remoteID, "loc:l1")
 		XCTAssertEqual(i.placeName, "Moscone")
 		XCTAssertEqual(i.latitude, 37.784, accuracy: 1e-6)
@@ -65,7 +65,7 @@ final class SyncEngineTests: XCTestCase {
 		XCTAssertEqual(all.count, 1)
 		XCTAssertEqual(all[0].lastName, "Park")
 		XCTAssertEqual(all[0].notes, "b")
-		XCTAssertEqual(all[0].interactions.count, 1, "the server location must not duplicate")
+		XCTAssertEqual(all[0].allInteractions.count, 1, "the server location must not duplicate")
 	}
 
 	func testPullKeepsLocalOnlyFieldsAndAvatar() async throws {
@@ -221,7 +221,7 @@ final class SyncEngineTests: XCTestCase {
 
 		let lists = try ctx.fetch(FetchDescriptor<ContactList>())
 		XCTAssertEqual(lists.map(\.name), ["Conference"])
-		XCTAssertEqual(lists[0].contacts.compactMap(\.remoteID), ["c1"])
+		XCTAssertEqual(lists[0].members.compactMap(\.remoteID), ["c1"])
 		XCTAssertEqual(lists[0].syncedMemberIDs, ["c1"])
 	}
 

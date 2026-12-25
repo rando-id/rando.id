@@ -97,7 +97,7 @@ final class SyncEngine: ObservableObject {
 			for c in (try? ctx.fetch(FetchDescriptor<Contact>())) ?? [] {
 				c.remoteID = nil
 				c.syncedAt = nil
-				for i in c.interactions { i.remoteID = nil }
+				for i in c.allInteractions { i.remoteID = nil }
 			}
 			for l in (try? ctx.fetch(FetchDescriptor<ContactList>())) ?? [] {
 				l.remoteID = nil
@@ -166,7 +166,7 @@ final class SyncEngine: ObservableObject {
 		}
 		for l in lists {
 			guard let rid = l.remoteID else { continue }
-			let local = Set(l.contacts.compactMap(\.remoteID))
+			let local = Set(l.members.compactMap(\.remoteID))
 			let synced = Set(l.syncedMemberIDs)
 			do {
 				for add in local.subtracting(synced) { try await client.addMember(list: rid, contact: add) }
@@ -227,7 +227,7 @@ final class SyncEngine: ObservableObject {
 			}
 			l.name = dto.name
 			let serverMembers = full.members.compactMap { byRemote[$0.id] }
-			let localOnly = l.contacts.filter { $0.remoteID == nil }
+			let localOnly = l.members.filter { $0.remoteID == nil }
 			l.contacts = serverMembers + localOnly
 			l.syncedMemberIDs = full.members.map(\.id)
 		}
@@ -301,11 +301,11 @@ final class SyncEngine: ObservableObject {
 		if let l = d.location {
 			let key = "loc:\(l.id)"
 			let here = CLLocationCoordinate2D(latitude: l.lat, longitude: l.lng)
-			if let i = c.interactions.first(where: { $0.remoteID == key }) {
+			if let i = c.allInteractions.first(where: { $0.remoteID == key }) {
 				i.latitude = l.lat
 				i.longitude = l.lng
 				if i.placeName.isEmpty { i.placeName = l.name }
-			} else if let i = c.interactions.first(where: {
+			} else if let i = c.allInteractions.first(where: {
 				$0.remoteID == nil && $0.hasLocation && $0.coordinate.map { Geo.distance($0, here) < 25 } == true
 			}) {
 				i.remoteID = key  // the same spot we already had on the device

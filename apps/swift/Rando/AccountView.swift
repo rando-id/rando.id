@@ -10,16 +10,27 @@ struct AccountView: View {
 	@Query private var contacts: [Contact]
 	@State private var confirmWipe = false
 	@State private var showAuth = false
+	@AppStorage(AppConfig.iCloudKey) private var iCloudOn = true
+	/// What the running store was opened with; the switch only takes effect on the next launch.
+	private let iCloudAtLaunch = AppConfig.iCloudWanted
 
 	var body: some View {
 		NavigationStack {
 			List {
 				if AppConfig.clerkEnabled { CloudAccountSection(showAuth: $showAuth) } else { localOnlySection }
 
+				Section {
+					Toggle("Sync with iCloud", isOn: $iCloudOn)
+				} header: {
+					Text("iCloud")
+				} footer: {
+					Text(iCloudFooter)
+				}
+
 				Section("Library") {
 					LabeledContent("People", value: "\(contacts.count)")
 					Button { SampleData.insert(into: ctx) } label: { Label("Add sample contacts", systemImage: "wand.and.stars") }
-					Button(role: .destructive) { confirmWipe = true } label: { Label("Delete everything on this device", systemImage: "trash") }
+					Button(role: .destructive) { confirmWipe = true } label: { Label(iCloudOn ? "Delete all my contacts" : "Delete everything on this device", systemImage: "trash") }
 						.disabled(contacts.isEmpty)
 				}
 
@@ -31,7 +42,10 @@ struct AccountView: View {
 			.navigationTitle("Settings")
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-			.confirmationDialog("Delete all contacts on this device?", isPresented: $confirmWipe, titleVisibility: .visible) {
+			.confirmationDialog(
+				iCloudOn ? "Delete all contacts, including on your other devices?" : "Delete all contacts on this device?",
+				isPresented: $confirmWipe, titleVisibility: .visible
+			) {
 				Button("Delete everything", role: .destructive) {
 					try? ctx.delete(model: Contact.self)
 					try? ctx.delete(model: ContactList.self)
@@ -40,6 +54,13 @@ struct AccountView: View {
 			}
 			.sheet(isPresented: $showAuth) { if AppConfig.clerkEnabled { SignInSheet().environment(Clerk.shared) } }
 		}
+	}
+
+	private var iCloudFooter: String {
+		var lines = ["Keeps your contacts in your private iCloud and in step across your Apple devices, with no Rando account needed."]
+		if !AppConfig.iCloudSignedIn { lines.append("This device is not signed in to iCloud, so nothing syncs yet.") }
+		if iCloudOn != iCloudAtLaunch { lines.append("Quit and reopen Rando to apply this change.") }
+		return lines.joined(separator: " ")
 	}
 
 	private var localOnlySection: some View {
