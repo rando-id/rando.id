@@ -149,14 +149,15 @@ struct ContactListView: View {
 				}
 
 				if !promoted.isEmpty {
-					Section { ForEach(promoted) { row($0) } } header: { sectionHeader("Promoted") }
+					Section { ForEach(promoted) { row($0, last: $0.id == promoted.last?.id) } } header: { sectionHeader("Promoted") }
 				}
 				if sort == .name {
 					ForEach(groups, id: \.key) { g in
-						Section { ForEach(g.people) { row($0) } } header: { sectionHeader(g.key) }.id(g.key)
+						Section { ForEach(g.people) { row($0, last: $0.id == g.people.last?.id) } } header: { sectionHeader(g.key) }.id(g.key)
 					}
 				} else {
-					Section(promoted.isEmpty ? "" : "Everyone") { ForEach(ordered(filtered.filter { !$0.promoted })) { row($0) } }
+					let rest = ordered(filtered.filter { !$0.promoted })
+					Section(promoted.isEmpty ? "" : "Everyone") { ForEach(rest) { row($0, last: $0.id == rest.last?.id) } }
 				}
 
 				Section {
@@ -179,7 +180,8 @@ struct ContactListView: View {
 		}
 	}
 
-	private func row(_ c: Contact) -> some View {
+	/// `last`: the final row of its section, which has no rule under it (the next letter's header draws one).
+	private func row(_ c: Contact, last: Bool) -> some View {
 		HStack(spacing: 12) {
 			AvatarView(contact: c, size: 46)
 			VStack(alignment: .leading, spacing: 2) {
@@ -206,6 +208,7 @@ struct ContactListView: View {
 		.overlay { NavigationLink(value: c) { EmptyView() }.opacity(0) }
 		.listRowInsets(rowInsets)
 		.alignmentGuide(.listRowSeparatorLeading) { _ in 58 }
+		.listRowSeparator(last ? .hidden : .automatic, edges: .bottom)
 		.swipeActions(edge: .leading) {
 			Button {
 				c.favorite.toggle()
