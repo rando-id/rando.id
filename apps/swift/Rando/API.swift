@@ -55,6 +55,9 @@ enum API {
 	}
 
 	struct CreateContact: Encodable, Equatable {
+		/// The contact's own id (lower-case UUID). The server keeps it, and answers 200 with the existing contact when it
+		/// already has that id, so a retry, or a second device pushing the same contact, never makes a duplicate.
+		var id: String?
 		var firstName: String?
 		var lastName: String?
 		var company: String?
@@ -125,6 +128,9 @@ struct APIClient {
 	func getContact(_ id: String) async throws -> API.Contact { try await send("GET", "/v1/contacts/\(id)") }
 	func createContact(_ body: API.CreateContact) async throws -> API.CreateResult {
 		try await send("POST", "/v1/contacts", body: body)
+	}
+	func deleteContact(_ id: String) async throws {
+		let _: API.OK = try await send("DELETE", "/v1/contacts/\(id)")
 	}
 	func patchContact(_ id: String, _ body: API.PatchContact) async throws -> API.Contact {
 		try await send("PATCH", "/v1/contacts/\(id)", body: body)

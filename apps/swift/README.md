@@ -34,11 +34,26 @@ do it by hand instead, copy `Config/Local.xcconfig.example` and set:
 In the Clerk dashboard the application also needs the **Native API** enabled and this app registered under
 _Native applications_ (bundle id `id.rando.ios`). Associated Domains (passkeys) and Sign in with Apple are not set up yet.
 
+## iCloud
+
+The on-device store is mirrored to the person's private iCloud (SwiftData + CloudKit, container
+`iCloud.id.rando.ios`), so the app works fully offline, syncs between their Apple devices, and needs no Rando account. The
+Rando account (above) is a separate, optional bridge to the web. Settings has a "Sync with iCloud" switch (on by default;
+it applies on the next launch). If CloudKit can't be set up the app falls back to the same store without iCloud.
+
+To build with iCloud on a device you need your Apple Developer Team ID: add `RANDO_APPLE_TEAM_ID` to the `dev`
+Environment (it is not secret), or set `DEVELOPMENT_TEAM` in `Config/Local.xcconfig`. Xcode's automatic signing then
+registers the container and the iCloud capability. Check it on two real devices signed in to the same Apple ID: the
+simulator can't prove CloudKit sync. Tracking issue: #737.
+
+The CloudKit rules shape the models (`Models.swift`): relationships are optional (read them through `allInteractions`,
+`memberLists`, `members`), nothing is unique, everything has a default. `CloudKitSchemaTests` guards that.
+
 ## How data flows
 
-SwiftData is the source of truth for the UI. When signed in, `SyncEngine` pushes local edits and then pulls the
+SwiftData is the source of truth for the UI, and the account is only a bridge to the web: signing out keeps every contact on the device. When signed in, `SyncEngine` pushes local edits and then pulls the
 server state (pull-to-refresh on People, and after every save). `Sync.swift` documents the rules; they are tested in
-`RandoTests/SyncEngineTests.swift` against a stubbed `URLSession`.
+`RandoTests/SyncEngineTests.swift` against a stubbed `URLSession`. A new contact goes up with its own id, so a retry (or a second device) cannot create a duplicate, and deletes are kept as tombstones in the store until `DELETE /v1/contacts/:id` has succeeded.
 
 The API carries only part of what the app stores. These stay on the device:
 
@@ -47,7 +62,6 @@ The API carries only part of what the app stores. These stay on the device:
 
 ## Known API gaps (follow-ups)
 
-- no `DELETE /v1/contacts/:id`, so deletes are remembered on the device and never reach the server
 - creating a contact requires a location, so a contact without a place stays local until it gets one
 - the contact payload has no `company`, no meeting time and no multi-value fields
 - `PATCH /v1/contacts/:id` cannot change `promoted`

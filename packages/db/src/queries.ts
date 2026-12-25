@@ -24,6 +24,12 @@ export type ContactNearbyRow = {
 };
 
 export interface CreateContactInput {
+	/**
+	 * A client-chosen id (a UUID). Creating with an id that already exists for the same owner returns that contact
+	 * unchanged (`alreadyExisted`), so two devices pushing the same contact make one row. An id owned by someone else
+	 * is refused with `ContactIdTakenError`.
+	 */
+	id?: string;
 	ownerUserId: string;
 	firstName?: string | null;
 	lastName?: string | null;
@@ -49,6 +55,16 @@ export interface CreateContactResult {
 	locationId: string;
 	/** True if we reused an existing nearby location instead of inserting a new one. */
 	locationReused: boolean;
+	/** True when `input.id` named a contact the owner already had, so nothing was inserted. */
+	alreadyExisted?: boolean;
+}
+
+/** The client-chosen contact id belongs to another user's contact. */
+export class ContactIdTakenError extends Error {
+	constructor() {
+		super("contact id is already in use");
+		this.name = "ContactIdTakenError";
+	}
 }
 
 /**
@@ -59,6 +75,28 @@ export interface CreateContactResult {
  */
 export async function createContactWithLocation(db: Db, input: CreateContactInput): Promise<CreateContactResult> {
 	return await db.transaction(async (tx) => {
+		if (input.id) {
+			const existing = await tx
+				.select({ ownerUserId: contacts.ownerUserId })
+				.from(contacts)
+				.where(eq(contacts.id, input.id))
+				.limit(1);
+			const found = existing[0];
+			if (found) {
+				if (found.ownerUserId !== input.ownerUserId) throw new ContactIdTakenError();
+				const prior = await tx
+					.select({ locationId: interactions.locationId })
+					.from(interactions)
+					.where(eq(interactions.contactId, input.id))
+					.limit(1);
+				return {
+					contactId: input.id,
+					locationId: prior[0]?.locationId ?? "",
+					locationReused: true,
+					alreadyExisted: true,
+				};
+			}
+		}
 		const point = sql`ST_SetSRID(ST_MakePoint(${input.location.lng}, ${input.location.lat}), 4326)::geography`;
 
 		const nearby = await tx.execute<{ id: string }>(sql`
@@ -93,6 +131,7 @@ export async function createContactWithLocation(db: Db, input: CreateContactInpu
 		const contactInserted = await tx
 			.insert(contacts)
 			.values({
+				...(input.id ? { id: input.id } : {}),
 				ownerUserId: input.ownerUserId,
 				firstName: input.firstName ?? null,
 				lastName: input.lastName ?? null,
@@ -425,6 +464,15 @@ export async function updateListName(db: Db, userId: string, listId: string, nam
 		.set({ name, updatedAt: new Date() })
 		.where(and(eq(lists.id, listId), eq(lists.ownerUserId, userId)))
 		.returning({ id: lists.id });
+	return result.length;
+}
+
+/** Delete one of the user's contacts (interactions, phones and list memberships go with it). Returns rows deleted. */
+export async function deleteContact(db: Db, userId: string, contactId: string): Promise<number> {
+	const result = await db
+		.delete(contacts)
+		.where(and(eq(contacts.id, contactId), eq(contacts.ownerUserId, userId)))
+		.returning({ id: contacts.id });
 	return result.length;
 }
 

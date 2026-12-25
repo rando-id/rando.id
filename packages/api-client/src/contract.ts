@@ -49,6 +49,11 @@ export const ContactDetail = ContactListItem.extend({
 });
 
 export const CreateContactBody = z.object({
+	/**
+	 * A client-generated UUID for the new contact. Sending the same id again returns the existing contact (200) instead
+	 * of creating a second one, so a client can retry, or several devices can push the same contact, safely.
+	 */
+	id: z.string().uuid().optional(),
 	firstName: z.string().trim().min(1).max(120).nullish(),
 	lastName: z.string().trim().min(1).max(120).nullish(),
 	company: z.string().trim().max(160).nullish(),
@@ -219,8 +224,15 @@ export const contract = c.router({
 				contact: ContactListItem,
 				locationReused: z.boolean(),
 			}),
+			// The `id` in the body named a contact the caller already has: the existing contact, unchanged.
+			200: z.object({
+				contact: ContactListItem,
+				locationReused: z.boolean(),
+			}),
 			400: ErrorBody,
 			401: ErrorBody,
+			// The `id` in the body belongs to another user's contact.
+			409: ErrorBody,
 			500: ErrorBody,
 		},
 	},
@@ -250,6 +262,20 @@ export const contract = c.router({
 		responses: {
 			200: ContactDetail,
 			400: ErrorBody,
+			404: ErrorBody,
+		},
+	},
+
+	deleteContact: {
+		method: "DELETE",
+		path: "/v1/contacts/:id",
+		summary: "Delete a contact",
+		description:
+			"Owner-scoped. The contact and its interactions, multi-value rows and list memberships are deleted in one statement; locations are shared and stay. Returns 404 (not 200) when the contact is missing or owned by a different user.",
+		pathParams: z.object({ id: z.string() }),
+		body: z.unknown().optional(),
+		responses: {
+			200: z.object({ ok: z.literal(true) }),
 			404: ErrorBody,
 		},
 	},

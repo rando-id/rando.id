@@ -220,6 +220,10 @@ exports[`GET /v1/openapi.json > matches the committed snapshot (drift gate) 1`] 
             "nullable": true,
             "type": "string",
           },
+          "id": {
+            "format": "uuid",
+            "type": "string",
+          },
           "interaction": {
             "properties": {
               "metAt": {
@@ -601,6 +605,28 @@ exports[`GET /v1/openapi.json > matches the committed snapshot (drift gate) 1`] 
           "description": "Body",
         },
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "contact": {
+                      "$ref": "#/components/schemas/ContactListItem",
+                    },
+                    "locationReused": {
+                      "type": "boolean",
+                    },
+                  },
+                  "required": [
+                    "contact",
+                    "locationReused",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "200",
+          },
           "201": {
             "content": {
               "application/json": {
@@ -629,6 +655,30 @@ exports[`GET /v1/openapi.json > matches the committed snapshot (drift gate) 1`] 
           "401": {
             "$ref": "#/components/responses/Unauthorized",
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                    },
+                    "issues": {
+                      "items": {
+                        "nullable": true,
+                      },
+                      "type": "array",
+                    },
+                  },
+                  "required": [
+                    "error",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "409",
+          },
           "500": {
             "$ref": "#/components/responses/ServerError",
           },
@@ -640,6 +690,60 @@ exports[`GET /v1/openapi.json > matches the committed snapshot (drift gate) 1`] 
       },
     },
     "/v1/contacts/{id}": {
+      "delete": {
+        "description": "Owner-scoped. The contact and its interactions, multi-value rows and list memberships are deleted in one statement; locations are shared and stay. Returns 404 (not 200) when the contact is missing or owned by a different user.",
+        "operationId": "deleteContact",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+            },
+          },
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "nullable": true,
+              },
+            },
+          },
+          "description": "Body",
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "enum": [
+                        true,
+                      ],
+                      "type": "boolean",
+                    },
+                  },
+                  "required": [
+                    "ok",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "200",
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+          },
+        },
+        "summary": "Delete a contact",
+        "tags": [
+          "Contacts",
+        ],
+      },
       "get": {
         "description": "Owner-scoped — returns 404 if the contact does not exist OR is owned by a different user.",
         "operationId": "getContact",

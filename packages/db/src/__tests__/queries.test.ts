@@ -15,8 +15,10 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createDb } from "../client";
 import {
 	addListMember,
+	ContactIdTakenError,
 	createContactWithLocation,
 	createList,
+	deleteContact,
 	deleteList,
 	getContactById,
 	getContactsNearby,
@@ -81,6 +83,90 @@ describe.skipIf(!TEST_URL)("queries (PostGIS)", () => {
 		const row = inserted[0];
 		if (!row) throw new Error("test user insert returned no row");
 		userId = row.id;
+	});
+
+	describe("client-chosen contact ids", () => {
+		const ID = "00000000-0000-4000-8000-00000000c0de";
+
+		it("uses the id it is given", async () => {
+			const result = await createContactWithLocation(db, {
+				id: ID,
+				ownerUserId: userId,
+				firstName: "Jane",
+				location: { lat: 33.94, lng: -118.41, name: "Wilson Park" },
+			});
+			expect(result.contactId).toBe(ID);
+			expect(result.alreadyExisted).toBeUndefined();
+		});
+
+		it("returns the same contact, inserting nothing, when the owner sends the id again", async () => {
+			const input = {
+				id: ID,
+				ownerUserId: userId,
+				firstName: "Jane",
+				location: { lat: 33.94, lng: -118.41, name: "Wilson Park" },
+			};
+			const first = await createContactWithLocation(db, input);
+			const second = await createContactWithLocation(db, { ...input, firstName: "Changed" });
+			expect(second.contactId).toBe(first.contactId);
+			expect(second.alreadyExisted).toBe(true);
+			expect(second.locationId).toBe(first.locationId);
+			const rows = await getContactsNearby(db, userId, null);
+			expect(rows.filter((r) => r.id === ID)).toHaveLength(1);
+			expect(rows.find((r) => r.id === ID)?.first_name).toBe("Jane");
+		});
+
+		it("refuses an id that another user's contact already has", async () => {
+			const otherInserted = await db
+				.insert(users)
+				.values({ clerkId: `test_other_${Date.now()}_${Math.random()}`, displayName: "Other" })
+				.returning({ id: users.id });
+			const other = otherInserted[0];
+			if (!other) throw new Error("test user insert returned no row");
+			await createContactWithLocation(db, {
+				id: ID,
+				ownerUserId: other.id,
+				firstName: "Theirs",
+				location: { lat: 33.94, lng: -118.41, name: "Wilson Park" },
+			});
+			await expect(
+				createContactWithLocation(db, {
+					id: ID,
+					ownerUserId: userId,
+					firstName: "Mine",
+					location: { lat: 33.94, lng: -118.41, name: "Wilson Park" },
+				})
+			).rejects.toBeInstanceOf(ContactIdTakenError);
+		});
+	});
+
+	describe("deleteContact", () => {
+		it("deletes the owner's contact (and its interactions) and reports the count", async () => {
+			const { contactId } = await createContactWithLocation(db, {
+				ownerUserId: userId,
+				firstName: "Gone",
+				location: { lat: 33.94, lng: -118.41, name: "Wilson Park" },
+			});
+			expect(await deleteContact(db, userId, contactId)).toBe(1);
+			expect(await getContactById(db, userId, contactId, null)).toBeNull();
+			expect(await deleteContact(db, userId, contactId)).toBe(0);
+		});
+
+		it("does not delete another user's contact", async () => {
+			const { contactId } = await createContactWithLocation(db, {
+				ownerUserId: userId,
+				firstName: "Mine",
+				location: { lat: 33.94, lng: -118.41, name: "Wilson Park" },
+			});
+			const otherInserted = await db
+				.insert(users)
+				.values({ clerkId: `test_other_del_${Date.now()}_${Math.random()}`, displayName: "Other" })
+				.returning({ id: users.id });
+			const other = otherInserted[0];
+			if (!other) throw new Error("test user insert returned no row");
+			expect(await deleteContact(db, other.id, contactId)).toBe(0);
+			expect(await getContactById(db, userId, contactId, null)).not.toBeNull();
+		});
 	});
 
 	describe("createContactWithLocation", () => {

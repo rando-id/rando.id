@@ -54,7 +54,7 @@ func stubClient(token: String? = "tok_123") -> APIClient {
 
 @MainActor
 func memoryContext() throws -> ModelContext {
-	let schema = Schema([Contact.self, Interaction.self, ContactList.self])
+	let schema = Schema([Contact.self, Interaction.self, ContactList.self, Tombstone.self])
 	let c = try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true))
 	return ModelContext(c)
 }

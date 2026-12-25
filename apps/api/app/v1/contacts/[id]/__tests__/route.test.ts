@@ -8,19 +8,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
 vi.mock("@/lib/current-user", () => ({ requireCurrentUser: vi.fn() }));
 vi.mock("@rando/db", () => ({
+	deleteContact: vi.fn(),
 	getContactById: vi.fn(),
 	updateContact: vi.fn(),
 }));
 
-import { getContactById, updateContact } from "@rando/db";
+import { deleteContact, getContactById, updateContact } from "@rando/db";
 
 import { requireCurrentUser } from "@/lib/current-user";
 
-import { GET, PATCH } from "../route";
+import { DELETE, GET, PATCH } from "../route";
 
 const reqUser = vi.mocked(requireCurrentUser);
 const byId = vi.mocked(getContactById);
 const update = vi.mocked(updateContact);
+const remove = vi.mocked(deleteContact);
 
 // Route handlers now reject non-UUID path params with 404 (see
 // `isUuid` guard added with the security-hardening pass). Fixture IDs
@@ -157,6 +159,47 @@ describe("PATCH /v1/contacts/[id]", () => {
 	});
 });
 
+function deleteReq(id: string): NextRequest {
+	return new NextRequest(new Request(`http://localhost/v1/contacts/${id}`, { method: "DELETE" }));
+}
+
+describe("DELETE /v1/contacts/[id]", () => {
+	it("deletes the caller's contact and answers { ok: true }", async () => {
+		remove.mockResolvedValue(1);
+		const res = await DELETE(deleteReq(C1));
+		expect(res.status).toBe(200);
+		expect(await res.json()).toEqual({ ok: true });
+		expect(remove).toHaveBeenCalledWith(expect.anything(), U1, C1);
+	});
+
+	it("404s when the contact is missing or owned by someone else", async () => {
+		remove.mockResolvedValue(0);
+		const res = await DELETE(deleteReq(CX));
+		expect(res.status).toBe(404);
+	});
+
+	it("404s on a path param that is not a UUID, without touching the database", async () => {
+		const res = await DELETE(deleteReq("not-a-uuid"));
+		expect(res.status).toBe(404);
+		expect(remove).not.toHaveBeenCalled();
+	});
+});
+
+describe("unexpected errors", () => {
+	it("DELETE /v1/contacts/[id] does not turn a database failure into a 404", async () => {
+		reqUser.mockResolvedValue(FAKE_USER);
+		remove.mockRejectedValue(new Error("connection reset"));
+		const res = await DELETE(deleteReq(C1));
+		expect(res.status).toBe(500);
+	});
+
+	it("PATCH /v1/contacts/[id] does not turn a non-auth failure into a 404", async () => {
+		reqUser.mockRejectedValue(new Error("boom"));
+		const res = await PATCH(patchReq(C1, { favorite: true }));
+		expect(res.status).toBe(500);
+	});
+});
+
 describe("unauthorized branches", () => {
 	beforeEach(() => {
 		reqUser.mockRejectedValue(new Response("Unauthorized", { status: 401 }));
@@ -169,6 +212,11 @@ describe("unauthorized branches", () => {
 
 	it("PATCH /v1/contacts/[id] returns 404 (auth → not found)", async () => {
 		const res = await PATCH(patchReq(C1, { favorite: true }));
+		expect(res.status).toBe(404);
+	});
+
+	it("DELETE /v1/contacts/[id] returns 404 (auth → not found)", async () => {
+		const res = await DELETE(deleteReq(C1));
 		expect(res.status).toBe(404);
 	});
 });

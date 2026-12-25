@@ -19,7 +19,7 @@ struct ContactListView: View {
 	@ObservedObject private var sync = SyncEngine.shared
 	@State private var showNew = CommandLine.arguments.contains("-showForm")
 
-	private var contacts: [Contact] { list?.contacts ?? everyone }
+	private var contacts: [Contact] { list.map(\.members) ?? everyone }
 	private var title: String { list.map { "\($0.emoji) \($0.name)" } ?? "All Randos" }
 
 	private var allTags: [String] { Array(Set(contacts.flatMap(\.tags))).sorted() }
@@ -32,7 +32,7 @@ struct ContactListView: View {
 			if q.isEmpty { return true }
 			let hay = ([c.displayName, c.company, c.jobTitle, c.notes] + c.tags
 				+ c.phones.map(\.value) + c.emails.map(\.value)
-				+ c.interactions.flatMap { [$0.placeName, $0.placeNickname, $0.address] }).joined(separator: " ").lowercased()
+				+ c.allInteractions.flatMap { [$0.placeName, $0.placeNickname, $0.address] }).joined(separator: " ").lowercased()
 			return hay.contains(q)
 		}
 	}
@@ -232,7 +232,7 @@ struct ContactListView: View {
 		.swipeActions(edge: .trailing) {
 			if let list {
 				Button {
-					list.contacts.removeAll { $0.id == c.id }
+					list.contacts?.removeAll { $0.id == c.id }
 					sync.requestSync()
 				} label: { Label("Remove", systemImage: "minus.circle") }.tint(.orange)
 			} else {
