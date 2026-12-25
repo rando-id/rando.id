@@ -65,5 +65,5 @@ pnpm swift:dev      # one command: config from the vault, Xcode project opened, 
 `apps/swift` is deliberately not a pnpm workspace package: a package gets a Codecov flag and an lcov upload in the
 generated workflows, and Xcode has neither. The scripts live in the root `package.json` instead.
 
-Debug launch arguments: `-seed` (sample contacts, skips the welcome), `-inMemory` (throwaway store),
+Debug launch arguments: `-seed` (sample contacts, skips the welcome), `-random N` (add N made-up people), `-inMemory` (throwaway store),
 `-tab N` (start on a tab), `-openFirst` (open the first contact), `-showForm` (open the new-contact form).

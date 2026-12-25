@@ -125,8 +125,8 @@ struct ContactListView: View {
 	private var showsIndex: Bool { sort == .name && search.isEmpty }
 	/// Equal space above and below a person. The first row after a letter's rule sits close to it, since the header
 	/// already leaves a gap under the rule.
-	private func rowInsets(first: Bool = false, last: Bool = false) -> EdgeInsets {
-		EdgeInsets(top: first ? 8 : 9, leading: 16, bottom: last ? 0 : 9, trailing: showsIndex ? 30 : 16)
+	private func rowInsets(first _: Bool = false, last: Bool = false) -> EdgeInsets {
+		EdgeInsets(top: 8, leading: 16, bottom: last ? 0 : 8, trailing: showsIndex ? 30 : 16)
 	}
 
 	private var content: some View {

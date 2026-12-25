@@ -18,6 +18,10 @@ struct RandoApp: App {
 			let ctx = container.mainContext
 			if ((try? ctx.fetchCount(FetchDescriptor<Contact>())) ?? 0) == 0 { SampleData.insert(into: ctx) }
 		}
+		let a = CommandLine.arguments
+		if let i = a.firstIndex(of: "-random"), i + 1 < a.count, let n = Int(a[i + 1]) {
+			SampleData.insertRandom(n, into: container.mainContext)
+		}
 	}
 
 	var body: some Scene {
