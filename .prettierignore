@@ -18,3 +18,7 @@ devmoji.config.cjs
 
 # Written by drizzle-kit.
 packages/db/migrations/meta
+
+# Xcode owns the formatting of its asset catalogs, and other agents keep checkouts under .claude/worktrees.
+apps/swift/Rando/Assets.xcassets
+.claude/worktrees
