@@ -1,3 +1,9 @@
+## [0.16.0](https://github.com/rando-id/rando.id/compare/v0.15.0...v0.16.0) (2026-12-25)
+
+### Features
+
+* **brand,native:** adopt brand-kit 2.2.0 and native icon-component icons ([#733](https://github.com/rando-id/rando.id/issues/733)) ([a8f99ae](https://github.com/rando-id/rando.id/commit/a8f99ae8ef607c011516dfd9df5fef10934f29fb)), closes [#731](https://github.com/rando-id/rando.id/issues/731)
+
 ## [0.15.0](https://github.com/rando-id/rando.id/compare/v0.14.0...v0.15.0) (2026-12-24)
 
 ### Features
