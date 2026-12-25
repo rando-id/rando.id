@@ -1,3 +1,9 @@
+## [0.18.0](https://github.com/rando-id/rando.id/compare/v0.17.0...v0.18.0) (2026-12-25)
+
+### Features
+
+* **api:** adopt Holocron's request script, spec fetch and op-env action ([#735](https://github.com/rando-id/rando.id/issues/735)) ([b4439e1](https://github.com/rando-id/rando.id/commit/b4439e134ff9e8948dafaf1b94da171aca1e3a92)), references [#729](https://github.com/rando-id/rando.id/issues/729) [#714](https://github.com/rando-id/rando.id/issues/714) [#73](https://github.com/rando-id/rando.id/issues/73)
+
 ## [0.17.0](https://github.com/rando-id/rando.id/compare/v0.16.0...v0.17.0) (2026-12-25)
 
 ### Features
