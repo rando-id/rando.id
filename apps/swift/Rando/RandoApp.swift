@@ -1,3 +1,5 @@
+import ClerkKit
+import ClerkKitUI
 import SwiftData
 import SwiftUI
 
@@ -11,6 +13,7 @@ struct RandoApp: App {
 	}()
 
 	init() {
+		if AppConfig.clerkEnabled { Clerk.configure(publishableKey: AppConfig.clerkPublishableKey) }
 		if CommandLine.arguments.contains("-seed") {
 			let ctx = container.mainContext
 			if ((try? ctx.fetchCount(FetchDescriptor<Contact>())) ?? 0) == 0 { SampleData.insert(into: ctx) }
@@ -27,10 +30,44 @@ struct RandoApp: App {
 
 struct RootView: View {
 	var body: some View {
+		if AppConfig.clerkEnabled {
+			CloudGate().environment(Clerk.shared).prefetchClerkImages()
+		} else {
+			LocalGate()
+		}
+	}
+}
+
+/// No Clerk key: a one-time welcome, then straight into the local app.
+struct LocalGate: View {
+	@AppStorage("rando.welcomed") private var welcomed = false
+	var body: some View {
+		if welcomed || CommandLine.arguments.contains("-seed") { MainTabs() } else { WelcomeView(cloudAvailable: false) { welcomed = true } }
+	}
+}
+
+/// Clerk key present: signed in -> app, otherwise welcome (sign in or continue locally).
+struct CloudGate: View {
+	@Environment(Clerk.self) private var clerk
+	@AppStorage("rando.localMode") private var localMode = false
+	var body: some View {
+		if !clerk.isLoaded {
+			ZStack { RandoBackdrop(); ProgressView().tint(.white) }
+		} else if clerk.user != nil || localMode {
+			MainTabs()
+		} else {
+			WelcomeView(cloudAvailable: true) { localMode = true }
+		}
+	}
+}
+
+struct MainTabs: View {
+	var body: some View {
 		TabView {
 			ContactListView().tabItem { Label("People", systemImage: "person.2.fill") }
 			MapTabView().tabItem { Label("Map", systemImage: "map.fill") }
 			ListsView().tabItem { Label("Lists", systemImage: "list.bullet") }
+			AccountView().tabItem { Label("Account", systemImage: "person.crop.circle") }
 		}
 	}
 }

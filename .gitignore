@@ -86,3 +86,7 @@ apps/api/.openapi-rendered.json
 # managed by holocron setup — prompts
 /.agents/prompts/
 # end managed by holocron setup — prompts
+
+# iOS app: per-developer secrets and build config
+apps/swift/Config/Local.xcconfig
+apps/swift/Rando/Info.plist
