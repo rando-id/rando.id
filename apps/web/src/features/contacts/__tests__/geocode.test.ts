@@ -2,12 +2,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { reverseGeocode } from "../geocode";
 
-afterEach(() => {
-	vi.restoreAllMocks();
+// The client takes `fetch` when `../geocode` loads, so the stub is in place before that import.
+const fetchMock = vi.hoisted(() => {
+	const stub = vi.fn();
+	vi.stubGlobal("fetch", stub);
+	return stub;
 });
 
-function mockFetch(impl: (input: RequestInfo | URL) => Response | Promise<Response>) {
-	vi.stubGlobal("fetch", vi.fn(impl as typeof fetch));
+afterEach(() => {
+	vi.restoreAllMocks();
+	fetchMock.mockReset();
+});
+
+function mockFetch(impl: (input: RequestInfo | URL, init?: RequestInit) => Response | Promise<Response>) {
+	fetchMock.mockImplementation(impl as typeof fetch);
 }
 
 describe("reverseGeocode", () => {
@@ -72,6 +80,30 @@ describe("reverseGeocode", () => {
 		expect(calls[0]).toContain("lon=-118.41");
 		expect(calls[0]).toContain("format=json");
 		expect(calls[0]).toContain("addressdetails=1");
+		expect(calls[0]).toContain("zoom=18");
+	});
+
+	it("passes the abort signal to the request, and an aborted lookup returns null without a warning", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		const controller = new AbortController();
+		mockFetch((_input, init) => {
+			expect(init?.signal).toBeInstanceOf(AbortSignal);
+			return new Promise<Response>((_resolve, reject) => {
+				init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+			});
+		});
+		const pending = reverseGeocode(1, 2, controller.signal);
+		controller.abort();
+		expect(await pending).toBeNull();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it("warns with the status on a non-2xx", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		mockFetch(() => new Response("rate limit", { status: 429 }));
+		expect(await reverseGeocode(1, 2)).toBeNull();
+		expect(warn).toHaveBeenCalledWith("[geocode] Nominatim returned HTTP 429 for reverse geocode");
 	});
 	it("returns null when the body is JSON null or has nothing to name", async () => {
 		mockFetch(() => new Response("null", { status: 200 }));
@@ -90,19 +122,17 @@ describe("reverseGeocode", () => {
 		expect((await reverseGeocode(1, 2))?.displayName).toBe("A, B");
 	});
 
-	it("stays quiet and returns null when the request is aborted", async () => {
+	it("warns that Nominatim could not be reached when no response came back", async () => {
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-		mockFetch(() => {
-			throw new DOMException("aborted", "AbortError");
-		});
+		mockFetch(() => Promise.reject(new TypeError("network down")));
 		expect(await reverseGeocode(1, 2)).toBeNull();
-		expect(warn).not.toHaveBeenCalled();
+		expect(warn).toHaveBeenCalledWith("[geocode] Nominatim could not be reached for reverse geocode");
 	});
 
-	it("logs a non-Error rejection and returns null", async () => {
+	it("logs any other failure (a body that is not JSON) and returns null", async () => {
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-		mockFetch(() => Promise.reject("plain"));
+		mockFetch(() => new Response("<html>not json</html>", { status: 200 }));
 		expect(await reverseGeocode(1, 2)).toBeNull();
-		expect(warn).toHaveBeenCalledWith("[geocode] reverse geocode failed:", "plain");
+		expect(warn).toHaveBeenCalledWith("[geocode] reverse geocode failed:", expect.any(String));
 	});
 });

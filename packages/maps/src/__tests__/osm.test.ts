@@ -1,20 +1,27 @@
+import { ProviderApiError } from "@theholocron/maps-client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GeocodingError, osmAdapter } from "../osm";
+import { osmAdapter } from "../osm";
+
+// The adapter takes `fetch` when the module loads, so the stub is in place before `../osm` is imported.
+const fetchMock = vi.hoisted(() => {
+	const stub = vi.fn();
+	vi.stubGlobal("fetch", stub);
+	return stub;
+});
 
 afterEach(() => {
-	vi.restoreAllMocks();
+	fetchMock.mockReset();
 });
 
 function stubFetch(response: { ok: boolean; body: unknown }) {
 	const calls: { url: string; init?: RequestInit }[] = [];
-	const f = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+	const f = fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
 		calls.push({ url: String(input), init });
 		return new Response(JSON.stringify(response.body), {
 			status: response.ok ? 200 : 500,
 		});
 	});
-	vi.stubGlobal("fetch", f);
 	return { fn: f, calls };
 }
 
@@ -61,30 +68,24 @@ describe("osmAdapter.reverseGeocode", () => {
 		expect(Object.keys(headers).map((h) => h.toLowerCase())).not.toContain("authorization");
 	});
 
-	it("throws GeocodingError when the API returns a non-ok response", async () => {
+	it("throws ProviderApiError when the API returns a non-ok response", async () => {
 		stubFetch({ ok: false, body: {} });
-		await expect(osmAdapter.reverseGeocode({ lat: 0, lng: 0 })).rejects.toBeInstanceOf(GeocodingError);
+		await expect(osmAdapter.reverseGeocode({ lat: 0, lng: 0 })).rejects.toBeInstanceOf(ProviderApiError);
 	});
 
-	it("reports a request that got no answer as a GeocodingError with status 0", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi.fn(async () => {
-				throw new TypeError("network down");
-			})
-		);
+	it("reports a request that got no answer as a ProviderApiError with status 0", async () => {
+		fetchMock.mockImplementation(async () => {
+			throw new TypeError("network down");
+		});
 		await expect(osmAdapter.reverseGeocode({ lat: 0, lng: 0 })).rejects.toMatchObject({
-			name: "GeocodingError",
+			name: "ProviderApiError",
 			status: 0,
 		});
 	});
 
 	it("passes on an error that is not an API failure", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi.fn(async () => new Response("<html>not json</html>", { status: 200 }))
-		);
-		await expect(osmAdapter.reverseGeocode({ lat: 0, lng: 0 })).rejects.not.toBeInstanceOf(GeocodingError);
+		fetchMock.mockImplementation(async () => new Response("<html>not json</html>", { status: 200 }));
+		await expect(osmAdapter.reverseGeocode({ lat: 0, lng: 0 })).rejects.not.toBeInstanceOf(ProviderApiError);
 	});
 
 	it("returns null when display_name is missing", async () => {
@@ -138,9 +139,9 @@ describe("osmAdapter.search", () => {
 		expect(new URL(calls[0]?.url ?? "").searchParams.get("q")).toBe("café & bar");
 	});
 
-	it("throws GeocodingError on non-ok response", async () => {
+	it("throws ProviderApiError on non-ok response", async () => {
 		stubFetch({ ok: false, body: null });
-		await expect(osmAdapter.search("test")).rejects.toBeInstanceOf(GeocodingError);
+		await expect(osmAdapter.search("test")).rejects.toBeInstanceOf(ProviderApiError);
 	});
 
 	it("returns an empty array when API returns empty results", async () => {

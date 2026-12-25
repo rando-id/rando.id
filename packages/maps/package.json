@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@theholocron/http-client": "catalog:"
+    "@theholocron/maps-client": "catalog:packages"
   },
   "devDependencies": {
     "@theholocron/tsconfig": "catalog:",

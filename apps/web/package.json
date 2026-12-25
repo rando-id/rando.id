@@ -25,6 +25,7 @@
     "@tamagui/config": "catalog:",
     "@tamagui/next-theme": "catalog:apps",
     "@tanstack/react-query": "catalog:apps",
+    "@theholocron/http-client": "catalog:",
     "@theholocron/icon-component": "catalog:apps",
     "@theholocron/symbolset-icons": "catalog:apps",
     "maplibre-gl": "catalog:apps",

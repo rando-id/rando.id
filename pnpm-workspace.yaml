@@ -27,7 +27,7 @@ catalog:
   "@stoplight/spectral-cli": ^6.17.1
   "@tamagui/config": ^1.144.0
   "@theholocron/eslint-config": ^9.2.2
-  "@theholocron/http-client": ^2.10.1
+  "@theholocron/http-client": ^2.21.0
   "@theholocron/misc-utils": ^2.0.2
   "@theholocron/tsconfig": ^9.2.2
   "@theholocron/vitest-config": ^9.2.2
@@ -173,6 +173,7 @@ catalogs:
     ora: ^10.0.0
   packages:
     "@theholocron/brand-kit": ^2.2.0
+    "@theholocron/maps-client": ^2.21.0
     "@ts-rest/core": ^3.52.1
     drizzle-kit: ^0.31.11
     drizzle-orm: ^0.45.4
@@ -184,7 +185,7 @@ catalogs:
 overrides:
   "@clerk/clerk-expo@2.19.31": "2.19.36"
   "@faker-js/faker@9.9.0": "10.5.0"
-  "@theholocron/http-client": "2.10.1"
+  "@theholocron/http-client": "2.21.0"
   "@xmldom/xmldom@0.8.13": "0.8.15"
   "@xmldom/xmldom@0.9.10": "0.9.12"
   "baseline-browser-mapping@2.10.33": "2.11.0"
