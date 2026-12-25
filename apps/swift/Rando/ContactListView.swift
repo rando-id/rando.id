@@ -123,10 +123,13 @@ struct ContactListView: View {
 		return g.keys.sorted { $0 == "#" ? false : ($1 == "#" ? true : $0 < $1) }.map { ($0, g[$0] ?? []) }
 	}
 	private var showsIndex: Bool { sort == .name && search.isEmpty }
-	/// Equal space above and below a person. The first row after a letter's rule sits close to it, since the header
-	/// already leaves a gap under the rule.
-	private func rowInsets(first _: Bool = false, last: Bool = false) -> EdgeInsets {
-		EdgeInsets(top: 8, leading: 16, bottom: last ? 0 : 8, trailing: showsIndex ? 30 : 16)
+	/// One number sets the rhythm: `gap` above and below every rule between people, and between a letter's rule and the
+	/// first person under it. The header leaves `headerGap` of its own under its rule, so the first row only adds the rest.
+	private let gap: CGFloat = 14
+	private let headerGap: CGFloat = 10
+
+	private func rowInsets(first: Bool = false, last: Bool = false) -> EdgeInsets {
+		EdgeInsets(top: first ? max(gap - headerGap, 0) : gap, leading: 16, bottom: last ? 0 : gap, trailing: showsIndex ? 30 : 16)
 	}
 
 	private var content: some View {
