@@ -12,6 +12,9 @@ catalogs:
     '@babel/core':
       specifier: ^7.26.0
       version: 7.29.7
+    '@babel/types':
+      specifier: ^7.26.0
+      version: 7.29.20
     '@clerk/clerk-expo':
       specifier: ^2.19.0
       version: 2.19.36
@@ -783,6 +786,9 @@ importers:
       '@babel/core':
         specifier: catalog:apps
         version: 7.29.7
+      '@babel/types':
+        specifier: catalog:apps
+        version: 7.29.20
       '@eslint/js':
         specifier: 'catalog:'
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
@@ -1690,10 +1696,6 @@ packages:
 
   '@babel/helper-validator-identifier@7.29.20':
     resolution: {integrity: sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==}
-    engines: {node: '>=6.9.0'}
-
-  '@babel/helper-validator-identifier@7.29.7':
-    resolution: {integrity: sha512-qehxGkRj55h/ff8EMaJ+cYhyaKlHIxqYDn682wQD7RNp9UujOQsHog2uS0r2vzr4pW+sXf90NeeayjcNaX3fFg==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-validator-option@7.29.17':
@@ -12987,7 +12989,7 @@ snapshots:
 
   '@babel/code-frame@7.29.7':
     dependencies:
-      '@babel/helper-validator-identifier': 7.29.7
+      '@babel/helper-validator-identifier': 7.29.20
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
@@ -13124,8 +13126,6 @@ snapshots:
   '@babel/helper-string-parser@7.29.20': {}
 
   '@babel/helper-validator-identifier@7.29.20': {}
-
-  '@babel/helper-validator-identifier@7.29.7': {}
 
   '@babel/helper-validator-option@7.29.17': {}
 

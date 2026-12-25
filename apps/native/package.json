@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@babel/core": "catalog:apps",
+    "@babel/types": "catalog:apps",
     "@eslint/js": "catalog:",
     "@tamagui/babel-plugin": "catalog:apps",
     "@testing-library/react": "catalog:apps",

@@ -43,6 +43,9 @@ const config: KnipConfig = {
 			ignoreDependencies: [
 				// A peer of `babel-preset-expo` and Metro; the app does not import it.
 				"@babel/core",
+				// Required by `react-native-worklets`' Babel plugin without being declared there, so pnpm's strict layout
+				// cannot resolve it unless this app lists it. Nothing here imports it.
+				"@babel/types",
 				// `userInterfaceStyle` in app.json needs `expo-system-ui` on Android, and the package is not installed. A
 				// real finding, left for its own change: it adds a native module, and the app cannot be built here.
 				"expo-system-ui",
