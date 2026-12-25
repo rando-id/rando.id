@@ -244,6 +244,18 @@ describe("POST /v1/contacts", () => {
 		expect(res.status).toBe(409);
 	});
 
+	it("does not swallow unexpected database errors (500)", async () => {
+		createMock.mockRejectedValue(new Error("connection reset"));
+		const res = await POST(
+			postReq({
+				id: "00000000-0000-4000-8000-0000000000ad",
+				firstName: "Jane",
+				location: { lat: 33.94, lng: -118.41, name: "Wilson Park" },
+			})
+		);
+		expect(res.status).toBe(500);
+	});
+
 	it("400s when the client-chosen id is not a UUID", async () => {
 		const res = await POST(
 			postReq({ id: "nope", firstName: "Jane", location: { lat: 33.94, lng: -118.41, name: "Wilson Park" } })
@@ -317,6 +329,14 @@ describe("POST /v1/contacts", () => {
 				location: { lat: 0, lng: 0, name: "X" },
 			})
 		);
+		expect(res.status).toBe(500);
+	});
+});
+
+describe("unexpected errors", () => {
+	it("GET /v1/contacts does not turn a non-auth failure into a 401", async () => {
+		reqUser.mockRejectedValue(new Error("boom"));
+		const res = await GET(getReq("http://localhost/v1/contacts"));
 		expect(res.status).toBe(500);
 	});
 });

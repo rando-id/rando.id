@@ -185,6 +185,21 @@ describe("DELETE /v1/contacts/[id]", () => {
 	});
 });
 
+describe("unexpected errors", () => {
+	it("DELETE /v1/contacts/[id] does not turn a database failure into a 404", async () => {
+		reqUser.mockResolvedValue(FAKE_USER);
+		remove.mockRejectedValue(new Error("connection reset"));
+		const res = await DELETE(deleteReq(C1));
+		expect(res.status).toBe(500);
+	});
+
+	it("PATCH /v1/contacts/[id] does not turn a non-auth failure into a 404", async () => {
+		reqUser.mockRejectedValue(new Error("boom"));
+		const res = await PATCH(patchReq(C1, { favorite: true }));
+		expect(res.status).toBe(500);
+	});
+});
+
 describe("unauthorized branches", () => {
 	beforeEach(() => {
 		reqUser.mockRejectedValue(new Response("Unauthorized", { status: 401 }));
