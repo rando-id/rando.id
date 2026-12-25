@@ -105,6 +105,16 @@ struct ContactListView: View {
 		.padding(.horizontal, 16).padding(.bottom, 6)
 	}
 
+	/// The letter with a rule beneath it that runs to the right edge, like iOS Contacts.
+	private func sectionHeader(_ title: String) -> some View {
+		VStack(alignment: .leading, spacing: 4) {
+			Text(title).font(.headline).foregroundStyle(.secondary)
+			Divider()
+		}
+		.textCase(nil)
+		.padding(.trailing, showsIndex ? 14 : 0)
+	}
+
 	private var promoted: [Contact] { ordered(filtered.filter(\.promoted)) }
 	private var groups: [(key: String, people: [Contact])] {
 		let rest = ordered(filtered.filter { !$0.promoted })
@@ -112,12 +122,15 @@ struct ContactListView: View {
 		return g.keys.sorted { $0 == "#" ? false : ($1 == "#" ? true : $0 < $1) }.map { ($0, g[$0] ?? []) }
 	}
 	private var showsIndex: Bool { sort == .name && search.isEmpty }
-	private var rowInsets: EdgeInsets { EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: showsIndex ? 30 : 16) }
+	private var rowInsets: EdgeInsets { EdgeInsets(top: 9, leading: 16, bottom: 9, trailing: showsIndex ? 30 : 16) }
 
 	private var content: some View {
 		ScrollViewReader { proxy in
 			List {
-				if list == nil && search.isEmpty { AccountCard(showAccount: $showAccount).listRowInsets(rowInsets) }
+				if list == nil && search.isEmpty { AccountCard(showAccount: $showAccount)
+						.listRowInsets(rowInsets)
+						.listRowSeparator(.hidden, edges: .top)
+						.alignmentGuide(.listRowSeparatorLeading) { _ in 70 } }
 				if !allTags.isEmpty {
 					ScrollView(.horizontal, showsIndicators: false) {
 						HStack {
@@ -131,16 +144,16 @@ struct ContactListView: View {
 							}
 						}
 					}
-					.listRowSeparator(.hidden)
-					.listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+					.listRowSeparator(.hidden, edges: .bottom)
+					.listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
 				}
 
 				if !promoted.isEmpty {
-					Section("Promoted") { ForEach(promoted) { row($0) } }
+					Section { ForEach(promoted) { row($0) } } header: { sectionHeader("Promoted") }
 				}
 				if sort == .name {
 					ForEach(groups, id: \.key) { g in
-						Section(g.key) { ForEach(g.people) { row($0) } }.id(g.key)
+						Section { ForEach(g.people) { row($0) } } header: { sectionHeader(g.key) }.id(g.key)
 					}
 				} else {
 					Section(promoted.isEmpty ? "" : "Everyone") { ForEach(ordered(filtered.filter { !$0.promoted })) { row($0) } }
@@ -192,6 +205,7 @@ struct ContactListView: View {
 		}
 		.overlay { NavigationLink(value: c) { EmptyView() }.opacity(0) }
 		.listRowInsets(rowInsets)
+		.alignmentGuide(.listRowSeparatorLeading) { _ in 58 }
 		.swipeActions(edge: .leading) {
 			Button {
 				c.favorite.toggle()
