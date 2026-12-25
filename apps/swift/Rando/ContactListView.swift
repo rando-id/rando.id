@@ -125,7 +125,7 @@ struct ContactListView: View {
 	private var showsIndex: Bool { sort == .name && search.isEmpty }
 	/// One number sets the rhythm: `gap` above and below every rule between people, and between a letter's rule and the
 	/// first person under it. The header leaves `headerGap` of its own under its rule, so the first row only adds the rest.
-	private let gap: CGFloat = 14
+	private let gap: CGFloat = 18
 	private let headerGap: CGFloat = 10
 
 	private func rowInsets(first: Bool = false, last: Bool = false) -> EdgeInsets {
@@ -213,6 +213,8 @@ struct ContactListView: View {
 					Text(c.subtitle).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
 				}
 			}
+			// The name's line box has more air above its capitals than the second line has below; this evens it out.
+			.offset(y: -1.5)
 		}
 		.overlay { NavigationLink(value: c) { EmptyView() }.opacity(0) }
 		.listRowInsets(rowInsets(first: first, last: last))
