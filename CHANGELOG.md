@@ -1,3 +1,18 @@
+## [0.20.0](https://github.com/rando-id/rando.id/compare/v0.19.0...v0.20.0) (2026-12-25)
+
+### Features
+
+* **swift:** ✨ Contacts-style people list, 1Password config, swift:dev ([#743](https://github.com/rando-id/rando.id/issues/743)) ([ea2cca0](https://github.com/rando-id/rando.id/commit/ea2cca06f7f6b0da6603551b508e78366b529f77))
+* **swift:** ✨ iCloud sync, idempotent API create + DELETE, and sync status ([#744](https://github.com/rando-id/rando.id/issues/744)) ([b49f0c4](https://github.com/rando-id/rando.id/commit/b49f0c436f16ac42a3a470510a6a0296b333399b)), references [#737](https://github.com/rando-id/rando.id/issues/737)
+* **swift:** ✨ native iOS app with local-first contacts, map picker and lists ([#739](https://github.com/rando-id/rando.id/issues/739)) ([75a024e](https://github.com/rando-id/rando.id/commit/75a024e6b65beff2f6e93a306e7b0a255623423c))
+* **swift:** ✨ polish detail header, map framing and location permission ([#742](https://github.com/rando-id/rando.id/issues/742)) ([9192a14](https://github.com/rando-id/rando.id/commit/9192a1465ad1ab8e300f7a314a0e68448ba017b2))
+* **swift:** ✨ sign in with Clerk, welcome flow and account tab ([#740](https://github.com/rando-id/rando.id/issues/740)) ([9d4ba28](https://github.com/rando-id/rando.id/commit/9d4ba280cbb5ef28f80ae9a68d12f57b57bbc844))
+* **swift:** ✨ sync contacts and lists with the Rando API ([#741](https://github.com/rando-id/rando.id/issues/741)) ([f38a002](https://github.com/rando-id/rando.id/commit/f38a002eb3cb2110e785a66229c9e6262c5a4009))
+
+### Bug Fixes
+
+* **native:** 🐛 declare @babel/types so the Expo bundle resolves under pnpm ([#738](https://github.com/rando-id/rando.id/issues/738)) ([543db55](https://github.com/rando-id/rando.id/commit/543db559605a60083a3d2f7c3b768c9d9500bcbd))
+
 ## [0.19.0](https://github.com/rando-id/rando.id/compare/v0.18.0...v0.19.0) (2026-12-25)
 
 ### Features
