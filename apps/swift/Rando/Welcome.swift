@@ -29,7 +29,7 @@ struct RandoBackdrop: View {
 struct WelcomeView: View {
 	var cloudAvailable: Bool
 	var onContinueLocally: () -> Void
-	@State private var showAuth = false
+	@State private var showAuth = CommandLine.arguments.contains("-showAuth")
 
 	var body: some View {
 		ZStack {
@@ -64,6 +64,6 @@ struct WelcomeView: View {
 				.controlSize(.large).padding(.horizontal, 24).padding(.bottom, 24)
 			}
 		}
-		.sheet(isPresented: $showAuth) { if cloudAvailable { AuthView() } }
+		.sheet(isPresented: $showAuth) { if cloudAvailable { SignInSheet().environment(Clerk.shared) } }
 	}
 }

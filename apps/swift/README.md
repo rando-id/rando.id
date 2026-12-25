@@ -1,12 +1,12 @@
 # Rando for iOS
 
-Native SwiftUI + SwiftData app. People list, a contact form with a MapKit place picker, contact detail, a map of
+Native SwiftUI + SwiftData app, laid out like iOS Contacts: the People tab opens on the last list you viewed ("All Randos" at first), with your account card on top and an A-Z index; the back arrow goes to Lists. People list, a contact form with a MapKit place picker, contact detail, a map of
 everyone you have met, lists, and optional sign-in with Clerk that syncs with `apps/api`.
 
 ## Running it
 
 ```sh
-brew install xcodegen          # once
+brew bundle --file .humans/Brewfile   # once (installs xcodegen; Xcode comes from the App Store)
 cd apps/swift
 xcodegen generate              # the .xcodeproj is generated and gitignored; project.yml is the source
 open Rando.xcodeproj           # pick a simulator, press ⌘R
@@ -14,7 +14,17 @@ open Rando.xcodeproj           # pick a simulator, press ⌘R
 
 With no configuration the app is **local-only**: no sign-in, data stays on the device.
 
-To turn on sign-in and sync, copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` (gitignored) and set:
+To turn on sign-in and sync, fill `Config/Local.xcconfig` (gitignored) from the vault, like the other apps do:
+
+```sh
+pnpm swift:dev      # holocron dev: vault values, the rando-dev tunnel, database, API, and Xcode opened
+```
+
+The names are in `.env.example`: `RANDO_CLERK_PUBLISHABLE_KEY` and `RANDO_API_URL` (add both to the
+`dev` Environment in 1Password). `RANDO_API_URL` is `http://localhost:4000` for the simulator, or
+`https://dev-api.rando-id.dev`, the `rando-dev` Cloudflare tunnel that `swift:dev` opens (`dev` in
+`apps/api/holocron.config.ts`) and a real device can reach. To
+do it by hand instead, copy `Config/Local.xcconfig.example` and set:
 
 | Key                     | Value                                                                             |
 | ----------------------- | --------------------------------------------------------------------------------- |
@@ -44,9 +54,16 @@ The API carries only part of what the app stores. These stay on the device:
 
 ## Tests
 
+From the repo root (each soft-skips off macOS, so nothing breaks on a Linux runner):
+
 ```sh
-xcodebuild test -project Rando.xcodeproj -scheme Rando -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+pnpm swift:test     # xcodegen + xcodebuild test on the iPhone 17 simulator (SIMULATOR='iPhone 17 Pro' to change)
+pnpm swift:build    # the same build without the tests
+pnpm swift:dev      # one command: config from the vault, Xcode project opened, database and API started (Ctrl-C stops the API)
 ```
 
-Debug launch arguments: `-seed` (sample contacts, skips the welcome), `-inMemory` (throwaway store),
+`apps/swift` is deliberately not a pnpm workspace package: a package gets a Codecov flag and an lcov upload in the
+generated workflows, and Xcode has neither. The scripts live in the root `package.json` instead.
+
+Debug launch arguments: `-seed` (sample contacts, skips the welcome), `-random N` (add N made-up people), `-inMemory` (throwaway store),
 `-tab N` (start on a tab), `-openFirst` (open the first contact), `-showForm` (open the new-contact form).

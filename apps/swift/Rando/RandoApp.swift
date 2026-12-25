@@ -18,6 +18,10 @@ struct RandoApp: App {
 			let ctx = container.mainContext
 			if ((try? ctx.fetchCount(FetchDescriptor<Contact>())) ?? 0) == 0 { SampleData.insert(into: ctx) }
 		}
+		let a = CommandLine.arguments
+		if let i = a.firstIndex(of: "-random"), i + 1 < a.count, let n = Int(a[i + 1]) {
+			SampleData.insertRandom(n, into: container.mainContext)
+		}
 	}
 
 	var body: some Scene {
@@ -31,7 +35,8 @@ struct RandoApp: App {
 struct RootView: View {
 	var body: some View {
 		if AppConfig.clerkEnabled {
-			CloudGate().environment(Clerk.shared).prefetchClerkImages()
+			// `prefetchClerkImages` reads Clerk from the environment, so it has to sit inside `.environment(Clerk.shared)`.
+				CloudGate().prefetchClerkImages().environment(Clerk.shared)
 		} else {
 			LocalGate()
 		}
@@ -51,12 +56,23 @@ struct CloudGate: View {
 	@Environment(Clerk.self) private var clerk
 	@Environment(\.modelContext) private var ctx
 	@AppStorage("rando.localMode") private var localMode = false
+	@State private var loader = ClerkLoader()
 	var body: some View {
 		Group {
-			if !clerk.isLoaded {
-				ZStack { RandoBackdrop(); ProgressView().tint(.white) }
-			} else if clerk.user != nil || localMode {
+			if clerk.user != nil || localMode {
 				MainTabs()
+			} else if !clerk.isLoaded {
+				// Clerk has not loaded (offline, wrong key, ...): say why, and never trap the person here.
+				ZStack {
+					RandoBackdrop()
+					VStack {
+						ClerkProblemView(loader: loader, onDark: true)
+						if loader.error != nil {
+							Button("Continue without an account") { localMode = true }
+								.foregroundStyle(.white).padding(.bottom, 32)
+						}
+					}
+				}
 			} else {
 				WelcomeView(cloudAvailable: true) { localMode = true }
 			}
@@ -83,10 +99,8 @@ struct MainTabs: View {
 
 	var body: some View {
 		TabView(selection: $tab) {
-			ContactListView().tabItem { Label("People", systemImage: "person.2.fill") }.tag(0)
+			PeopleRoot().tabItem { Label("People", systemImage: "person.2.fill") }.tag(0)
 			MapTabView().tabItem { Label("Map", systemImage: "map.fill") }.tag(1)
-			ListsView().tabItem { Label("Lists", systemImage: "list.bullet") }.tag(2)
-			AccountView().tabItem { Label("Account", systemImage: "person.crop.circle") }.tag(3)
 		}
 	}
 }
