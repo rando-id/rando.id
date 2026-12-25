@@ -34,19 +34,25 @@ try {
 			to_regclass('public.contacts') is not null as contacts_table,
 			(select count(*)::int from information_schema.columns where table_schema = 'public' and table_name = 'users') as user_columns
 	`;
-	console.log(`db: reachable. users table: ${r.users_table ? "yes" : "NO"}, contacts table: ${r.contacts_table ? "yes" : "NO"}`);
+	console.log(
+		`db: reachable. users table: ${r.users_table ? "yes" : "NO"}, contacts table: ${r.contacts_table ? "yes" : "NO"}`
+	);
 	if (!r.users_table || !r.contacts_table) {
 		console.log("db: the schema is missing. Run: DATABASE_URL=<this database> pnpm --filter @rando/db db:migrate");
 		process.exitCode = 1;
 	} else {
 		const [u] = await sql`select count(*)::int as n from users`;
-		console.log(`db: ${u.n} user row(s). The API only knows people who have a row here (created by the Clerk webhook or \`rando create users\`).`);
+		console.log(
+			`db: ${u.n} user row(s). The API only knows people who have a row here (created by the Clerk webhook or \`rando create users\`).`
+		);
 		if (u.n === 0) process.exitCode = 1;
 	}
 } catch (e) {
 	const code = e && typeof e === "object" && "code" in e ? e.code : "";
 	const msg = e instanceof Error ? e.message.replace(/postgres(ql)?:\/\/\S+/g, "<url>") : String(e);
-	console.log(`db: cannot query it (${code || "error"}): ${msg.slice(0, 200) || "nothing is listening there, or it timed out"}`);
+	console.log(
+		`db: cannot query it (${code || "error"}): ${msg.slice(0, 200) || "nothing is listening there, or it timed out"}`
+	);
 	process.exitCode = 1;
 } finally {
 	await sql.end({ timeout: 2 });
