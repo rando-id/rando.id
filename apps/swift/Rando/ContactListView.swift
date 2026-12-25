@@ -122,13 +122,17 @@ struct ContactListView: View {
 		return g.keys.sorted { $0 == "#" ? false : ($1 == "#" ? true : $0 < $1) }.map { ($0, g[$0] ?? []) }
 	}
 	private var showsIndex: Bool { sort == .name && search.isEmpty }
-	private var rowInsets: EdgeInsets { EdgeInsets(top: 9, leading: 16, bottom: 9, trailing: showsIndex ? 30 : 16) }
+	/// Equal space above and below a person. The first row after a letter's rule sits close to it, since the header
+	/// already leaves a gap under the rule.
+	private func rowInsets(first: Bool = false) -> EdgeInsets {
+		EdgeInsets(top: first ? 0 : 9, leading: 16, bottom: 9, trailing: showsIndex ? 30 : 16)
+	}
 
 	private var content: some View {
 		ScrollViewReader { proxy in
 			List {
 				if list == nil && search.isEmpty { AccountCard(showAccount: $showAccount)
-						.listRowInsets(rowInsets)
+						.listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 12, trailing: showsIndex ? 30 : 16))
 						.listRowSeparator(.hidden, edges: .top)
 						.alignmentGuide(.listRowSeparatorLeading) { _ in 70 } }
 				if !allTags.isEmpty {
@@ -149,15 +153,15 @@ struct ContactListView: View {
 				}
 
 				if !promoted.isEmpty {
-					Section { ForEach(promoted) { row($0, last: $0.id == promoted.last?.id) } } header: { sectionHeader("Promoted") }
+					Section { ForEach(promoted) { row($0, first: $0.id == promoted.first?.id, last: $0.id == promoted.last?.id) } } header: { sectionHeader("Promoted") }
 				}
 				if sort == .name {
 					ForEach(groups, id: \.key) { g in
-						Section { ForEach(g.people) { row($0, last: $0.id == g.people.last?.id) } } header: { sectionHeader(g.key) }.id(g.key)
+						Section { ForEach(g.people) { row($0, first: $0.id == g.people.first?.id, last: $0.id == g.people.last?.id) } } header: { sectionHeader(g.key) }.id(g.key)
 					}
 				} else {
 					let rest = ordered(filtered.filter { !$0.promoted })
-					Section(promoted.isEmpty ? "" : "Everyone") { ForEach(rest) { row($0, last: $0.id == rest.last?.id) } }
+					Section(promoted.isEmpty ? "" : "Everyone") { ForEach(rest) { row($0, first: $0.id == rest.first?.id, last: $0.id == rest.last?.id) } }
 				}
 
 				Section {
@@ -181,7 +185,7 @@ struct ContactListView: View {
 	}
 
 	/// `last`: the final row of its section, which has no rule under it (the next letter's header draws one).
-	private func row(_ c: Contact, last: Bool) -> some View {
+	private func row(_ c: Contact, first: Bool = false, last: Bool) -> some View {
 		HStack(spacing: 12) {
 			AvatarView(contact: c, size: 46)
 			VStack(alignment: .leading, spacing: 2) {
@@ -206,7 +210,7 @@ struct ContactListView: View {
 			}
 		}
 		.overlay { NavigationLink(value: c) { EmptyView() }.opacity(0) }
-		.listRowInsets(rowInsets)
+		.listRowInsets(rowInsets(first: first))
 		.alignmentGuide(.listRowSeparatorLeading) { _ in 58 }
 		.listRowSeparator(last ? .hidden : .automatic, edges: .bottom)
 		.swipeActions(edge: .leading) {
